@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
@@ -21,18 +21,25 @@ import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 export const BiometricAppLockOverlay: React.FC = () => {
-  const { isLoggedIn } = useAuth();
+  const { user, isLoggedIn } = useAuth();
+  const loggedIn = Boolean(user || isLoggedIn);
   const { t, language } = useLanguage();
-  const [isLocked, setIsLocked] = useState(false);
+  const [isLocked, setIsLocked] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    return isPWAMode() && loggedIn && isAppBiometricLockEnabled() && !isAppSessionUnlocked();
+  });
   const [authenticating, setAuthenticating] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [isSuccess, setIsSuccess] = useState(false);
   const [, setEnrolledUser] = useState<{ email: string; name: string } | null>(null);
+  const authenticatingRef = useRef(false);
+  const autoTriggeredRef = useRef(false);
   const { toast } = useToast();
 
   const checkLockState = useCallback(() => {
-    if (!isPWAMode() || !isLoggedIn) {
+    if (!isPWAMode() || !loggedIn) {
       setIsLocked(false);
+      autoTriggeredRef.current = false;
       return;
     }
 
@@ -50,16 +57,19 @@ export const BiometricAppLockOverlay: React.FC = () => {
       }
     } else {
       setIsLocked(false);
+      autoTriggeredRef.current = false;
     }
-  }, [isLoggedIn]);
+  }, [loggedIn]);
 
   // Executa autenticação biométrica / Face ID / Touch ID / PIN
   const handleUnlock = useCallback(async (isAuto = false) => {
+    if (authenticatingRef.current) return;
+    authenticatingRef.current = true;
     setAuthenticating(true);
     setAuthError(null);
 
     try {
-      const res = await authenticateWithBiometric();
+      const res = await authenticateWithBiometric(user?.sub);
 
       if (res.success) {
         setIsSuccess(true);
@@ -69,42 +79,67 @@ export const BiometricAppLockOverlay: React.FC = () => {
           setIsLocked(false);
           setIsSuccess(false);
           setAuthenticating(false);
+          authenticatingRef.current = false;
+          autoTriggeredRef.current = false;
         }, 1100);
       } else {
         setAuthenticating(false);
+        authenticatingRef.current = false;
         if (!isAuto) {
           setAuthError(res.error || (language === "en" ? "Biometric authentication not completed." : "Autenticação biométrica não concluída."));
         }
       }
     } catch (err: any) {
       setAuthenticating(false);
+      authenticatingRef.current = false;
       if (!isAuto) {
         setAuthError(err?.message || (language === "en" ? "Error authenticating on device." : "Erro ao autenticar no dispositivo."));
       }
     }
-  }, [language]);
+  }, [language, user?.sub]);
 
   // Inicialização e disparo automático na abertura do PWA (somente se houver conta logada)
   useEffect(() => {
     checkLockState();
 
-    if (isPWAMode() && isLoggedIn && isAppBiometricLockEnabled() && !isAppSessionUnlocked()) {
+    if (isPWAMode() && loggedIn && isAppBiometricLockEnabled() && !isAppSessionUnlocked()) {
       setIsLocked(true);
-      // Dispara o prompt biométrico nativo automaticamente
-      const timer = setTimeout(() => {
-        handleUnlock(true);
-      }, 350);
+      if (!autoTriggeredRef.current) {
+        // Dispara o prompt biométrico nativo automaticamente
+        const timer = setTimeout(() => {
+          if (autoTriggeredRef.current) return;
+          autoTriggeredRef.current = true;
+          void handleUnlock(true);
+        }, 350);
 
-      return () => clearTimeout(timer);
+        return () => clearTimeout(timer);
+      }
     }
-  }, [checkLockState, handleUnlock, isLoggedIn]);
+  }, [checkLockState, handleUnlock, loggedIn]);
 
-  // Re-bloqueia quando o aplicativo volta do segundo plano após inatividade
+  // Bloqueia rolagem da página enquanto a tela de biometria está ativa
+  useEffect(() => {
+    if (typeof document === "undefined" || !isLocked) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isLocked]);
+
+  // Re-bloqueia quando o aplicativo volta do segundo plano após inatividade (inclui bfcache no iOS)
   useEffect(() => {
     let backgroundTime = 0;
 
+    const triggerRelock = () => {
+      setAppSessionUnlocked(false);
+      setIsLocked(true);
+      autoTriggeredRef.current = true;
+      void handleUnlock(true);
+    };
+
     const handleVisibilityChange = () => {
-      if (!isPWAMode() || !isLoggedIn || !isAppBiometricLockEnabled()) return;
+      if (!isPWAMode() || !loggedIn || !isAppBiometricLockEnabled()) return;
 
       if (document.hidden) {
         backgroundTime = Date.now();
@@ -112,21 +147,34 @@ export const BiometricAppLockOverlay: React.FC = () => {
         // Se ficou em segundo plano por mais de 30 segundos, exige biometria novamente
         const timeInBackground = Date.now() - backgroundTime;
         if (backgroundTime > 0 && timeInBackground > 30000) {
-          setAppSessionUnlocked(false);
-          setIsLocked(true);
-          handleUnlock(true);
+          backgroundTime = 0;
+          triggerRelock();
         }
       }
     };
 
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      if (!isPWAMode() || !loggedIn || !isAppBiometricLockEnabled()) return;
+      if (!isAppSessionUnlocked()) {
+        triggerRelock();
+      }
+    };
+
     document.addEventListener("visibilitychange", handleVisibilityChange);
-    return () => document.removeEventListener("visibilitychange", handleVisibilityChange);
-  }, [handleUnlock, isLoggedIn]);
+    window.addEventListener("pageshow", handlePageShow);
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      window.removeEventListener("pageshow", handlePageShow);
+    };
+  }, [handleUnlock, loggedIn]);
 
   // Opção para trocar de conta / desbloquear manualmente
   const handleSwitchAccount = async () => {
     setAppSessionUnlocked(true);
     setIsLocked(false);
+    authenticatingRef.current = false;
+    autoTriggeredRef.current = false;
     await forceSignOut();
     toast({
       title: language === "en" ? "Session ended" : "Sessão encerrada",

@@ -305,12 +305,19 @@ const AccountPage = () => {
     setIsThemeExpanded(false);
     if (typeof window !== "undefined") {
       localStorage.setItem("app_theme", newTheme);
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
       if (newTheme === "light") {
         document.documentElement.classList.add("theme-light");
         document.documentElement.classList.remove("dark");
+        document.documentElement.style.backgroundColor = "#cbd5e1";
+        document.documentElement.style.colorScheme = "light";
+        themeMeta?.setAttribute("content", "#cbd5e1");
       } else {
         document.documentElement.classList.remove("theme-light");
         document.documentElement.classList.add("dark");
+        document.documentElement.style.backgroundColor = "#0b121f";
+        document.documentElement.style.colorScheme = "dark";
+        themeMeta?.setAttribute("content", "#0b121f");
       }
     }
   };
@@ -1474,12 +1481,12 @@ const AccountPage = () => {
   const currentTab = settingsTabs.find(t => t.id === activeSettingsTab) || settingsTabs[0];
 
   return (
-    <div className="h-screen bg-background relative select-none flex flex-col overflow-hidden">
+    <div className="h-[100dvh] bg-background relative select-none flex flex-col overflow-hidden">
       {/* Desktop Site Header */}
       <Header />
 
       {/* Mobile Top Header with Back Arrow and Title */}
-      <header className="sticky top-0 z-40 md:hidden flex items-center justify-between border-b border-white/10 bg-[#0b192c]/90 px-4 py-3.5 backdrop-blur-2xl shadow-lg shrink-0">
+      <header className="sticky top-0 z-40 md:hidden flex items-center justify-between border-b border-white/10 bg-[#0b192c]/90 px-4 pb-3.5 pt-[calc(0.875rem+env(safe-area-inset-top,0px))] backdrop-blur-2xl shadow-lg shrink-0">
         <button
           type="button"
           onClick={() => navigate("/")}

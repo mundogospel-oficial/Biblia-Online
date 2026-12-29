@@ -69,12 +69,19 @@ const App = () => {
     autoDownloadOfflineBible();
     // Inicialização do tema salvo (Claro / Escuro atual)
     const savedTheme = localStorage.getItem("app_theme");
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
     if (savedTheme === "light") {
       document.documentElement.classList.add("theme-light");
       document.documentElement.classList.remove("dark");
+      document.documentElement.style.backgroundColor = "#cbd5e1";
+      document.documentElement.style.colorScheme = "light";
+      themeMeta?.setAttribute("content", "#cbd5e1");
     } else {
       document.documentElement.classList.remove("theme-light");
       document.documentElement.classList.add("dark");
+      document.documentElement.style.backgroundColor = "#0b121f";
+      document.documentElement.style.colorScheme = "dark";
+      themeMeta?.setAttribute("content", "#0b121f");
     }
   }, []);
 

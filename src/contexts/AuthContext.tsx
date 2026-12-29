@@ -19,6 +19,7 @@ export interface GoogleUser {
 
 interface AuthContextType {
   user: GoogleUser | null;
+  isLoggedIn: boolean;
   login: (userData: GoogleUser) => void;
   logout: () => Promise<void>;
   loading: boolean;
@@ -34,6 +35,7 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType>({
   user: null,
+  isLoggedIn: false,
   login: () => {},
   logout: async () => {},
   loading: true,
@@ -515,8 +517,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return role === requiredRole;
   };
 
+  const isLoggedIn = Boolean(user);
+
   return (
-    <AuthContext.Provider value={{ user, login, logout, loading, role, isBeta, isAdmin, hasAccess, refreshRole, isLoginModalOpen, openLoginModal, closeLoginModal }}>
+    <AuthContext.Provider value={{ user, isLoggedIn, login, logout, loading, role, isBeta, isAdmin, hasAccess, refreshRole, isLoginModalOpen, openLoginModal, closeLoginModal }}>
       {children}
       <LoginModal />
     </AuthContext.Provider>

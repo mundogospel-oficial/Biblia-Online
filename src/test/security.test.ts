@@ -748,6 +748,83 @@ describe("Security Controls & Hardening", () => {
       expect(swContent).toContain("const targetUrl = sanitizeSameOriginUrl(");
     });
   });
+
+  describe("PWA Biometric App Lock Screen (BiometricAppLockOverlay)", () => {
+    it("renders the animated biometric/PIN lock overlay immediately when opening the PWA with biometrics enabled", async () => {
+      const React = await import("react");
+      const { render, screen, cleanup } = await import("@testing-library/react");
+      const { AuthProvider } = await import("@/contexts/AuthContext");
+      const { LanguageProvider } = await import("@/contexts/LanguageContext");
+      const { BiometricAppLockOverlay } = await import("@/components/BiometricAppLockOverlay");
+
+      const originalMatchMedia = window.matchMedia;
+      Object.defineProperty(window, "matchMedia", {
+        writable: true,
+        value: (query: string) => ({
+          matches: query === "(display-mode: standalone)",
+          media: query,
+          onchange: null,
+          addListener: () => {},
+          removeListener: () => {},
+          addEventListener: () => {},
+          removeEventListener: () => {},
+          dispatchEvent: () => false,
+        }),
+      });
+
+      localStorage.setItem(
+        "bible-google-user",
+        JSON.stringify({
+          sub: "pwa-user-1",
+          email: "pwa@example.com",
+          name: "Usuário PWA",
+          picture: "",
+        })
+      );
+      localStorage.setItem("bible_biometric_device_enabled", "true");
+      localStorage.setItem(
+        "bible_biometric_enrolled_users",
+        JSON.stringify([
+          {
+            userId: "pwa-user-1",
+            email: "pwa@example.com",
+            name: "Usuário PWA",
+            enrolledAt: new Date().toISOString(),
+            credentialId: "Y3JlZC1wd2EtMQ",
+          },
+        ])
+      );
+      sessionStorage.removeItem("bible_pwa_session_unlocked");
+
+      try {
+        render(
+          React.createElement(
+            AuthProvider,
+            null,
+            React.createElement(
+              LanguageProvider,
+              null,
+              React.createElement(BiometricAppLockOverlay)
+            )
+          )
+        );
+
+        expect(screen.getByLabelText("Reconhecimento Facial Face ID")).toBeInTheDocument();
+        expect(screen.getByText(/Código \/ PIN|PIN \/ Passcode/i)).toBeInTheDocument();
+      } finally {
+        cleanup();
+        Object.defineProperty(window, "matchMedia", {
+          writable: true,
+          value: originalMatchMedia,
+        });
+        localStorage.removeItem("bible-google-user");
+        localStorage.removeItem("bible_biometric_device_enabled");
+        localStorage.removeItem("bible_biometric_enrolled_users");
+        sessionStorage.removeItem("bible_pwa_session_unlocked");
+      }
+    }, 15000);
+  });
 });
+
 
 

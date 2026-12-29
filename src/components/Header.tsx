@@ -58,10 +58,10 @@ const Header = () => {
   return (
     <>
       {/* Desktop e Tablet Header - Full-width Glass Bar */}
-      <header className={`sticky top-0 z-50 hidden md:flex h-[46px] md:h-[50px] w-full items-center liquid-glass-reader-header !rounded-none backdrop-blur-2xl safe-area-top shrink-0 ios-fixed-bar ${
+      <header className={`sticky top-0 z-50 hidden md:flex min-h-[calc(46px+env(safe-area-inset-top,0px))] md:min-h-[calc(50px+env(safe-area-inset-top,0px))] w-full items-center liquid-glass-reader-header !rounded-none backdrop-blur-2xl safe-area-top shrink-0 ios-fixed-bar ${
         isReaderPage ? "!shadow-none border-b border-white/[0.08]" : "border-b border-white/10"
       }`}>
-        <div className="w-full flex items-center justify-between px-3 md:px-5">
+        <div className="w-full h-[46px] md:h-[50px] flex items-center justify-between px-3 md:px-5">
           <Link to="/" className="flex items-center gap-2 md:gap-2.5 shrink-0 select-none">
             <img
               src="/icons/logo2.png"
@@ -209,10 +209,10 @@ const Header = () => {
 
       {/* Mobile Top Header - Compact Glass Bar (oculto em /conta pois Ajustes tem barra própria com botão Voltar) */}
       {!location.pathname.startsWith("/conta") && (
-        <header className={`sticky top-0 z-50 md:hidden flex h-11 w-full items-center liquid-glass-reader-header !rounded-none backdrop-blur-2xl safe-area-top shrink-0 ios-fixed-bar ${
+        <header className={`sticky top-0 z-50 md:hidden flex min-h-[calc(44px+env(safe-area-inset-top,0px))] w-full items-center liquid-glass-reader-header !rounded-none backdrop-blur-2xl safe-area-top shrink-0 ios-fixed-bar ${
           isReaderPage ? "!shadow-none border-b border-white/[0.08]" : "border-b border-white/10"
         }`}>
-        <div className="flex items-center justify-center px-4 w-full">
+        <div className="flex h-11 items-center justify-center px-4 w-full">
           <Link to="/" className="flex items-center gap-2 select-none">
             <img
               src="/icons/logo2.png"
@@ -231,7 +231,7 @@ const Header = () => {
       )}
 
       {/* Mobile Bottom Navigation - Glass Bar */}
-      <nav className={`fixed bottom-0 left-0 right-0 z-50 md:hidden liquid-glass-reader-header !border-b-0 !rounded-none backdrop-blur-2xl safe-area-bottom ios-fixed-bar ${
+      <nav className={`fixed -bottom-px left-0 right-0 z-50 md:hidden liquid-glass-reader-header !border-b-0 !rounded-none backdrop-blur-2xl safe-area-bottom ios-fixed-bar ${
         isReaderPage ? "border-t border-white/[0.08]" : "border-t border-white/10"
       }`}>
         <div className="flex items-center justify-around px-1 py-1">

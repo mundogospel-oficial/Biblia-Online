@@ -146,10 +146,24 @@
      - Ações, destaques, abas ativas e foco: Azul vibrante (#0284c7)
      ========================================================================== */
 
-  /* 1. Fundo Geral: Cinza ardósia moderno e suave (nunca branco ofuscante) */
+  /* 1. Fundo Geral: Cinza ardósia moderno e suave (nunca branco ofuscante, cobre 100% das safe areas no iPhone) */
+  html.theme-light {
+    background-color: #cbd5e1 !important;
+    background-image: none !important;
+  }
   html.theme-light body {
-    background: radial-gradient(ellipse 120% 80% at 50% 0%, #cbd5e1 0%, #d8e1ec 45%, #e2e8f0 100%) fixed !important;
+    background-color: #cbd5e1 !important;
+    background-image: radial-gradient(ellipse 120% 80% at 50% 0%, #cbd5e1 0%, #d8e1ec 45%, #e2e8f0 100%) !important;
+    background-repeat: no-repeat !important;
     color: #0f172a !important;
+  }
+  html.theme-light body::before {
+    background-color: #cbd5e1 !important;
+    background-image: radial-gradient(ellipse 120% 80% at 50% 0%, #cbd5e1 0%, #d8e1ec 45%, #e2e8f0 100%) !important;
+  }
+  html.theme-light header.liquid-glass-reader-header::before,
+  html.theme-light nav.liquid-glass-reader-header::after {
+    background: rgba(255, 255, 255, 0.96) !important;
   }
 
   /* 2. Cartões e Painéis: Branco puro (#ffffff) com borda cinza e sombra suave */
@@ -449,7 +463,9 @@
     background-color: rgba(255, 255, 255, 0.96) !important;
     border-color: rgba(148, 163, 184, 0.45) !important;
   }
-  html.theme-light nav.fixed.bottom-0 {
+  html.theme-light nav.fixed.bottom-0,
+  html.theme-light nav.fixed.-bottom-px,
+  html.theme-light nav.liquid-glass-reader-header {
     background: rgba(255, 255, 255, 0.96) !important;
     border-top: 1px solid rgba(148, 163, 184, 0.45) !important;
     border-bottom: none !important;
@@ -729,10 +745,16 @@
   }
 }
 
-html, body, #root {
-  height: 100%;
+html, body {
+  touch-action: pan-y !important;
+  overscroll-behavior: none !important;
+  overscroll-behavior-y: none !important;
+  overscroll-behavior-x: none !important;
+}
+
+#root {
   max-width: 100vw !important;
-  overflow-x: hidden !important;
+  overflow-x: clip !important;
   touch-action: pan-y !important;
   overscroll-behavior: none !important;
   overscroll-behavior-y: none !important;
@@ -813,14 +835,38 @@ body::-webkit-scrollbar {
 }
 
 html, body {
-  scrollbar-gutter: stable;
   scroll-behavior: smooth;
-  overflow-y: scroll !important;
-  overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
   -ms-overflow-style: none !important;
   scrollbar-width: none !important;
-  background: radial-gradient(ellipse 120% 80% at 50% 0%, #152b47 0%, #0d1e33 50%, #091524 100%) fixed !important;
+  background-color: #0b121f !important;
+  background-image: radial-gradient(ellipse 120% 80% at 50% 0%, #152b47 0%, #0d1e33 50%, #091524 100%) !important;
+  background-repeat: no-repeat !important;
+}
+
+html {
+  min-height: 100%;
+  height: auto;
+  overflow: visible !important;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  min-height: -webkit-fill-available;
+  height: auto;
+  position: relative;
+}
+
+/* Camada fixa full-bleed atrás de todas as safe areas do iPhone (Dynamic Island + Home Indicator + overscroll) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -160px;
+  z-index: -1;
+  pointer-events: none;
+  background-color: #0b121f;
+  background-image: radial-gradient(ellipse 120% 80% at 50% 15%, #152b47 0%, #0d1e33 55%, #091524 100%);
 }
 
 /* Remove completamente qualquer borda ou contorno branco padrão do navegador ao clicar/focar em botões */
@@ -850,9 +896,11 @@ img[src*="logo"],
 }
 
 #root {
-  min-height: 100%;
-  overflow-y: auto !important;
-  overflow-x: hidden;
+  min-height: 100vh;
+  min-height: 100dvh;
+  min-height: -webkit-fill-available;
+  height: auto;
+  overflow-x: clip;
   -webkit-overflow-scrolling: touch;
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -882,19 +930,16 @@ body::-webkit-scrollbar,
 }
 
 .safe-area-bottom {
-  padding-bottom: max(6px, calc(env(safe-area-inset-bottom, 0px) * 0.45));
+  padding-bottom: calc(max(8px, env(safe-area-inset-bottom, 0px)) + 1px);
 }
 
 .safe-area-top {
-  padding-top: env(safe-area-inset-top, 0);
+  padding-top: env(safe-area-inset-top, 0px);
 }
 
 .ios-fixed-bar {
-  -webkit-transform: translate3d(0, 0, 0);
-  transform: translate3d(0, 0, 0);
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
-  will-change: transform;
   touch-action: pan-x pan-y;
 }
 
@@ -1363,6 +1408,17 @@ body::-webkit-scrollbar,
     }
   }
 
+  header.liquid-glass-reader-header::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    height: 120px;
+    background: #0b192c;
+    pointer-events: none;
+  }
+
   nav.liquid-glass-reader-header {
     border-bottom: none;
     border-top: 1px solid rgba(255, 255, 255, 0.12);
@@ -1371,6 +1427,17 @@ body::-webkit-scrollbar,
       0 -12px 36px rgba(0, 0, 0, 0.45),
       inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.18),
       inset 0 -1px 1px 0 rgba(0, 0, 0, 0.25);
+  }
+
+  nav.liquid-glass-reader-header::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: 120px;
+    background: #0b192c;
+    pointer-events: none;
   }
 
   .liquid-glass-card-active {
