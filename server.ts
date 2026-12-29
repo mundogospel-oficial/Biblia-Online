@@ -5037,10 +5037,20 @@ SUA TAREFA OBRIGATÓRIA:
       });
 
       const rawCredIds = Array.isArray(req.body?.credentialIds) ? req.body.credentialIds : [];
-      const allowCredentials = rawCredIds
+      const sanitizedCredIds = rawCredIds
         .filter((id: any): id is string => typeof id === "string" && /^[A-Za-z0-9_-]{8,512}$/.test(id))
-        .slice(0, 10)
-        .map((id: string) => ({ id, type: "public-key" as const }));
+        .slice(0, 10);
+
+      let allowCredentials: Array<{ id: string; type: "public-key" }> = [];
+      if (sanitizedCredIds.length > 0) {
+        const adminClient = getSupabaseAdmin();
+        const records = await Promise.all(
+          sanitizedCredIds.map((id: string) => getPasskeyByCredentialId(adminClient, id))
+        );
+        allowCredentials = records
+          .filter((rec): rec is NonNullable<typeof rec> => Boolean(rec && rec.loginEnabled !== false))
+          .map((rec) => ({ id: rec.credentialId, type: "public-key" as const }));
+      }
 
       return res.json({
         challengeId,
@@ -5079,14 +5089,14 @@ SUA TAREFA OBRIGATÓRIA:
       if (!storedRecord) {
         return res.status(401).json({
           ok: false,
-          error: "Biometria de login não encontrada. Entre com sua senha e ative 'Login com Biometria' em Conta → Segurança.",
+          error: "Nenhuma biometria de login encontrada. Entre com e-mail ou Google e configure 'Login com Biometria' em Conta → Configurações → Segurança.",
         });
       }
 
       if (storedRecord.loginEnabled === false) {
         return res.status(403).json({
           ok: false,
-          error: "O Login com Biometria está desativado para esta conta. Ative em Conta → Segurança.",
+          error: "O Login com Biometria está desativado para esta conta. Ative em Conta → Configurações → Segurança.",
         });
       }
 

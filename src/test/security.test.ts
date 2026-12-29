@@ -824,6 +824,88 @@ describe("Security Controls & Hardening", () => {
       }
     }, 15000);
   });
+
+  describe("2FA Login Modal Title & Biometric Login-Only Guard", () => {
+    it("renders translated 2-Step Verification title instead of raw key two_factor_login_title", async () => {
+      const React = await import("react");
+      const { render, screen, cleanup } = await import("@testing-library/react");
+      const { TwoFactorLoginModal } = await import("@/components/TwoFactorLoginModal");
+
+      try {
+        render(
+          React.createElement(TwoFactorLoginModal, {
+            userId: "user-2fa-1",
+            userEmail: "teste@gmail.com",
+            onSuccess: () => {},
+            onCancel: () => {},
+          })
+        );
+
+        expect(screen.getByText("Verificação em 2 Etapas")).toBeInTheDocument();
+        expect(screen.queryByText("two_factor_login_title")).toBeNull();
+      } finally {
+        cleanup();
+      }
+    }, 15000);
+
+    it("loginWithPasskey only calls navigator.credentials.get (never create) and guides users to Settings when no passkey exists", async () => {
+      const { loginWithPasskey } = await import("@/services/biometricAuthService");
+      const createSpy = vi.fn();
+      const getSpy = vi.fn().mockRejectedValue(
+        Object.assign(new Error("No credentials"), { name: "NotAllowedError" })
+      );
+
+      const originalPublicKeyCredential = (window as any).PublicKeyCredential;
+      const originalCredentials = navigator.credentials;
+      const originalFetch = global.fetch;
+
+      Object.defineProperty(window, "PublicKeyCredential", {
+        configurable: true,
+        writable: true,
+        value: function PublicKeyCredential() {},
+      });
+      Object.defineProperty(navigator, "credentials", {
+        configurable: true,
+        writable: true,
+        value: {
+          create: createSpy,
+          get: getSpy,
+        },
+      });
+      global.fetch = vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          challengeId: "chg-123",
+          challenge: "AAAAAAAAAAAAAAAAAAAAAA",
+          rpId: "localhost",
+          allowCredentials: [],
+        }),
+      }) as any;
+
+      try {
+        const result = await loginWithPasskey();
+        expect(result.success).toBe(false);
+        expect(createSpy).not.toHaveBeenCalled();
+        expect(getSpy).toHaveBeenCalledTimes(1);
+        const getArg = getSpy.mock.calls[0][0];
+        expect(getArg.publicKey.allowCredentials).toBeUndefined();
+        expect(getArg.publicKey.hints).toEqual(["client-device"]);
+        expect(result.error).toMatch(/Configurações/i);
+      } finally {
+        Object.defineProperty(window, "PublicKeyCredential", {
+          configurable: true,
+          writable: true,
+          value: originalPublicKeyCredential,
+        });
+        Object.defineProperty(navigator, "credentials", {
+          configurable: true,
+          writable: true,
+          value: originalCredentials,
+        });
+        global.fetch = originalFetch;
+      }
+    });
+  });
 });
 
 

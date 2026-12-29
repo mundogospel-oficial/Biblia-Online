@@ -115,7 +115,11 @@ function isRunningInCrossOriginIframe(): boolean {
   }
 }
 
-function formatWebAuthnError(err: any, fallbackMessage: string): string {
+function formatWebAuthnError(
+  err: any,
+  fallbackMessage: string,
+  context: "login" | "register" | "unlock" = "unlock"
+): string {
   const rawMsg = String(err?.message || "");
   if (
     rawMsg.includes("publickey-credentials-create") ||
@@ -126,6 +130,12 @@ function formatWebAuthnError(err: any, fallbackMessage: string): string {
     return "A biometria nativa do navegador é bloqueada em janelas incorporadas (preview/iframe). Abra o aplicativo diretamente em uma nova aba do navegador para ativar e usar a biometria.";
   }
   if (err?.name === "NotAllowedError" || err?.name === "AbortError") {
+    if (context === "login") {
+      return "Nenhuma biometria de login encontrada ou operação cancelada. Para configurar, entre com e-mail ou Google e ative em Conta → Configurações → Segurança.";
+    }
+    if (context === "register") {
+      return "Configuração de biometria cancelada ou não autorizada pelo dispositivo.";
+    }
     return "Autenticação biométrica cancelada ou nenhuma Passkey configurada neste aparelho.";
   }
   if (err?.name === "InvalidStateError") {
@@ -545,33 +555,46 @@ async function createSharedPasskey(
         }))
       : [];
 
-    const credential = (await navigator.credentials.create({
-      publicKey: {
-        challenge: base64UrlToUint8Array(optionsData.challenge),
-        rp: {
-          name: optionsData.rp?.name || "Bíblia Online",
-          id: optionsData.rp?.id || window.location.hostname,
-        },
-        user: {
-          id: base64UrlToUint8Array(optionsData.user.id),
-          name: optionsData.user.name || user.email,
-          displayName: optionsData.user.displayName || user.name || user.email,
-        },
-        pubKeyCredParams: [
-          { alg: -7, type: "public-key" },
-          { alg: -257, type: "public-key" },
-        ],
-        excludeCredentials,
-        authenticatorSelection: {
-          authenticatorAttachment: "platform",
-          userVerification: "required",
-          residentKey: "preferred",
-          requireResidentKey: false,
-        },
-        timeout: 60000,
-        attestation: "none",
+    const buildCreationOptions = (requireDiscoverable: boolean): PublicKeyCredentialCreationOptions => ({
+      challenge: base64UrlToUint8Array(optionsData.challenge),
+      rp: {
+        name: optionsData.rp?.name || "Bíblia Online",
+        id: optionsData.rp?.id || window.location.hostname,
       },
-    })) as PublicKeyCredential | null;
+      user: {
+        id: base64UrlToUint8Array(optionsData.user.id),
+        name: optionsData.user.name || user.email,
+        displayName: optionsData.user.displayName || user.name || user.email,
+      },
+      pubKeyCredParams: [
+        { alg: -7, type: "public-key" },
+        { alg: -257, type: "public-key" },
+      ],
+      excludeCredentials,
+      authenticatorSelection: {
+        authenticatorAttachment: "platform",
+        userVerification: "required",
+        residentKey: requireDiscoverable ? "required" : "preferred",
+        requireResidentKey: requireDiscoverable,
+      },
+      timeout: 60000,
+      attestation: "none",
+    });
+
+    let credential: PublicKeyCredential | null = null;
+    try {
+      credential = (await navigator.credentials.create({
+        publicKey: buildCreationOptions(true),
+      })) as PublicKeyCredential | null;
+    } catch (createErr: any) {
+      if (createErr?.name === "NotSupportedError") {
+        credential = (await navigator.credentials.create({
+          publicKey: buildCreationOptions(false),
+        })) as PublicKeyCredential | null;
+      } else {
+        throw createErr;
+      }
+    }
 
     if (!credential) {
       return { success: false, error: "Cadastro de biometria cancelado." };
@@ -642,7 +665,7 @@ async function createSharedPasskey(
     console.error("Erro ao criar Passkey compartilhada:", err);
     return {
       success: false,
-      error: formatWebAuthnError(err, "Erro ao configurar biometria no dispositivo."),
+      error: formatWebAuthnError(err, "Erro ao configurar biometria no dispositivo.", "register"),
     };
   }
 }
@@ -853,13 +876,12 @@ export async function loginWithPasskey(preferredCredentialId?: string): Promise<
   }
 
   try {
-    const currentHost = typeof window !== "undefined" ? window.location.hostname : "";
-    const enrolledPasskeys = getEnrolledPasskeyUsers().filter(
-      (u) => !u.rpId || u.rpId === currentHost
-    );
-    const localCredIds = preferredCredentialId
-      ? [preferredCredentialId]
-      : enrolledPasskeys.map((u) => u.credentialId);
+    // Na tela de login NUNCA criamos nova biometria — apenas autenticamos com
+    // alguma biometria já configurada nas Configurações da conta.
+    // Omitir allowCredentials (quando nenhum ID específico é passado) permite que
+    // o dispositivo/iCloud Keychain/Google Password Manager mostre todas as biometrias
+    // já existentes salvas para o site, sem travar em apenas uma conta local.
+    const localCredIds = preferredCredentialId ? [preferredCredentialId] : [];
 
     const optionsRes = await fetch("/api/auth/passkey/login/options", {
       method: "POST",
@@ -883,14 +905,17 @@ export async function loginWithPasskey(preferredCredentialId?: string): Promise<
         }))
       : [];
 
+    const publicKeyOptions: PublicKeyCredentialRequestOptions & { hints?: string[] } = {
+      challenge: base64UrlToUint8Array(optionsData.challenge),
+      rpId: optionsData.rpId || window.location.hostname,
+      userVerification: "required",
+      timeout: 60000,
+      hints: ["client-device"],
+      ...(allowCredentials.length > 0 ? { allowCredentials } : {}),
+    };
+
     const assertion = (await navigator.credentials.get({
-      publicKey: {
-        challenge: base64UrlToUint8Array(optionsData.challenge),
-        rpId: optionsData.rpId || window.location.hostname,
-        userVerification: "required",
-        timeout: 60000,
-        ...(allowCredentials.length > 0 ? { allowCredentials } : {}),
-      },
+      publicKey: publicKeyOptions,
     })) as PublicKeyCredential | null;
 
     if (!assertion) {
@@ -921,7 +946,7 @@ export async function loginWithPasskey(preferredCredentialId?: string): Promise<
         success: false,
         error:
           verifyData?.error ||
-          "Login com biometria não encontrado. Entre com e-mail ou Google e ative em Conta → Segurança.",
+          "Nenhuma biometria de login configurada. Entre com e-mail ou Google e ative em Conta → Configurações → Segurança.",
       };
     }
 
@@ -962,7 +987,7 @@ export async function loginWithPasskey(preferredCredentialId?: string): Promise<
     console.error("Erro no login com Biometria (Passkey):", err);
     return {
       success: false,
-      error: formatWebAuthnError(err, "Erro ao continuar com biometria."),
+      error: formatWebAuthnError(err, "Erro ao continuar com biometria.", "login"),
     };
   }
 }

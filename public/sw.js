@@ -1,5 +1,5 @@
 // Native Web Push (VAPID) + Offline-First Service Worker (sem SDK externo)
-const CACHE_NAME = 'biblia-online-v2.8.5';
+const CACHE_NAME = 'biblia-online-v2.8.6';
 const MAX_SCHEDULE_DELAY_MS = 7 * 24 * 60 * 60 * 1000;
 
 const sanitizeSameOriginUrl = (rawUrl) => {

@@ -914,7 +914,7 @@ const translations: Record<Language, Record<string, string>> = {
 const LanguageContext = createContext<LanguageContextType>({
   language: "pt",
   setLanguage: () => {},
-  t: (key) => key,
+  t: (key) => translations["pt"][key] || key,
 });
 
 export const useLanguage = () => useContext(LanguageContext);

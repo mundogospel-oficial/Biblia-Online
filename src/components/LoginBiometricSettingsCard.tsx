@@ -34,7 +34,7 @@ export const LoginBiometricSettingsCard: React.FC<LoginBiometricSettingsCardProp
     const localEnabled = isUserPasskeyEnrolled(userId);
     const serverStatus = await fetchServerPasskeyStatus();
     if (serverStatus.hasPasskey) {
-      setIsEnabled(localEnabled && serverStatus.loginEnabled);
+      setIsEnabled(serverStatus.loginEnabled);
     } else {
       setIsEnabled(localEnabled);
     }

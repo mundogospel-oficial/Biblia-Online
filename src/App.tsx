@@ -140,8 +140,8 @@ const App = () => {
   }
 
   return (
-    <AuthProvider>
-      <LanguageProvider>
+    <LanguageProvider>
+      <AuthProvider>
         <QueryClientProvider client={queryClient}>
           <TooltipProvider>
             <Toaster />
@@ -172,8 +172,8 @@ const App = () => {
         <WelcomeVersion30Modal />
         <TermsUpdateV30Modal />
         <PwnedPasswordGuard />
-      </LanguageProvider>
-    </AuthProvider>
+      </AuthProvider>
+    </LanguageProvider>
   );
 };
 

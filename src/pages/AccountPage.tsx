@@ -1139,30 +1139,31 @@ const AccountPage = () => {
       const result = await loginWithPasskey();
       if (result.success && result.session?.user) {
         authCtx.login(mapSupabaseUser(result.session.user));
-        void logLegalAccessEvent("login", result.session.user.email, result.session.user.id, {
-          method: "passkey",
+        void logLegalAccessEvent("login", {
+          accessToken: result.session.access_token,
+          metadata: { method: "passkey" },
         });
         toast({
           title: language === "en" ? "Welcome back!" : "Bem-vindo de volta!",
           description:
             language === "en"
-              ? `Signed in with Passkey (${biometricInfo.shortLabel}).`
-              : `Acesso confirmado com Chave de Acesso (${biometricInfo.shortLabel}).`,
+              ? `Signed in with Biometrics (${biometricInfo.shortLabel}).`
+              : `Acesso confirmado com Biometria (${biometricInfo.shortLabel}).`,
         });
       } else {
         toast({
-          title: language === "en" ? "Passkey sign-in failed" : "Não foi possível entrar",
+          title: language === "en" ? "Biometric sign-in unavailable" : "Não foi possível entrar",
           description:
             result.error ||
             (language === "en"
-              ? "Configure your Passkey in Account → Security first."
-              : "Configure sua Chave de Acesso em Conta → Segurança primeiro."),
+              ? "Biometrics can only be configured in Account → Settings → Security."
+              : "A biometria só pode ser configurada em Conta → Configurações → Segurança."),
           variant: "destructive",
         });
       }
     } catch (err: any) {
       toast({
-        title: language === "en" ? "Passkey error" : "Erro na Chave de Acesso",
+        title: language === "en" ? "Biometrics error" : "Erro na Biometria",
         description: err?.message || (language === "en" ? "Try again." : "Tente novamente."),
         variant: "destructive",
       });
@@ -2443,25 +2444,32 @@ const AccountPage = () => {
                 </button>
 
                 {!isSignUp && passkeyAvailable && (
-                  <button
-                    type="button"
-                    onClick={handlePasskeyLogin}
-                    disabled={authLoading || passkeyLoading}
-                    className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-white/10 bg-secondary/30 hover:bg-secondary/50 py-3.5 text-sm font-semibold text-foreground transition-all backdrop-blur-md shadow-md disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer liquid-btn"
-                  >
-                    {biometricInfo.type === "fingerprint" ? (
-                      <Fingerprint className="h-4 w-4 text-accent shrink-0" />
-                    ) : (
-                      <BiometricFaceIcon className="h-4 w-4 text-accent shrink-0" />
-                    )}
-                    {passkeyLoading
-                      ? language === "en"
-                        ? "Verifying biometrics..."
-                        : "Verificando biometria..."
-                      : language === "en"
-                        ? "Continue with Biometrics"
-                        : "Continuar com Biometria"}
-                  </button>
+                  <div className="space-y-1.5">
+                    <button
+                      type="button"
+                      onClick={handlePasskeyLogin}
+                      disabled={authLoading || passkeyLoading}
+                      className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-white/10 bg-secondary/30 hover:bg-secondary/50 py-3.5 text-sm font-semibold text-foreground transition-all backdrop-blur-md shadow-md disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer liquid-btn"
+                    >
+                      {biometricInfo.type === "fingerprint" ? (
+                        <Fingerprint className="h-4 w-4 text-accent shrink-0" />
+                      ) : (
+                        <BiometricFaceIcon className="h-4 w-4 text-accent shrink-0" />
+                      )}
+                      {passkeyLoading
+                        ? language === "en"
+                          ? "Verifying biometrics..."
+                          : "Verificando biometria..."
+                        : language === "en"
+                          ? "Continue with Biometrics"
+                          : "Continuar com Biometria"}
+                    </button>
+                    <p className="text-[11px] text-center text-muted-foreground/80 leading-snug px-1">
+                      {language === "en"
+                        ? "Use biometrics already set up in Settings."
+                        : "Use uma biometria já configurada nas Configurações."}
+                    </p>
+                  </div>
                 )}
               </div>
 
