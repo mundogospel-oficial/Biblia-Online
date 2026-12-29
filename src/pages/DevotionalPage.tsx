@@ -23,7 +23,8 @@ import {
   Filter,
   Clock,
   MapPin,
-  X
+  X,
+  ChevronDown
 } from "lucide-react";
 import { getLocalizedDevotionals, getTodayDevotional } from "@/lib/devotionalsData";
 import { readingPlans, getLocalizedReadingPlans } from "@/lib/readingPlansData";
@@ -34,6 +35,7 @@ import { BiblicalMapsSection } from "@/components/BiblicalMapsSection";
 import VoiceInputButton from "@/components/VoiceInputButton";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useAppSettings } from "@/services/appSettingsService";
 
 // Helper function to get the icon associated with a category
 const getCategoryIcon = (category: string) => {
@@ -56,7 +58,9 @@ const getCategoryIcon = (category: string) => {
 const DevotionalPage = () => {
   const { isBeta, isAdmin, role } = useAuth();
   const { t, language } = useLanguage();
+  const { biblicalMapsEnabled } = useAppSettings();
   const canAccessBeta = isBeta || isAdmin || role === "beta" || role === "admin";
+  const canAccessMaps = canAccessBeta && biblicalMapsEnabled;
 
   const devotionals = useMemo(() => getLocalizedDevotionals(language), [language]);
   const localizedReadingPlans = useMemo(() => getLocalizedReadingPlans(language), [language]);
@@ -69,16 +73,17 @@ const DevotionalPage = () => {
   const [favoritedPlanIds, setFavoritedPlanIds] = useState<string[]>(getFavoritePlanIds());
   const [copyStatus, setCopyStatus] = useState<{ [key: string]: boolean }>({});
   const [isMapsFullscreen, setIsMapsFullscreen] = useState(false);
+  const [visibleExploreCount, setVisibleExploreCount] = useState(40);
 
-  // If user does not have beta access, ensure activeTab does not stay on mapas
+  // If user does not have access or feature is disabled, ensure activeTab does not stay on mapas
   useEffect(() => {
-    if (activeTab === "mapas" && !canAccessBeta) {
+    if (activeTab === "mapas" && !canAccessMaps) {
       setActiveTab("hoje");
     }
     if (activeTab !== "mapas" && isMapsFullscreen) {
       setIsMapsFullscreen(false);
     }
-  }, [activeTab, canAccessBeta, isMapsFullscreen]);
+  }, [activeTab, canAccessMaps, isMapsFullscreen]);
 
   // Load favorites from localStorage on mount e when switching tabs
   useEffect(() => {
@@ -156,16 +161,36 @@ const DevotionalPage = () => {
     });
   }, [searchQuery, selectedCategory, devotionals]);
 
+  // Reset pagination when filters or language change
+  useEffect(() => {
+    setVisibleExploreCount(40);
+  }, [searchQuery, selectedCategory, language]);
+
+  const visibleExploreDevotionals = useMemo(() => {
+    return filteredDevotionals.slice(0, visibleExploreCount);
+  }, [filteredDevotionals, visibleExploreCount]);
+
   // Favorited devotionals
   const favoritedDevotionals = useMemo(() => {
     return devotionals.filter(d => favoritedIds.includes(d.id));
   }, [favoritedIds, devotionals]);
 
   return (
-    <div className={`min-h-screen bg-background ${isMapsFullscreen ? "pb-0 overflow-y-auto lg:overflow-hidden" : "pb-20 md:pb-0"}`}>
+    <div className={`min-h-screen bg-background relative select-none ${isMapsFullscreen ? "pb-0 overflow-y-auto lg:overflow-hidden" : "pb-20 md:pb-0"}`}>
       {/* Oculta o Header no modo tela cheia dos mapas */}
       {!isMapsFullscreen && <Header />}
-      <section className={`transition-all ${
+
+      {/* Efeito de iluminação sutil de fundo idêntico ao da tela de Conta e IA */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden select-none z-0">
+        <div 
+          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[130vw] max-w-[1000px] h-[560px] rounded-full opacity-60 pointer-events-none"
+          style={{
+            background: "radial-gradient(ellipse 68% 52% at 50% 50%, rgba(14, 116, 224, 0.28) 0%, rgba(2, 132, 199, 0.14) 38%, rgba(2, 132, 199, 0.04) 60%, transparent 76%)",
+          }}
+        />
+      </div>
+
+      <section className={`transition-all relative z-10 ${
         isMapsFullscreen
           ? "w-full max-w-none p-2.5 sm:p-4 min-h-screen lg:h-screen flex flex-col"
           : activeTab === "mapas"
@@ -194,11 +219,11 @@ const DevotionalPage = () => {
 
           {/* Tab Navigation - Ocultado em tela cheia */}
           {!isMapsFullscreen && (
-            <div className="mb-6 flex gap-1.5 overflow-x-auto pb-2.5 border-b border-border/30 relative scroll-smooth themed-scrollbar select-none">
+            <div className="mb-5 sm:mb-6 flex gap-1.5 overflow-x-auto pb-2.5 border-b border-border/30 relative scroll-smooth themed-scrollbar visible-scrollbar select-none">
               {[
                 { id: "hoje", label: t("tab_today_devotional"), icon: Sparkles },
                 { id: "planos", label: t("tab_reading_plans"), icon: BookOpen },
-                ...(canAccessBeta ? [{ id: "mapas", label: t("tab_biblical_maps"), icon: MapPin, isBeta: true }] : []),
+                ...(canAccessMaps ? [{ id: "mapas", label: t("tab_biblical_maps"), icon: MapPin, isBeta: true }] : []),
                 { id: "explorar", label: `${t("tab_explore_devotionals")} (${devotionals.length})`, icon: Compass },
                 { id: "favoritos", label: `${t("tab_my_favorites")} (${favoritedIds.length + favoritedPlanIds.length})`, icon: Heart },
               ].map((tab) => {
@@ -227,10 +252,12 @@ const DevotionalPage = () => {
                       <Icon className="h-3.5 w-3.5" />
                       {tab.label}
                       {tab.isBeta && (
-                        <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider ${
-                          isActive ? "bg-primary-foreground/20 text-primary-foreground" : "bg-accent/20 text-accent"
+                        <span className={`px-1.5 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wider leading-none border transition-colors ${
+                          isActive 
+                            ? "beta-tab-badge-active bg-white/25 text-white border-white/40 shadow-xs" 
+                            : "beta-tab-badge-inactive bg-sky-500/25 text-sky-300 border-sky-400/40"
                         }`}>
-                          Beta
+                          BETA
                         </span>
                       )}
                     </span>
@@ -248,35 +275,37 @@ const DevotionalPage = () => {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
-                className="space-y-6"
+                className="space-y-5 sm:space-y-6"
               >
-                {/* Header card info */}
-                <div className="glass-card rounded-2xl p-5 sm:p-6 border border-border bg-card/50 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
-                  <div className="space-y-1.5">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-accent/15 px-3 py-1 text-xs font-bold text-accent border border-accent/20">
-                      <Sparkles className="h-3.5 w-3.5" /> {t("meditation_of_the_day")}
-                    </span>
-                    <h2 className="font-serif text-lg sm:text-xl font-bold text-foreground capitalize">
-                      {formattedTodayDate}
-                    </h2>
-                  </div>
-                  <div className="inline-flex items-center gap-1.5 rounded-full bg-secondary/60 px-3.5 py-1.5 text-xs font-medium text-muted-foreground border border-border/80 shadow-xs shrink-0 self-start md:self-center">
-                    <Clock className="h-3.5 w-3.5 text-accent" />
-                    <span>{t("changes_at_midnight")}</span>
-                  </div>
+                {/* Separate Date Card Above */}
+                <div
+                  style={{
+                    background: "linear-gradient(135deg, rgba(11, 25, 44, 0.85) 0%, rgba(15, 34, 60, 0.7) 50%, rgba(11, 25, 44, 0.88) 100%)",
+                  }}
+                  className="liquid-glass-card rounded-2xl sm:rounded-3xl px-4 py-3.5 sm:px-8 sm:py-5 border border-white/10 shadow-[0_4px_20px_-2px_rgba(0,0,0,0.4),0_12px_36px_rgba(0,0,0,0.5),inset_0_1px_1.5px_0_rgba(255,255,255,0.2),inset_0_-1px_1px_0_rgba(0,0,0,0.25)] flex items-center gap-3"
+                >
+                  <Calendar className="h-5 w-5 sm:h-6 sm:w-6 text-accent shrink-0" />
+                  <p className="font-serif text-lg sm:text-2xl font-bold text-foreground capitalize leading-snug">
+                    {formattedTodayDate}
+                  </p>
                 </div>
 
                 {/* Main Devotional Card */}
-                <div className="glass-card rounded-2xl p-5 sm:p-8 space-y-6 border border-border bg-card/50 shadow-md">
-                  <div className="flex justify-between items-start gap-4">
-                    <div className="space-y-1">
+                <div 
+                  style={{
+                    background: "linear-gradient(135deg, rgba(11, 25, 44, 0.85) 0%, rgba(15, 34, 60, 0.7) 50%, rgba(11, 25, 44, 0.88) 100%)",
+                  }}
+                  className="liquid-glass-card rounded-2xl sm:rounded-3xl p-4 sm:p-8 space-y-5 sm:space-y-6 border border-white/10 shadow-[0_4px_20px_-2px_rgba(0,0,0,0.4),0_12px_36px_rgba(0,0,0,0.5),inset_0_1px_1.5px_0_rgba(255,255,255,0.2),inset_0_-1px_1px_0_rgba(0,0,0,0.25)]"
+                >
+                  <div className="flex justify-between items-start gap-3 sm:gap-4">
+                    <div className="space-y-1.5 min-w-0">
                       <div className="flex items-center gap-1.5 text-accent font-semibold text-xs uppercase tracking-wider">
                         {getCategoryIcon(todayDevotional.category)}
                         <span>{t("theme_label")} {todayDevotional.category}</span>
                       </div>
-                      <h3 className="font-serif text-2xl font-bold text-foreground">
+                      <h2 className="font-serif text-xl sm:text-2xl font-bold text-foreground">
                         {todayDevotional.title}
-                      </h3>
+                      </h2>
                     </div>
 
                     <button
@@ -293,7 +322,7 @@ const DevotionalPage = () => {
                   </div>
 
                   {/* Bible Verse Section */}
-                  <div className="rounded-xl bg-accent/5 p-4 sm:p-6 border-l-4 border-accent relative overflow-hidden">
+                  <div className="rounded-2xl bg-white/5 p-4 sm:p-6 border border-white/10 backdrop-blur-md relative overflow-hidden">
                     <p className="font-serif text-sm sm:text-base italic leading-relaxed text-foreground/90 relative z-10">
                       "{todayDevotional.verse}"
                     </p>
@@ -302,7 +331,7 @@ const DevotionalPage = () => {
                       
                       <button
                         onClick={() => handleCopy("today-verse", `"${todayDevotional.verse}" — ${todayDevotional.reference}`)}
-                        className="text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-1 bg-background/60 px-2 py-1 rounded-md border border-border/40 transition-colors"
+                        className="text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-1 bg-white/5 hover:bg-white/10 px-2.5 py-1 rounded-lg border border-white/10 transition-colors cursor-pointer"
                       >
                         {copyStatus["today-verse"] ? <Check className="h-3 w-3 text-green-500" /> : <Copy className="h-3 w-3" />}
                         {copyStatus["today-verse"] ? t("copied") : t("copy")}
@@ -322,9 +351,9 @@ const DevotionalPage = () => {
                   </div>
 
                   {/* Short Prayer */}
-                  <div className="rounded-xl bg-secondary/30 p-5 border border-border/60 space-y-2.5">
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
-                      <HeartHandshake className="h-3.5 w-3.5 text-primary" />
+                  <div className="rounded-2xl bg-white/5 p-4 sm:p-6 border border-white/10 backdrop-blur-md space-y-2.5">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                      <HeartHandshake className="h-3.5 w-3.5 text-accent" />
                       {t("today_prayer")}
                     </h4>
                     <p className="text-xs sm:text-sm italic leading-relaxed text-foreground/75">
@@ -372,7 +401,7 @@ const DevotionalPage = () => {
             )}
 
             {/* 3. MAPAS BÍBLICOS (EM TESTES) TAB - Oculto em celulares */}
-            {activeTab === "mapas" && canAccessBeta && (
+            {activeTab === "mapas" && canAccessMaps && (
               <motion.div
                 key="mapas-tab"
                 initial={{ opacity: 0, y: 10 }}
@@ -406,10 +435,13 @@ const DevotionalPage = () => {
                       placeholder={t("search_devotionals_placeholder")}
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value.slice(0, 200))}
-                      className={`w-full rounded-xl glass-card py-2.5 sm:py-3 ${searchQuery ? "pl-3.5" : "pl-8 sm:pl-10"} pr-12 sm:pr-20 text-[12px] sm:text-sm text-foreground placeholder:text-[11.5px] sm:placeholder:text-sm placeholder:text-muted-foreground focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent transition-all duration-200 shadow-sm`}
+                      style={{
+                        background: "linear-gradient(135deg, rgba(11, 25, 44, 0.85) 0%, rgba(15, 34, 60, 0.7) 50%, rgba(11, 25, 44, 0.88) 100%)",
+                      }}
+                      className={`w-full rounded-full liquid-glass-card border border-white/10 py-2.5 sm:py-3 ${searchQuery ? "pl-4" : "pl-10 sm:pl-12"} pr-14 sm:pr-20 text-sm text-foreground placeholder:text-xs sm:placeholder:text-sm placeholder:text-muted-foreground focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent transition-all duration-200 shadow-md`}
                     />
                     {!searchQuery && (
-                      <Search className="absolute left-2.5 sm:left-3 top-1/2 z-10 h-3.5 w-3.5 sm:h-4 sm:w-4 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+                      <Search className="absolute left-3.5 sm:left-4 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-muted-foreground pointer-events-none" />
                     )}
                     <div className="absolute right-1.5 sm:right-2 top-1/2 -translate-y-1/2 flex items-center gap-0.5 sm:gap-1 z-10">
                       <VoiceInputButton
@@ -436,11 +468,11 @@ const DevotionalPage = () => {
 
                   {/* Horizontal Scroll Categories */}
                   <div className="space-y-1.5">
-                    <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
+                    <label className="hidden sm:flex text-[11px] font-bold uppercase tracking-wider text-muted-foreground items-center gap-1">
                       <Filter className="h-3 w-3" />
                       {t("filter_by_theme")}
                     </label>
-                    <div className="flex gap-1.5 overflow-x-auto pb-2.5 scroll-smooth themed-scrollbar select-none">
+                    <div className="flex gap-1.5 overflow-x-auto pb-2.5 scroll-smooth themed-scrollbar visible-scrollbar select-none">
                       {categories.map((cat) => {
                         const isActive = selectedCategory === cat;
                         const label = cat === "Todas" ? t("all_categories") : cat;
@@ -477,13 +509,16 @@ const DevotionalPage = () => {
 
                 {/* Info summary */}
                 <div className="text-xs text-muted-foreground">
-                  {t("showing_devotionals_count")} <span className="font-bold text-foreground">{filteredDevotionals.length}</span> {t("of_devotionals")} <span className="font-bold text-foreground">{devotionals.length}</span> {t("devotionals_available")}
+                  <span className="hidden sm:inline">{t("showing_devotionals_count")} </span>
+                  <span className="font-bold text-foreground">{visibleExploreDevotionals.length}</span> {t("of_devotionals")}{" "}
+                  <span className="font-bold text-foreground">{filteredDevotionals.length}</span>{" "}
+                  <span className="hidden sm:inline">{t("devotionals_available")}</span>
                 </div>
 
                 {/* Devotionals grid/list */}
                 {filteredDevotionals.length > 0 ? (
                   <div className="space-y-3">
-                    {filteredDevotionals.map((d, index) => {
+                    {visibleExploreDevotionals.map((d, index) => {
                       const isExpanded = expandedDevotionalId === d.id;
                       const copyKey = `explorar-full-${d.id}`;
                       const isFavorited = favoritedIds.includes(d.id);
@@ -493,14 +528,14 @@ const DevotionalPage = () => {
                           key={d.id}
                           initial={{ opacity: 0, y: 5 }}
                           animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: Math.min(index * 0.02, 0.3) }}
-                          className={`glass-card rounded-xl border transition-all cursor-pointer p-4 hover:border-accent/40 ${
-                            isExpanded ? "bg-secondary/20 !border-accent/30 shadow-sm" : "bg-card/40"
+                          transition={{ delay: Math.min((index % 40) * 0.012, 0.18) }}
+                          className={`book-grid-card rounded-2xl border transition-colors cursor-pointer p-4 hover:border-accent/40 ${
+                            isExpanded ? "!border-accent/50 shadow-md" : "border-white/10"
                           }`}
                           onClick={() => setExpandedDevotionalId(isExpanded ? null : d.id)}
                         >
                           <div className="flex justify-between items-start gap-3">
-                            <div className="space-y-1">
+                            <div className="space-y-1 min-w-0 flex-1">
                               <div className="flex items-center gap-1.5 text-accent font-semibold text-[10px] uppercase tracking-wider">
                                 {getCategoryIcon(d.category)}
                                 <span>{d.category}</span>
@@ -521,7 +556,7 @@ const DevotionalPage = () => {
                               >
                                 <Heart className="h-3.5 w-3.5" fill={isFavorited ? "currentColor" : "none"} />
                               </button>
-                              <span className="text-[10px] text-muted-foreground/60 font-semibold px-1">#{d.id}</span>
+                              <span className="hidden sm:inline text-[10px] text-muted-foreground/60 font-semibold px-1">#{d.id}</span>
                             </div>
                           </div>
 
@@ -556,9 +591,9 @@ const DevotionalPage = () => {
                               </div>
 
                               {/* Prayer */}
-                              <div className="rounded-lg bg-background p-3.5 border border-border/50 space-y-1">
-                                <h4 className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
-                                  <HeartHandshake className="h-3 w-3 text-primary" />
+                              <div className="rounded-2xl bg-white/5 p-3.5 sm:p-4 border border-white/10 backdrop-blur-md space-y-1.5">
+                                <h4 className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                                  <HeartHandshake className="h-3 w-3 text-accent" />
                                   {t("recommended_prayer")}
                                 </h4>
                                 <p className="text-xs italic leading-relaxed text-foreground/75">
@@ -594,6 +629,18 @@ const DevotionalPage = () => {
                         </motion.div>
                       );
                     })}
+                    {visibleExploreCount < filteredDevotionals.length && (
+                      <div className="flex justify-center pt-3">
+                        <button
+                          type="button"
+                          onClick={() => setVisibleExploreCount(prev => prev + 40)}
+                          className="inline-flex items-center justify-center gap-2 rounded-full liquid-glass-pill px-6 py-2.5 text-xs font-semibold text-foreground hover:text-accent active:scale-95 transition-all cursor-pointer"
+                        >
+                          <ChevronDown className="h-4 w-4 text-accent" />
+                          <span>{language === "en" ? "Load More Devotionals" : "Carregar mais devocionais"}</span>
+                        </button>
+                      </div>
+                    )}
                   </div>
                 ) : (
                   <div className="text-center py-12 rounded-xl border border-dashed border-border bg-secondary/10">
@@ -636,14 +683,14 @@ const DevotionalPage = () => {
                             key={d.id}
                             initial={{ opacity: 0, y: 5 }}
                             animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: index * 0.03 }}
-                            className={`glass-card rounded-xl border transition-all cursor-pointer p-4 hover:border-accent/40 ${
-                              isExpanded ? "bg-secondary/20 !border-accent/30 shadow-sm" : "bg-card/40"
+                            transition={{ delay: Math.min(index * 0.02, 0.25) }}
+                            className={`book-grid-card rounded-2xl border transition-colors cursor-pointer p-4 hover:border-accent/40 ${
+                              isExpanded ? "!border-accent/50 shadow-md" : "border-white/10"
                             }`}
                             onClick={() => setExpandedDevotionalId(isExpanded ? null : d.id)}
                           >
                             <div className="flex justify-between items-start gap-3">
-                              <div className="space-y-1">
+                              <div className="space-y-1 min-w-0 flex-1">
                                 <div className="flex items-center gap-1.5 text-accent font-semibold text-[10px] uppercase tracking-wider">
                                   {getCategoryIcon(d.category)}
                                   <span>{d.category}</span>
@@ -743,57 +790,69 @@ const DevotionalPage = () => {
                 </div>
 
                 {/* Planos de Leitura Favoritados */}
-                <div className="space-y-3 pt-4 border-t border-border/40">
-                  <h2 className="text-sm font-bold text-foreground flex items-center gap-2 font-serif">
-                    <Calendar className="h-4 w-4 text-accent" />
+                <div className="space-y-4 pt-4 border-t border-border/40">
+                  <h2 className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2 font-serif">
+                    <Calendar className="h-5 w-5 text-sky-400" />
                     {t("favorited_reading_plans")} ({favoritedPlanIds.length})
                   </h2>
 
                   {favoritedPlanIds.length > 0 ? (
-                    <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="grid gap-4 sm:grid-cols-2">
                       {localizedReadingPlans
                         .filter((p) => favoritedPlanIds.includes(p.id))
-                        .map((plan) => (
-                          <div
-                            key={plan.id}
-                            className="glass-card rounded-2xl p-4 border border-border/60 bg-card/40 space-y-3 flex flex-col justify-between hover:border-accent/40 transition-all shadow-xs"
-                          >
-                            <div className="space-y-2">
-                              <div className="flex items-center justify-between gap-2">
-                                <span className={`inline-flex items-center gap-1 rounded-md px-2.5 py-0.5 text-[10px] font-bold border ${plan.bgGradient}`}>
-                                  {plan.badge}
+                        .map((plan) => {
+                          const getPlanBadgeStyle = (_badge: string) => {
+                            return "bg-sky-500/15 text-sky-400 border-sky-500/30 font-semibold";
+                          };
+
+                          return (
+                            <div
+                              key={plan.id}
+                              className="book-grid-card rounded-2xl p-5 border border-white/10 shadow-md flex flex-col justify-between transition-colors duration-200 hover:border-accent/40"
+                            >
+                              <div>
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className={`rounded-full px-3 py-0.5 text-xs font-bold border ${getPlanBadgeStyle(plan.badge)}`}>
+                                    {plan.badge}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      toggleFavoritePlan(plan.id);
+                                      setFavoritedPlanIds(getFavoritePlanIds());
+                                    }}
+                                    className="p-1 rounded-full text-sky-400 hover:scale-110 transition-transform cursor-pointer"
+                                    title={language === "en" ? "Remove from favorites" : "Remover dos favoritos"}
+                                  >
+                                    <Heart className="h-5 w-5 fill-sky-400 text-sky-400" />
+                                  </button>
+                                </div>
+
+                                <div className="mt-3 space-y-1.5">
+                                  <h3 className="font-serif text-lg sm:text-xl font-bold text-foreground leading-snug">
+                                    {plan.title}
+                                  </h3>
+                                  <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed line-clamp-3">
+                                    {plan.description}
+                                  </p>
+                                </div>
+                              </div>
+
+                              <div className="mt-4 pt-3 border-t border-border/40 flex items-center justify-between gap-2">
+                                <span className="text-xs font-mono text-muted-foreground flex items-center gap-1.5">
+                                  <Clock className="h-3.5 w-3.5 text-muted-foreground" /> {plan.durationDays} {language === "en" ? "Days" : "Dias"}
                                 </span>
                                 <button
-                                  onClick={() => {
-                                    toggleFavoritePlan(plan.id);
-                                    setFavoritedPlanIds(getFavoritePlanIds());
-                                  }}
-                                  className="p-1 rounded-full text-accent hover:bg-accent/10 transition-colors"
-                                  title={language === "en" ? "Remove from favorites" : "Remover dos favoritos"}
+                                  type="button"
+                                  onClick={() => setActiveTab("planos")}
+                                  className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-400 hover:text-sky-300 transition-colors cursor-pointer"
                                 >
-                                  <Heart className="h-4 w-4 fill-accent" />
+                                  {language === "en" ? "Go to Plan" : "Ir para o Plano"} <ArrowRight className="h-4 w-4" />
                                 </button>
                               </div>
-
-                              <div>
-                                <h3 className="font-serif text-base font-bold text-foreground">{plan.title}</h3>
-                                <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">{plan.description}</p>
-                              </div>
                             </div>
-
-                            <div className="pt-2 border-t border-border/30 flex items-center justify-between gap-2">
-                              <span className="text-[11px] font-mono text-muted-foreground flex items-center gap-1">
-                                <Clock className="h-3 w-3" /> {plan.durationDays} {t("days_unit")}
-                              </span>
-                              <button
-                                onClick={() => setActiveTab("planos")}
-                                className="inline-flex items-center gap-1 text-xs font-bold text-accent hover:underline"
-                              >
-                                {t("go_to_plan")} <ArrowRight className="h-3.5 w-3.5" />
-                              </button>
-                            </div>
-                          </div>
-                        ))}
+                          );
+                        })}
                     </div>
                   ) : (
                     <p className="text-xs text-muted-foreground italic bg-secondary/20 p-3 rounded-lg border border-border/40">

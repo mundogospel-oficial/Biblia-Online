@@ -1,6 +1,7 @@
 
 import { toast } from "@/hooks/use-toast";
 import { dailyVerses } from "./dailyVerses";
+import { isFocusModeActive } from "./focusModeService";
 
 export const NOTIFICATION_SETTINGS_KEY = "biblia_online_notification_settings";
 export const LAST_VISIT_KEY = "biblia_online_last_visit";
@@ -59,6 +60,7 @@ export const updateLastVisit = () => {
 };
 
 export const checkInactivity = () => {
+  if (isFocusModeActive()) return;
   const lastVisit = localStorage.getItem(LAST_VISIT_KEY);
   if (!lastVisit) return;
 
@@ -102,6 +104,7 @@ export const getDailyVerseForSlot = (isEvening: boolean) => {
 };
 
 export const checkScheduledNotifications = () => {
+  if (isFocusModeActive()) return;
   const settings = getNotificationSettings();
   if (!settings.enabled) return;
 
@@ -155,6 +158,11 @@ export const sendLocalNotification = async (
   tag: string = "biblia-notification",
   renotify: boolean = false
 ): Promise<void> => {
+  // No Modo Foco, silencia notificações automáticas da Bíblia Online (mantém apenas testes manuais explícitos)
+  if (isFocusModeActive() && !tag.includes("test")) {
+    return;
+  }
+
   const lang = typeof window !== "undefined" ? localStorage.getItem("app-language") || "pt" : "pt";
   if (!("Notification" in window)) {
     throw new Error(lang === "en" ? "Your browser does not support notifications." : "Seu navegador não suporta notificações.");
@@ -273,6 +281,9 @@ export const scheduleBackgroundNotification = async (
   body: string = "Notificação em segundo plano entregue com sucesso!",
   tag: string = "biblia-background-test"
 ): Promise<boolean> => {
+  if (isFocusModeActive() && !tag.includes("test")) {
+    return false;
+  }
   if (typeof window === "undefined" || !("serviceWorker" in navigator)) {
     return false;
   }
@@ -299,6 +310,9 @@ export const scheduleBackgroundNotification = async (
  * Dispara imediatamente a notificação de versículo diretamente através do Service Worker
  */
 export const triggerImmediateServiceWorkerVerse = async (): Promise<boolean> => {
+  if (isFocusModeActive()) {
+    return false;
+  }
   if (typeof window === "undefined" || !("serviceWorker" in navigator)) {
     return false;
   }

@@ -344,7 +344,22 @@ const extraCharacterList = [
   { name: "Ananias de Damasco", badge: "O Discípulo Obediente", book: "Atos 9", summary: "Enviado por Deus à rua chamada Direita para impor as mãos sobre Saulo de Tarso para que este recuperasse a vista." },
   { name: "Dorcas (Tabita)", badge: "Mulher Notável em Boas Obras", book: "Atos 9", summary: "Costurava túnicas e vestidos para as viúvas em Jope. O apóstolo Pedro orou por ela e a ressuscitou pelo poder de Deus." },
   { name: "Eutíco", badge: "Jovem Restaurado em Trôade", book: "Atos 20", summary: "Adormeceu enquanto Paulo pregava até tarde e caiu do terceiro andar. Paulo o abraçou e declarou: 'Não vos perturbeis, a vida está nele'." },
-  { name: "Lúcio, Manean e Barnabé", badge: "Líderes da Igreja em Antioquia", book: "Atos 13", summary: "Serviam ao Senhor e jejuavam quando o Espírito Santo disse: 'Separai-me Barnabé e Saulo para a obra a que os tenho chamado'." }
+  { name: "Lúcio, Manean e Barnabé", badge: "Líderes da Igreja em Antioquia", book: "Atos 13", summary: "Serviam ao Senhor e jejuavam quando o Espírito Santo disse: 'Separai-me Barnabé e Saulo para a obra a que os tenho chamado'." },
+  { name: "Lídia de Tiatira", badge: "Vendedora de Púrpura", book: "Atos 16", summary: "Mulher temente a Deus em Filipos cujo coração o Senhor abriu para escutar a pregação de Paulo, hospedando os apóstolos." },
+  { name: "Priscila e Áquila", badge: "Casal de Tendeiros e Cooperadores", book: "Atos 18", summary: "Casal de missionários fieis que instruíram Apolo no caminho de Deus com maior exatidão e apoiaram o ministério de Paulo." },
+  { name: "Apolo de Alexandria", badge: "Pregador Eloquente nas Escrituras", book: "Atos 18", summary: "Homem eloqüente e poderoso nas Escrituras que pregava com fervor sobre Jesus nas sinagogas da Acaia e Corinto." },
+  { name: "Estêvão", badge: "Primeiro Mártir do Novo Testamento", book: "Atos 6-7", summary: "Cheio de fé, graça e do Espírito Santo. Fez milagres extraordinários e perdoou seus agressores enquanto via os céus abertos." },
+  { name: "Filipe o Evangelista", badge: "Evangelista em Samaria e ao Eunuco", book: "Atos 8", summary: "Pregou em Samaria com grandes milagres e foi guiado pelo Espírito ao deserto para batizar o oficial etíope." },
+  { name: "Zaqueu", badge: "Publicano Restaurado em Jericó", book: "Lucas 19", summary: "Subiu numa figueira brava para ver Jesus. Recebeu o Senhor em sua casa, restituiu os defraudados e recebeu a salvação." },
+  { name: "Bartimeu", badge: "O Cego de Jericó de Fé Persistente", book: "Marcos 10", summary: "Clamou mais alto: 'Jesus, Filho de Davi, tem misericórdia de mim!'. Lançou fora sua capa, foi curado e seguiu a Jesus." },
+  { name: "Nicodemos", badge: "Mestre de Israel e Discípulo Noturno", book: "João 3", summary: "Farisneu e membro do Sinédrio que procurou Jesus à noite. Aprendeu sobre o novo nascimento e ajudou no sepultamento do Mestre." },
+  { name: "Simão de Cirene", badge: "O Homem que Carregou a Cruz", book: "Lucas 23", summary: "Vindo do campo, foi constrangido pelos soldados a carregar a cruz de Jesus até o Calvário, tornando-se bênção para sua família." },
+  { name: "Centurião Romano de Cafarnaum", badge: "Homem de Grande Fé", book: "Mateus 8", summary: "Declarou que não era digno de ter Jesus sob seu teto, bastando apenas uma palavra para curar seu criado." },
+  { name: "Mulher do Fluxo de Sangue", badge: "A Mulher do Toque de Fé", book: "Marcos 5", summary: "Padecia há 12 anos. Disse no coração que se tão somente tocasse na orla das vestes de Jesus seria curada, e foi instantaneamente." },
+  { name: "Jairo", badge: "Chefe da Sinagoga de Cafarnaum", book: "Marcos 5", summary: "Prostrou-se aos pés de Jesus pedindo pela sua filha de 12 anos. Ouviu do Mestre: 'Não temas, crê somente' e viu sua filha ressuscitar." },
+  { name: "Lázaro de Betânia", badge: "O Amigo Ressuscitado", book: "João 11", summary: "Irmão de Marta e Maria, morto há quatro dias no sepulcro. Jesus chamou seu nome e ele saiu vivo para a glória de Deus." },
+  { name: "Marta de Betânia", badge: "Irmã de Maria e Serva Dedicada", book: "João 11", summary: "Hospedava Jesus em sua casa. Confessou a fé na ressurreição declarando: 'Eu creio que tu és o Cristo, o Filho de Deus'." },
+  { name: "Maria de Betânia", badge: "A Mulher aos Pés de Jesus", book: "João 12", summary: "Escolheu a boa parte assentando-se aos pés de Jesus. Ungiu os pés do Mestre com nardo puro de grande valor." }
 ];
 
 // ---------------------------------------------------------------------------
@@ -1242,7 +1257,15 @@ const extraDevotionalTopics = [
   "A Cura do Cego de Jericó", "A Ressurreição de Lázaro e Nossos Sonhos", "A Pesca Maravilhosa no Mar da Galileia",
   "O Toque de Fé na Orla do Manto", "A Multiplicação dos Pães e Peixes", "A Tempestade Acalmada pela Palavra",
   "A Luz da Aurora que Vai Brilhando Mais", "O Deus das Causas Impossíveis", "A Benção de Ser Chamado Filho de Deus",
-  "A Herança do Reino dos Céus", "A Constância na Oração e Louvor"
+  "A Herança do Reino dos Céus", "A Constância na Oração e Louvor",
+  "O Banquete da Graça de Deus", "A Estrela Guia da Nossas Decisões", "O Vento do Espírito Santo Soprando",
+  "A Fidelidade do Deus de Aliança", "O Escudo e a Fortaleza do Crente", "Caminhando em Novidade de Vida",
+  "A Alegria Inabalável em Cristo", "A Santificação do Nosso Caminho", "O Deus que Abre Caminho no Mar",
+  "A Coragem dos Três Jovens na Fornalha", "O Livramento na Cova dos Leões", "A Esperança Radiante da Ressurreição",
+  "A Vitória Sobre o Espírito de Medo", "O Cuidado Paterno de Deus", "A Sombra das Asas do Onipotente",
+  "A Busca Pela Sabedoria Celestial", "O Louvor Que Quebra as Muralhas", "A Renúncia Que Traz Vida Eterna",
+  "O Perfume do Conhecimento de Cristo", "A Firmeza da Ancla da Alma", "A Restauração de Vidas Despedaçadas",
+  "O Farol da Palavra nas Trevas", "A Unção do Espírito Santo no Lar"
 ];
 
 export const allRecommendedDevotionals: RecommendedDevotional[] = [
@@ -1360,7 +1383,41 @@ const popularPassageReferences = [
   { reference: "Tiago 4:7", text: "Sujeitai-vos, pois, a Deus, resisti ao diabo, e ele fugirá de vós.", theme: "Resistência ao Mal" },
   { reference: "1 Pedro 2:9", text: "Mas vós sois a geração eleita, o sacerdócio real, a nação santa, o povo adquirido.", theme: "Povo Eleito" },
   { reference: "1 João 4:19", text: "Nós o amamos a ele porque ele nos amou primeiro.", theme: "Amor Primeiro" },
-  { reference: "Apocalipse 21:4", text: "E Deus limpará de seus olhos toda a lágrima; e não haverá mais morte, nem pranto, nem clamor, nem dor.", theme: "Enxugará Toda Lágrima" }
+  { reference: "Apocalipse 21:4", text: "E Deus limpará de seus olhos toda a lágrima; e não haverá mais morte, nem pranto, nem clamor, nem dor.", theme: "Enxugará Toda Lágrima" },
+  { reference: "Salmos 119:11", text: "Escondi a tua palavra no meu coração, para não pecar contra ti.", theme: "Guardar a Palavra" },
+  { reference: "Salmos 119:130", text: "A exposição das tuas palavras dá luz; dá entendimento aos simples.", theme: "Entendimento da Palavra" },
+  { reference: "Provérbios 4:23", text: "Sobre tudo o que se deve guardar, guarda o teu coração, porque dele procedem as fontes da vida.", theme: "Guarda o Teu Coração" },
+  { reference: "Provérbios 15:1", text: "A resposta brando desvia o furor, mas a palavra dura suscita a ira.", theme: "Sabedoria nas Palavras" },
+  { reference: "Provérbios 22:6", text: "Instrui o menino no caminho em que deve andar, e até quando envelhecer não se desviará dele.", theme: "Educação dos Filhos" },
+  { reference: "Isaías 26:4", text: "Confiai no Senhor perpetuamente; porque o Senhor Deus é uma rocha eterna.", theme: "Rocha Eterna" },
+  { reference: "Isaías 40:29", text: "Dá força ao cansado, e multiplica as forças ao que não tem nenhum vigor.", theme: "Força ao Cansado" },
+  { reference: "Isaías 54:17", text: "Nenhuma arma forjada contra ti prosperará; e toda a língua que se levantar contra ti em juízo tu a condenarás.", theme: "Proteção Contra o Mal" },
+  { reference: "Isaías 55:11", text: "Assim será a minha palavra, que sair da minha boca; ela não voltará para mim vazia.", theme: "Palavra Eficaz" },
+  { reference: "Jeremias 17:7", text: "Bendito o homem que confia no Senhor, e cuja esperança é o Senhor.", theme: "Bendito o que Confia" },
+  { reference: "Jeremias 31:3", text: "Com amor eterno te amei, por isso com benignidade te atraí.", theme: "Amor Eterno" },
+  { reference: "Sofonias 3:17", text: "O Senhor teu Deus está no meio de ti, poderoso para salvar; ele se me alegrará em ti com alegria.", theme: "Alegria do Senhor" },
+  { reference: "Mateus 5:3", text: "Bem-aventurados os pobres de espírito, porque deles é o reino dos céus.", theme: "Sermão da Montanha" },
+  { reference: "Mateus 6:14", text: "Porque, se perdoardes aos homens as suas ofensas, também vosso Pai celestial vos perdoará a vós.", theme: "Perdão Mútuo" },
+  { reference: "Mateus 19:26", text: "Jesus, olhando para eles, disse-lhes: Aos homens isso é impossível, mas a Deus tudo é possível.", theme: "Tudo é Possível" },
+  { reference: "Lucas 10:27", text: "Amarás ao Senhor teu Deus de todo o teu coração... e ao teu próximo como a ti mesmo.", theme: "Amor ao Próximo" },
+  { reference: "Lucas 18:1", text: "E contou-lhes também uma parábola sobre o dever de orar sempre, e nunca esmorecer.", theme: "Orar Sempre" },
+  { reference: "João 4:24", text: "Deus é Espírito, e importa que os que o adoram o adorem em espírito e em verdade.", theme: "Adoração em Espírito" },
+  { reference: "João 14:1", text: "Não se turbe o vosso coração; credes em Deus, crede também em mim.", theme: "Coração Tranquilo" },
+  { reference: "João 14:27", text: "Deixo-vos a paz, a minha paz vos dou; não vo-la dou como o mundo a dá.", theme: "A Paz de Cristo" },
+  { reference: "Romanos 5:8", text: "Mas Deus prova o seu amor para conosco, em que Cristo morreu por nós, sendo nós ainda pecadores.", theme: "Amor Demonstrado" },
+  { reference: "Romanos 12:12", text: "Alegrai-vos na esperança, sede pacientes na tribulação, perseverai na oração.", theme: "Perseverança na Oração" },
+  { reference: "1 Coríntios 13:13", text: "Agora, pois, permanecem a fé, a esperança e o amor, estes três, mas o maior destes é o amor.", theme: "O Maior é o Amor" },
+  { reference: "2 Coríntios 4:16", text: "Por isso não desfalecemos; mas, ainda que o nosso homem exterior se corrompa, o interior, contudo, se renova de dia em dia.", theme: "Renovação Diária" },
+  { reference: "2 Coríntios 9:7", text: "Cada um contribua segundo propôs no seu coração... porque Deus ama ao que dá com alegria.", theme: "Doador Alegre" },
+  { reference: "Gálatas 6:7", text: "Não vos enganeis: de Deus não se zomba; porque tudo o que o homem semear, isso também ceifará.", theme: "Lei da Semeadura" },
+  { reference: "Efésios 4:32", text: "Sede uns para com os outros benignos, misericordiosos, perdoando-vos uns aos outros, como também Deus vos perdoou em Cristo.", theme: "Benignidade e Perdão" },
+  { reference: "Filipenses 2:5", text: "De sorte que haja em vós o mesmo sentimento que houve também em Cristo Jesus.", theme: "Sentimento de Cristo" },
+  { reference: "Colossenses 3:15", text: "E a paz de Deus, para a qual também fostes chamados em um corpo, domine em vossos corações; e sede agradecidos.", theme: "Paz que Domina" },
+  { reference: "1 Tessalonicenses 4:16-17", text: "Porque o mesmo Senhor descerá do céu com alarde... e assim estaremos sempre com o Senhor.", theme: "A Vinda do Senhor" },
+  { reference: "Hebreus 10:23", text: "Retenhamos firmes a confissão da nossa esperança; porque fiel é o que prometeu.", theme: "Fiel é o que Prometeu" },
+  { reference: "Tiago 5:16", text: "Confessai as vossas culpas uns aos outros, e orai uns pelos outros, para que sereis curados. A oração feita por um justo pode muito em seus efeitos.", theme: "Oração Eficaz" },
+  { reference: "1 Pedro 5:10", text: "E o Deus de toda a graça... vos aperfeiçoará, confirmará, fortificará e fortalecerá.", theme: "Deus Fortalece" },
+  { reference: "1 João 5:4", text: "Porque todo o que é nascido de Deus vence o mundo; e esta é a vitória que vence o mundo, a nossa fé.", theme: "A Fé Vence o Mundo" }
 ];
 
 // ---------------------------------------------------------------------------

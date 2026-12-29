@@ -1,12 +1,14 @@
 /**
  * Utilitário centralizado para higienizar e simplificar mensagens de erro.
- * Remove termos técnicos (HTTP, códigos de status, nomes de APIs internas, stacktraces)
- * e exibe apenas avisos claros, elegantes e compreensíveis para o usuário final.
+ * Remove termos técnicos, códigos numéricos de erro e nomes de provedores/chaves,
+ * exibindo apenas avisos limpos para o usuário final.
  */
+
+export const GENERIC_AI_ERROR_MESSAGE = "Erro, tente novamente mais tarde";
 
 export function formatFriendlyErrorMessage(
   error: unknown,
-  fallbackMessage: string = "Não foi possível concluir a solicitação. Tente novamente em instantes."
+  fallbackMessage: string = GENERIC_AI_ERROR_MESSAGE
 ): string {
   if (!error) return fallbackMessage;
 
@@ -34,20 +36,19 @@ export function formatFriendlyErrorMessage(
     lowered.includes("bloqueado") ||
     lowered.includes("inapropriad") ||
     lowered.includes("diretrizes") ||
-    lowered.includes("termos") ||
     lowered.includes("conteúdo visual") ||
     lowered.includes("safety")
   ) {
     return "A descrição fornecida contém termos que não atendem às diretrizes de conteúdo visual.";
   }
 
-  // 3. Limites de Cota diária
+  // 3. Limites de Cota diária do aplicativo
   if (
-    lowered.includes("limite") ||
-    lowered.includes("cota") ||
-    lowered.includes("quota") ||
+    lowered.includes("limite diário") ||
+    lowered.includes("cota será renovada") ||
     lowered.includes("recarrega em") ||
-    lowered.includes("atingiu o seu limite")
+    lowered.includes("atingiu o seu limite") ||
+    lowered.includes("atingiu o limite")
   ) {
     return "Você atingiu o limite de uso diário. Sua cota será renovada em breve.";
   }
@@ -60,17 +61,14 @@ export function formatFriendlyErrorMessage(
     lowered.includes("sem conexão") ||
     lowered.includes("offline") ||
     lowered.includes("net::err") ||
-    lowered.includes("econnrefused") ||
-    lowered.includes("timed out") ||
-    lowered.includes("timeout")
+    lowered.includes("econnrefused")
   ) {
-    return "Erro de conexão com o servidor. Verifique sua internet e tente novamente.";
+    return "Erro de conexão. Verifique sua internet e tente novamente.";
   }
 
   // 5. Sessão e Autenticação
   if (
     lowered.includes("sessão expirada") ||
-    lowered.includes("unauthorized") ||
     lowered.includes("jwt") ||
     lowered.includes("refresh_token") ||
     lowered.includes("not authenticated") ||
@@ -79,10 +77,12 @@ export function formatFriendlyErrorMessage(
     return "Sua sessão expirou. Por favor, faça login novamente.";
   }
 
-  // 6. Se a mensagem contiver dados técnicos brutos (HTTP, status codes, JSON, nomes de servidores, erros de parse), limpa e simplifica
+  // 6. Qualquer menção a códigos de status, chaves, modelos, provedores ou termos técnicos -> fallback limpo
   const containsTechnicalJargon =
-    /http\s*[0-9]{3}/i.test(rawMessage) ||
-    /status\s*[0-9]{3}/i.test(rawMessage) ||
+    /\b[1-5]\d{2}\b/.test(rawMessage) ||
+    /http/i.test(rawMessage) ||
+    /status/i.test(rawMessage) ||
+    /\berror:/i.test(rawMessage) ||
     lowered.includes("unexpected token") ||
     lowered.includes("<!doctype") ||
     lowered.includes("is not valid json") ||
@@ -92,27 +92,54 @@ export function formatFriendlyErrorMessage(
     lowered.includes("service unavailable") ||
     lowered.includes("cloudflare") ||
     lowered.includes("openrouter") ||
+    lowered.includes("groq") ||
+    lowered.includes("gemini") ||
+    lowered.includes("google ai") ||
+    lowered.includes("openai") ||
+    lowered.includes("llama") ||
+    lowered.includes("qwen") ||
+    lowered.includes("gemma") ||
+    lowered.includes("deepseek") ||
+    lowered.includes("nemotron") ||
     lowered.includes("workers ai") ||
-    lowered.includes("gemini api") ||
     lowered.includes("bolls.life") ||
     lowered.includes("pgrst") ||
     lowered.includes("postgrest") ||
     lowered.includes("typeerror") ||
     lowered.includes("syntaxerror") ||
+    lowered.includes("api_key") ||
+    lowered.includes("apikey") ||
+    lowered.includes("api key") ||
+    lowered.includes("chave") ||
+    lowered.includes("modelo") ||
+    lowered.includes("model") ||
+    lowered.includes("token") ||
+    lowered.includes("credit") ||
+    lowered.includes("crédito") ||
+    lowered.includes("balance") ||
+    lowered.includes("saldo") ||
+    lowered.includes("quota") ||
+    lowered.includes("rate limit") ||
+    lowered.includes("too many") ||
+    lowered.includes("provider") ||
+    lowered.includes("provedor") ||
+    lowered.includes("endpoint") ||
+    lowered.includes("proxy") ||
+    lowered.includes("backend") ||
+    lowered.includes("servidor") ||
+    lowered.includes("unauthorized") ||
+    lowered.includes("forbidden") ||
+    lowered.includes("timeout") ||
+    lowered.includes("timed out") ||
     lowered.includes("<html") ||
     lowered.includes("</html>") ||
     rawMessage.includes("{") ||
     rawMessage.includes("}") ||
     rawMessage.includes("<") ||
-    rawMessage.length > 200;
+    rawMessage.length > 160;
 
   if (containsTechnicalJargon) {
     return fallbackMessage;
-  }
-
-  // Se for uma mensagem curta e clara já em português, pode ser exibida
-  if (rawMessage.trim().length > 0) {
-    return rawMessage.trim();
   }
 
   return fallbackMessage;

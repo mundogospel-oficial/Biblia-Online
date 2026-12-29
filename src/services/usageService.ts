@@ -5,7 +5,7 @@ export const getQuotaCutoff = (): string => {
   return new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString();
 };
 
-export const checkQuotaOnly = async (type: 'simple' | 'complex' | 'image' | 'create_image' | 'translation' | 'dictionary', providedUserId?: string): Promise<boolean> => {
+export const checkQuotaOnly = async (type: 'simple' | 'complex' | 'image' | 'create_image' | 'translation' | 'dictionary' | 'skill_creation', providedUserId?: string): Promise<boolean> => {
   let userId = providedUserId;
   
   try {
@@ -17,7 +17,7 @@ export const checkQuotaOnly = async (type: 'simple' | 'complex' | 'image' | 'cre
       userId = user.id;
     }
 
-    const limits = { simple: 7, complex: 5, image: 3, create_image: 3, translation: 3, dictionary: 3 };
+    const limits = { simple: 7, complex: 5, image: 3, create_image: 3, translation: 3, dictionary: 3, skill_creation: 3 };
     const limitValue = limits[type];
     const tipoUso = type;
 
@@ -45,7 +45,7 @@ export const checkQuotaOnly = async (type: 'simple' | 'complex' | 'image' | 'cre
   }
 };
 
-export const checkAndIncrementUsage = async (type: 'simple' | 'complex' | 'image' | 'create_image' | 'translation' | 'dictionary', providedUserId?: string): Promise<boolean> => {
+export const checkAndIncrementUsage = async (type: 'simple' | 'complex' | 'image' | 'create_image' | 'translation' | 'dictionary' | 'skill_creation', providedUserId?: string): Promise<boolean> => {
   let userId = providedUserId;
   
   try {
@@ -57,7 +57,7 @@ export const checkAndIncrementUsage = async (type: 'simple' | 'complex' | 'image
       userId = user.id;
     }
 
-    const limits = { simple: 7, complex: 5, image: 3, create_image: 3, translation: 3, dictionary: 3 };
+    const limits = { simple: 7, complex: 5, image: 3, create_image: 3, translation: 3, dictionary: 3, skill_creation: 3 };
     const limitValue = limits[type];
     const tipoUso = type;
 
@@ -138,9 +138,10 @@ export const getUserUsage = async (providedUserId?: string) => {
 
     const { data, error } = await supabase
       .from('user_ai_usage')
-      .select('tipo_uso')
+      .select('tipo_uso, created_at')
       .eq('user_id', userId)
-      .gte('created_at', cutoffISO);
+      .gte('created_at', cutoffISO)
+      .order('created_at', { ascending: true });
 
     if (error) {
       if (error.message?.includes("Failed to fetch")) {
@@ -148,7 +149,19 @@ export const getUserUsage = async (providedUserId?: string) => {
       } else {
         console.error("Erro ao buscar uso do usuário:", error);
       }
-      return { simple_count: 0, complex_count: 0, image_count: 0, create_image_count: 0, translation_count: 0, dictionary_count: 0 };
+      return { 
+        simple_count: 0, 
+        complex_count: 0, 
+        image_count: 0, 
+        create_image_count: 0, 
+        translation_count: 0, 
+        dictionary_count: 0,
+        skill_creation_count: 0,
+        image_oldest_at: null as string | null,
+        create_image_oldest_at: null as string | null,
+        complex_oldest_at: null as string | null,
+        simple_oldest_at: null as string | null
+      };
     }
 
     const usage = {
@@ -157,16 +170,34 @@ export const getUserUsage = async (providedUserId?: string) => {
       image_count: 0,
       create_image_count: 0,
       translation_count: 0,
-      dictionary_count: 0
+      dictionary_count: 0,
+      skill_creation_count: 0,
+      image_oldest_at: null as string | null,
+      create_image_oldest_at: null as string | null,
+      complex_oldest_at: null as string | null,
+      simple_oldest_at: null as string | null
     };
 
     data?.forEach(row => {
-      if (row.tipo_uso === 'simple') usage.simple_count++;
-      else if (row.tipo_uso === 'complex') usage.complex_count++;
-      else if (row.tipo_uso === 'image') usage.image_count++;
-      else if (row.tipo_uso === 'create_image') usage.create_image_count++;
-      else if (row.tipo_uso === 'translation') usage.translation_count++;
-      else if (row.tipo_uso === 'dictionary') usage.dictionary_count++;
+      if (row.tipo_uso === 'simple') {
+        usage.simple_count++;
+        if (!usage.simple_oldest_at && row.created_at) usage.simple_oldest_at = row.created_at;
+      } else if (row.tipo_uso === 'complex') {
+        usage.complex_count++;
+        if (!usage.complex_oldest_at && row.created_at) usage.complex_oldest_at = row.created_at;
+      } else if (row.tipo_uso === 'image') {
+        usage.image_count++;
+        if (!usage.image_oldest_at && row.created_at) usage.image_oldest_at = row.created_at;
+      } else if (row.tipo_uso === 'create_image') {
+        usage.create_image_count++;
+        if (!usage.create_image_oldest_at && row.created_at) usage.create_image_oldest_at = row.created_at;
+      } else if (row.tipo_uso === 'translation') {
+        usage.translation_count++;
+      } else if (row.tipo_uso === 'dictionary') {
+        usage.dictionary_count++;
+      } else if (row.tipo_uso === 'skill_creation') {
+        usage.skill_creation_count++;
+      }
     });
 
     return usage;
@@ -176,11 +207,23 @@ export const getUserUsage = async (providedUserId?: string) => {
     } else {
       console.error("Erro ao processar uso:", error);
     }
-    return { simple_count: 0, complex_count: 0, image_count: 0, create_image_count: 0, translation_count: 0, dictionary_count: 0 };
+    return { 
+      simple_count: 0, 
+      complex_count: 0, 
+      image_count: 0, 
+      create_image_count: 0, 
+      translation_count: 0, 
+      dictionary_count: 0,
+      skill_creation_count: 0,
+      image_oldest_at: null as string | null,
+      create_image_oldest_at: null as string | null,
+      complex_oldest_at: null as string | null,
+      simple_oldest_at: null as string | null
+    };
   }
 };
 
-export const refundUsage = async (type: 'simple' | 'complex' | 'image' | 'create_image'): Promise<void> => {
+export const refundUsage = async (type: 'simple' | 'complex' | 'image' | 'create_image' | 'skill_creation'): Promise<void> => {
   try {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;

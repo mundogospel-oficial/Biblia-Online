@@ -14,7 +14,6 @@ import {
   Sparkles
 } from "lucide-react";
 import { getFavorites, removeFavorite, addFavorite, isFavorite, updateNote, FavoriteVerse, ReactionType } from "@/lib/favorites";
-import { useToast } from "@/hooks/use-toast";
 import { Link } from "react-router-dom";
 import { bibleBooks } from "@/lib/bibleData";
 import VoiceInputButton from "@/components/VoiceInputButton";
@@ -254,8 +253,7 @@ const FavoritesPage = () => {
   const [items, setItems] = useState<FavoriteVerse[]>([]);
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
   const [noteInputValue, setNoteInputValue] = useState("");
-
-  const { toast } = useToast();
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   useEffect(() => {
     setItems(getFavorites(activeTab));
@@ -265,7 +263,6 @@ const FavoritesPage = () => {
   const handleRemove = (id: string) => {
     removeFavorite(id, activeTab);
     setItems(getFavorites(activeTab));
-    toast({ title: `${language === "en" ? "Removed from" : "Removido de"} ${getLabel()}` });
   };
 
   const handleCopy = (item: FavoriteVerse) => {
@@ -273,7 +270,8 @@ const FavoritesPage = () => {
       ? `"${item.text}" — ${item.reference}\n${language === "en" ? "Note:" : "Nota:"} ${item.note}`
       : `"${item.text}" — ${item.reference}`;
     navigator.clipboard.writeText(textToCopy);
-    toast({ title: t("fav_verse_copied") });
+    setCopiedId(item.id);
+    setTimeout(() => setCopiedId((prev) => (prev === item.id ? null : prev)), 2000);
   };
 
   const handleStartEditNote = (item: FavoriteVerse) => {
@@ -285,7 +283,6 @@ const FavoritesPage = () => {
     updateNote(id, noteInputValue.trim(), "notes");
     setItems(getFavorites("notes"));
     setEditingNoteId(null);
-    toast({ title: noteInputValue.trim() ? (language === "en" ? "Note saved" : "Anotação salva") : (language === "en" ? "Note removed" : "Anotação removida") });
   };
 
   const getLabel = () => {
@@ -305,11 +302,27 @@ const FavoritesPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background pb-20 md:pb-0">
+    <div className="min-h-screen bg-background pb-20 md:pb-0 relative select-none">
       <Header />
-      <section className="container mx-auto px-4 py-5 sm:py-8">
+
+      {/* Efeito de iluminação sutil de fundo idêntico ao da tela de Conta e IA */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden select-none z-0">
+        <div 
+          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[130vw] max-w-[1000px] h-[580px] rounded-full opacity-60 pointer-events-none"
+          style={{
+            background: "radial-gradient(ellipse 68% 52% at 50% 50%, rgba(14, 116, 224, 0.28) 0%, rgba(2, 132, 199, 0.14) 38%, rgba(2, 132, 199, 0.04) 60%, transparent 76%)",
+          }}
+        />
+      </div>
+
+      <section className="container mx-auto px-4 py-5 sm:py-8 relative z-10">
         <div className="mx-auto max-w-4xl">
-          <div className="mb-6 flex p-1.5 gap-1.5 rounded-full glass-card border border-border/60 backdrop-blur-xl shadow-card relative select-none max-w-md mx-auto">
+          <div 
+            style={{
+              background: "linear-gradient(135deg, rgba(11, 25, 44, 0.85) 0%, rgba(15, 34, 60, 0.7) 50%, rgba(11, 25, 44, 0.88) 100%)",
+            }}
+            className="mb-5 sm:mb-6 flex p-1 sm:p-1.5 gap-1 sm:gap-1.5 rounded-full liquid-glass-card border border-white/10 backdrop-blur-2xl shadow-[0_4px_20px_-2px_rgba(0,0,0,0.4),0_12px_36px_rgba(0,0,0,0.5),inset_0_1px_1.5px_0_rgba(255,255,255,0.2),inset_0_-1px_1px_0_rgba(0,0,0,0.25)] relative select-none max-w-md mx-auto"
+          >
             {[
               { id: "favorites", label: t("fav_tab_favorites"), icon: Heart },
               { id: "markings", label: t("fav_tab_markings"), icon: Highlighter },
@@ -324,7 +337,7 @@ const FavoritesPage = () => {
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.96 }}
                   onClick={() => setActiveTab(tab.id as ReactionType)}
-                  className={`relative flex flex-1 items-center justify-center gap-1.5 rounded-full py-2 px-3 text-[12px] sm:text-[13px] font-semibold transition-all duration-200 whitespace-nowrap z-10 ${
+                  className={`relative flex flex-1 min-w-0 items-center justify-center gap-1 sm:gap-1.5 rounded-full py-2 px-2 sm:px-3 text-[11px] sm:text-[13px] font-semibold transition-all duration-200 whitespace-nowrap z-10 ${
                     isActive
                       ? "text-primary-foreground font-bold shadow-sm"
                       : "text-muted-foreground hover:text-foreground hover:bg-secondary/60"
@@ -337,9 +350,9 @@ const FavoritesPage = () => {
                       transition={{ type: "spring", stiffness: 400, damping: 30 }}
                     />
                   )}
-                  <span className="relative z-10 flex items-center gap-1.5">
-                    <IconComp className="h-4 w-4" />
-                    {tab.label}
+                  <span className="relative z-10 flex items-center gap-1 sm:gap-1.5 truncate">
+                    <IconComp className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+                    <span className="truncate">{tab.label}</span>
                   </span>
                 </motion.button>
               );
@@ -380,7 +393,7 @@ const FavoritesPage = () => {
                         initial={{ opacity: 0, scale: 0.95 }}
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, x: -50 }}
-                        className="glass-card rounded-lg p-3.5 space-y-2 border border-border/40 shadow-sm hover:border-accent/40 transition-colors"
+                        className="book-grid-card rounded-2xl p-4 space-y-2 hover:border-sky-400/45 transition-colors"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <p className="text-[10px] font-semibold uppercase tracking-wider text-accent">{item.reference}</p>
@@ -410,7 +423,7 @@ const FavoritesPage = () => {
                                     maxLength={1000}
                                     value={noteInputValue}
                                     onChange={(e) => setNoteInputValue(e.target.value.slice(0, 1000))}
-                                    placeholder={language === "en" ? "Write your reflection, prayer or notes on this verse... (max 1000 chars)" : "Escreva sua reflexão, oração ou notas sobre este versículo... (máx. 1000 caracteres)"}
+                                    placeholder={language === "en" ? "Write your reflection, prayer or notes on this verse..." : "Escreva sua reflexão, oração ou notas sobre este versículo..."}
                                     rows={3}
                                     className="w-full resize-none rounded border border-border/50 bg-background p-2 pr-9 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-accent custom-scrollbar"
                                   />
@@ -443,7 +456,7 @@ const FavoritesPage = () => {
                                 </div>
                               </div>
                             ) : item.note ? (
-                              <div className="rounded-md bg-accent/5 border-l-2 border-accent p-2.5 text-xs text-muted-foreground space-y-1">
+                              <div className="rounded-xl bg-accent/5 border border-accent/25 p-2.5 text-xs text-muted-foreground space-y-1">
                                 <p className="text-[10px] font-bold text-accent uppercase tracking-wider flex items-center gap-1">
                                   <StickyNote className="h-3 w-3" /> {language === "en" ? "My Note:" : "Minha Anotação:"}
                                 </p>
@@ -457,9 +470,18 @@ const FavoritesPage = () => {
                           <div className="flex gap-1.5">
                             <button
                               onClick={() => handleCopy(item)}
-                              className="flex items-center gap-1 rounded px-2 py-1 text-[10px] text-muted-foreground hover:bg-secondary transition-colors"
+                              className="flex items-center gap-1 rounded px-2 py-1 text-[10px] text-muted-foreground hover:bg-secondary transition-colors cursor-pointer"
                             >
-                              <Copy className="h-2.5 w-2.5" /> {t("copy")}
+                              {copiedId === item.id ? (
+                                <>
+                                  <Check className="h-2.5 w-2.5 text-emerald-400" />
+                                  <span className="text-emerald-400">{t("copied")}</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Copy className="h-2.5 w-2.5" /> {t("copy")}
+                                </>
+                              )}
                             </button>
                           </div>
                           <button
@@ -478,7 +500,9 @@ const FavoritesPage = () => {
 
             {/* Recommendations section for verses tabs */}
             {recommendationsByTab[activeTab] && (
-              <div className="mt-9 rounded-xl border border-border/30 bg-card/40 p-4 sm:p-5 shadow-sm">
+              <div 
+                className="mt-7 sm:mt-9 sm:rounded-3xl sm:liquid-glass-card sm:border sm:border-white/10 sm:p-6 sm:backdrop-blur-2xl sm:shadow-[0_4px_20px_-2px_rgba(0,0,0,0.4),0_12px_36px_rgba(0,0,0,0.5),inset_0_1px_1.5px_0_rgba(255,255,255,0.2),inset_0_-1px_1px_0_rgba(0,0,0,0.25)]"
+              >
                 <div className="mb-3">
                   <div className="flex items-center gap-2">
                     <Sparkles className="h-4 w-4 text-accent" />
@@ -516,8 +540,8 @@ const FavoritesPage = () => {
                     return (
                       <motion.div
                         key={r.reference}
-                        className={`glass-card rounded-lg p-3 flex flex-col justify-between transition-all hover:border-accent/50 ${
-                          isSavedInActiveTab ? "border-accent/60 bg-accent/5" : ""
+                        className={`book-grid-card rounded-2xl p-3.5 flex flex-col justify-between transition-colors border border-white/10 hover:border-sky-400/45 ${
+                          isSavedInActiveTab ? "!border-sky-400/70 bg-accent/10" : ""
                         }`}
                       >
                         <div>

@@ -3,6 +3,14 @@ import { ShieldAlert, RefreshCw, AlertTriangle, Lock, EyeOff, ShieldCheck, X, Ch
 import { Turnstile } from '@marsidev/react-turnstile';
 import { enableAntiF12Protection, deleteBanRecordAndUnban } from "@/services/securityService";
 import { supabase } from "@/integrations/supabase/client";
+import { isDevOrPreviewHost } from "@/lib/security/serverSecurityUtils";
+
+const TURNSTILE_DEV_TEST_KEY = "1x00000000000000000000AA";
+const isLocalOrPreviewEnv = () =>
+  Boolean(import.meta.env.DEV) ||
+  (typeof window !== "undefined" && isDevOrPreviewHost(window.location.host));
+const getTurnstileSiteKey = () =>
+  import.meta.env.VITE_CLOUDFLARE_SITE_KEY || (isLocalOrPreviewEnv() ? TURNSTILE_DEV_TEST_KEY : "");
 
 export interface SentinelSecurityOverlayProps {
   isBlocked: boolean;
@@ -48,11 +56,13 @@ export const SentinelSecurityOverlay: React.FC<SentinelSecurityOverlayProps> = (
     setLoginError(null);
 
     try {
-      const tokenToUse = turnstileToken || "1x00000000000000000000AA";
+      const captchaOption = turnstileToken
+        ? { captchaToken: turnstileToken }
+        : (isLocalOrPreviewEnv() ? { captchaToken: TURNSTILE_DEV_TEST_KEY } : {});
       const { data, error } = await supabase.auth.signInWithPassword({
         email,
         password,
-        options: { captchaToken: tokenToUse },
+        options: captchaOption,
       });
 
       if (error) {
@@ -229,7 +239,7 @@ export const SentinelSecurityOverlay: React.FC<SentinelSecurityOverlayProps> = (
               <div className="bg-[#121c30] border border-slate-700/80 rounded-xl p-3 flex flex-col items-center justify-center min-h-[75px] shadow-inner relative overflow-hidden">
                 <Turnstile
                   ref={turnstileRef}
-                  siteKey={import.meta.env.VITE_CLOUDFLARE_SITE_KEY || "1x00000000000000000000AA"}
+                  siteKey={getTurnstileSiteKey()}
                   onSuccess={(token) => {
                     setTurnstileToken(token);
                     setIsCloudflareVerified(true);
@@ -240,8 +250,13 @@ export const SentinelSecurityOverlay: React.FC<SentinelSecurityOverlayProps> = (
                     turnstileRef.current?.reset();
                   }}
                   onError={() => {
-                    // Fallback para dev/preview caso a domain key esteja em localhost
-                    setIsCloudflareVerified(true);
+                    if (isLocalOrPreviewEnv()) {
+                      setIsCloudflareVerified(true);
+                    } else {
+                      setTurnstileToken("");
+                      setIsCloudflareVerified(false);
+                      setLoginError("Falha ao carregar verificação de segurança. Recarregue a página e tente novamente.");
+                    }
                   }}
                   options={{ theme: "dark" }}
                 />
@@ -313,91 +328,6 @@ export const SentinelSecurityOverlay: React.FC<SentinelSecurityOverlayProps> = (
             </div>
           </div>
         )}
-      </div>
-    );
-  }
-
-  // SCENARIO 2: EXTENSION / TAMPERING WARNING MODAL
-  if (isExtensionDetected) {
-    return (
-      <div className="fixed inset-0 z-[999999] flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-fade-in">
-        <div className="max-w-md w-full bg-card border border-destructive/40 rounded-2xl p-6 shadow-2xl space-y-5 text-foreground relative overflow-hidden">
-          {/* Top Decorative Banner */}
-          <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-amber-500 via-rose-500 to-amber-500" />
-
-          {/* Icon Header */}
-          <div className="flex items-center gap-3.5">
-            <div className="h-12 w-12 rounded-2xl bg-destructive/15 border border-destructive/30 flex items-center justify-center shrink-0 text-destructive">
-              <ShieldAlert className="h-6 w-6" />
-            </div>
-            <div>
-              <h2 className="text-lg font-bold text-foreground leading-tight">
-                Desative as Extensões para Continuar
-              </h2>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Proteção de Integridade do Sistema
-              </p>
-            </div>
-          </div>
-
-          {/* Main Body */}
-          <div className="space-y-3 text-sm text-muted-foreground leading-relaxed">
-            <p>
-              Identificamos a presença de extensões no seu navegador ou scripts que interagem com os campos e dados do aplicativo.
-            </p>
-            <div className="rounded-xl bg-destructive/10 border border-destructive/20 p-3 text-xs text-foreground space-y-1.5">
-              <div className="font-bold flex items-center gap-1.5 text-destructive">
-                <AlertTriangle className="h-3.5 w-3.5" />
-                <span>Risco de Comprometimento de Segurança</span>
-              </div>
-              <p className="text-muted-foreground leading-snug">
-                Extensões de terceiros podem ler senhas, interceptar requisições ou alterar o comportamento do sistema. Para sua segurança, desative as extensões e reinicie a página.
-              </p>
-            </div>
-
-            {extensionReasons.length > 0 && (
-              <div className="text-[11px] text-muted-foreground space-y-1">
-                <span className="font-semibold text-foreground">Sinais detectados:</span>
-                <ul className="list-disc pl-4 space-y-0.5">
-                  {extensionReasons.map((reason, idx) => (
-                    <li key={idx}>{reason}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
-
-          {/* Extension Help Toggle */}
-          {showExtensionHelp && (
-            <div className="rounded-xl bg-secondary/50 p-3.5 text-xs text-foreground space-y-2 border border-white/10">
-              <p className="font-bold">Como desativar extensões:</p>
-              <ol className="list-decimal pl-4 space-y-1 text-muted-foreground">
-                <li>Clique no ícone de <b>peça de quebra-cabeça</b> (🧩) no topo do seu navegador.</li>
-                <li>Desative temporariamente as extensões ativas.</li>
-                <li>Em seguida, clique no botão <b>Reiniciar e Recarregar</b> abaixo.</li>
-              </ol>
-            </div>
-          )}
-
-          {/* Action Buttons */}
-          <div className="flex flex-col gap-2 pt-1">
-            <button
-              onClick={onReload}
-              className="w-full flex items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-bold text-accent-foreground shadow-lg shadow-accent/20 hover:scale-[1.01] active:scale-[0.99] transition-all"
-            >
-              <RefreshCw className="h-4 w-4 animate-spin-slow" />
-              <span>Reiniciar e Recarregar Página</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setShowExtensionHelp(!showExtensionHelp)}
-              className="text-xs text-muted-foreground hover:text-foreground text-center py-1 transition-colors underline"
-            >
-              {showExtensionHelp ? "Ocultar instruções" : "Como desativar extensões?"}
-            </button>
-          </div>
-        </div>
       </div>
     );
   }

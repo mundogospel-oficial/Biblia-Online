@@ -2,6 +2,14 @@ import React, { useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ShieldCheck, Bot, CheckCircle2, ArrowRight } from "lucide-react";
 import { Turnstile } from "@marsidev/react-turnstile";
+import { isDevOrPreviewHost } from "@/lib/security/serverSecurityUtils";
+
+const TURNSTILE_DEV_TEST_KEY = "1x00000000000000000000AA";
+const isLocalOrPreviewEnv = () =>
+  Boolean(import.meta.env.DEV) ||
+  (typeof window !== "undefined" && isDevOrPreviewHost(window.location.host));
+const getTurnstileSiteKey = () =>
+  import.meta.env.VITE_CLOUDFLARE_SITE_KEY || (isLocalOrPreviewEnv() ? TURNSTILE_DEV_TEST_KEY : "");
 
 interface BotChallengeModalProps {
   isOpen: boolean;
@@ -80,22 +88,29 @@ export const BotChallengeModal: React.FC<BotChallengeModalProps> = ({
               : "Detectamos atividade automatizada ou incomum (bloqueio temporário de bot). Conclua a verificação rápida da Cloudflare abaixo para remover o bloqueio e continuar:"}
           </p>
 
-          {/* Widget da Cloudflare Turnstile idêntico ao da página de Conta */}
-          <div className="flex flex-col items-center justify-center min-h-[75px] w-full max-w-[340px] mx-auto rounded-xl border border-slate-800 bg-[#121927]/90 p-3 shadow-inner relative overflow-hidden mb-4">
-            <Turnstile
-              ref={turnstileRef}
-              siteKey={import.meta.env.VITE_CLOUDFLARE_SITE_KEY || "1x00000000000000000000AA"}
-              onSuccess={handleSuccess}
-              onExpire={() => {
-                setTurnstileToken("");
-                turnstileRef.current?.reset();
-              }}
-              onError={() => {
-                console.warn("[Turnstile] Falha ao carregar widget ou domínio não autorizado. Permitindo bypass.");
-                handleSuccess("bypass");
-              }}
-              options={{ theme: "dark" }}
-            />
+          {/* Widget da Cloudflare Turnstile */}
+          <div className="flex justify-center items-center min-h-[65px] mx-auto mb-4">
+            {getTurnstileSiteKey() ? (
+              <Turnstile
+                ref={turnstileRef}
+                siteKey={getTurnstileSiteKey()}
+                onSuccess={handleSuccess}
+                onExpire={() => {
+                  setTurnstileToken("");
+                  turnstileRef.current?.reset();
+                }}
+                onError={() => {
+                  console.warn("[Turnstile] Falha ao carregar widget do desafio.");
+                  setTurnstileToken("");
+                  setIsVerifying(false);
+                }}
+                options={{ theme: "dark" }}
+              />
+            ) : (
+              <p className="text-xs text-amber-300 px-2">
+                Desafio de segurança indisponível no momento. Recarregue a página ou tente novamente mais tarde.
+              </p>
+            )}
           </div>
 
           {/* Botão de ação manual se o token já estiver preenchido */}

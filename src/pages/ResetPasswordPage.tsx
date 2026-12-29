@@ -8,7 +8,8 @@ import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
 import { useSentinel } from "@/hooks/useSentinel";
 import { validatePasswordSecurity } from "@/utils/passwordValidator";
-import { checkPwnedPassword } from "@/utils/pwnedPasswordValidator";
+import { checkPwnedPassword, saveEncryptedPasswordWatch } from "@/utils/pwnedPasswordValidator";
+import { logLegalAccessEvent } from "@/services/legalLogService";
 
 const translateAuthError = (message: string) => {
   if (!message) return "Ocorreu um erro ao atualizar a senha.";
@@ -29,11 +30,35 @@ const ResetPasswordPage = () => {
   const { checkRisk } = useSentinel();
 
   useEffect(() => {
+    let mounted = true;
     const hash = window.location.hash;
-    // When returning from Supabase password reset, it usually appends a hash like #access_token=...&type=recovery
-    if (hash.includes("type=recovery") || hash.includes("access_token")) {
+    const search = window.location.search;
+    if (
+      hash.includes("type=recovery") ||
+      hash.includes("access_token") ||
+      search.includes("type=recovery") ||
+      search.includes("code=")
+    ) {
       setReady(true);
     }
+
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (mounted && session) {
+        setReady(true);
+      }
+    });
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!mounted) return;
+      if (event === "PASSWORD_RECOVERY" || session) {
+        setReady(true);
+      }
+    });
+
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   const handleReset = async (e: React.FormEvent) => {
@@ -72,12 +97,15 @@ const ResetPasswordPage = () => {
     
     setLoading(true);
     try {
-      const { error } = await supabase.auth.updateUser({ password });
+      const { data, error } = await supabase.auth.updateUser({ password });
       if (error) {
         toast({ title: "Erro", description: translateAuthError(error.message), variant: "destructive" });
         return;
       }
-      toast({ title: "Sucesso", description: "Senha atualizada com sucesso!" });
+      if (data?.user?.id) {
+        await saveEncryptedPasswordWatch(password, data.user.id, 0);
+      }
+      void logLegalAccessEvent("password_change", { metadata: { source: "reset_password_page" } });
       navigate("/conta");
     } catch (err: any) {
       toast({ title: "Erro", description: "Ocorreu um erro ao atualizar a senha.", variant: "destructive" });
@@ -102,7 +130,7 @@ const ResetPasswordPage = () => {
           {ready ? (
             <form onSubmit={handleReset} className="space-y-3">
               <div className="relative">
-                <input type={showPassword ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Nova senha (mínimo 6 caracteres)" required minLength={6}
+                <input type={showPassword ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Nova senha (mínimo 8 caracteres)" required minLength={8}
                   className="w-full rounded-xl border border-border bg-card pl-4 pr-10 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
                 />
                 <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors">

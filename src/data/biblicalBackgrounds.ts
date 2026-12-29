@@ -59,8 +59,8 @@ export const BIBLICAL_BACKGROUNDS: BiblicalBackgroundDefinition[] = [
     title: 'Adão e Eva no Jardim do Éden',
     category: 'antigo-testamento',
     triggers: /\b(adao|adam)\b.*\b(eva|eve)\b|\b(eva|eve)\b.*\b(adao|adam)\b|\b(adao|adam)\b|\b(eva|eve)\b|\b(jardim\s+do\s+eden|garden\s+of\s+eden|eden|paraiso\s+terreal|paraiso\s+perdido|fruto\s+proibido|arvore\s+do\s+conhecimento|arvore\s+da\s+vida)\b/i,
-    storySubjectEn: "a handsome Semitic man with neat short hair (Adam) and a graceful Semitic woman (Eve), both mandatorily fully clothed wearing modest ancient biblical linen tunics, dignified and reverent, zero nudity, 100% clothed",
-    ultraRealisticBackgroundEn: "background of the lush sacred paradise of the Garden of Eden, vibrant emerald vegetation, ancient flowering fruit trees laden with golden fruit, crystal-clear winding River of Life with turquoise water cascading over smooth river stones, soft golden volumetric sunbeams filtering through leafy tree canopies, blooming exotic white lilies and wild flowers, gentle peaceful untouched nature, idyllic heavenly atmosphere, ultra-photorealistic landscape depth",
+    storySubjectEn: "a handsome man Adam with a neat short masculine haircut and trimmed beard, and a beautiful woman Eve with long hair and gentle feminine face, both with realistic detailed faces and natural skin, clothed in modest biblical linen tunics",
+    ultraRealisticBackgroundEn: "lush Garden of Eden paradise in the background with blooming vibrant flowers, green fruit trees and warm golden sunlight",
     modestyRequired: true
   },
 
@@ -80,9 +80,9 @@ export const BIBLICAL_BACKGROUNDS: BiblicalBackgroundDefinition[] = [
     id: 'arca-de-noe-diluvio',
     title: 'Arca de Noé e o Monte Ararate',
     category: 'antigo-testamento',
-    triggers: /\b(arca\s+de\s+noe|noah'?s?\s+ark|noe\b|noah\b|diluvio|deluge|monte\s+ararate|mount\s+ararat|ararate|ararat|grande\s+diluvio)\b/i,
-    storySubjectEn: "The colossal biblical Ark of Noah crafted of ancient dark gopher wood resting upon the heights",
-    ultraRealisticBackgroundEn: "background of the majestic rugged peak of Mount Ararat with the massive wooden ark resting on misty mountain slopes, a vibrant brilliant luminous rainbow arching across wide dramatic blue sky, dramatic receding storm clouds parted by radiant golden celestial light rays, pristine alpine mountain ridges with cascading clear waters, epic tranquil biblical wilderness, ultra-photorealistic panoramic nature",
+    triggers: /\b(arca\s+de\s+noe|noah'?s?\s+ark|noe\b|noah\b|diluvio|deluge|monte\s+ararate|mount\s+ararat|ararate|ararat|grande\s+diluvio|\barca\b)\b/i,
+    storySubjectEn: "The colossal monumental biblical Ark ship of Noah, a massive large three-deck wooden boat vessel crafted of gopher wood timber planks",
+    ultraRealisticBackgroundEn: "background of the colossal gigantic monumental wooden Ark ship of Noah floating on surging biblical flood waters or resting on Mount Ararat, a massive three-story ancient wooden boat vessel, vibrant brilliant luminous rainbow in the wide dramatic sky, receding storm clouds parted by radiant golden celestial light rays, epic colossal scale, NO humans, NO people, NO man, NO person, NO human figures, NO portraits, no-humans, uninhabited environment, NO stone arch, NO stone monuments, NO architectural arch, NO Arc de Triomphe, NO bridge, NO rock formation arch, NO stone structures, NO small boat, NO sailboat, NO canoe, ultra-photorealistic nature",
     modestyRequired: false
   },
 
@@ -328,13 +328,13 @@ export const BIBLICAL_BACKGROUNDS: BiblicalBackgroundDefinition[] = [
     modestyRequired: false
   },
 
-  // 26. CRUCIFICAÇÃO NO MONTE CALVÁRIO / GÓLGOTA (SEMPRE CRUZ VAZIA DE RESSURREIÇÃO)
+  // 26. CRUCIFICAÇÃO NO MONTE CALVÁRIO / GÓLGOTA (SEMPRE CRUZ DE MADEIRA VAZIA)
   {
     id: 'cruz-monte-calvario-golgota',
     title: 'Cruz no Monte Calvário (Gólgota)',
     category: 'novo-testamento',
     triggers: /\b(cruz|cross|crucifica|crucifixo|calvario|calvary|golgota|golgotha|esta\s+consumado|it\s+is\s+finished)\b/i,
-    storySubjectEn: "The solitary, completely empty rugged weathered wooden Christian cross standing tall on the sacred rocky mount, with zero bodies, no person and no Christ hanging on the cross, pure unoccupied cross of resurrection",
+    storySubjectEn: "A solitary bare weathered wooden beam cross standing tall on the sacred rocky hill against the sunset, pure simple empty wooden cross",
     ultraRealisticBackgroundEn: "background of the rocky windswept summit of Mount Calvary (Golgotha) at dramatic late afternoon sunset, breathtaking fiery amber, deep crimson and violet volumetric light rays piercing through heavy parted stormy clouds, distant rugged Judean mountain ridges, awe-inspiring sacred atmosphere, photorealistic cinematic lighting",
     modestyRequired: false
   },
@@ -455,7 +455,8 @@ export function buildUltraRealisticChatPrompt(userPrompt: string, styleEn: strin
     .replace(/\bdavi\s+e\s+golias\b/gi, 'David and Goliath')
     .replace(/\bdavi\b/gi, 'David')
     .replace(/\bgolias\b/gi, 'Goliath')
-    .replace(/\barca\s+de\s+no[eé]\b/gi, "Noah's Ark")
+    .replace(/\barca\s+de\s+no[eé]\b/gi, "Noah's Ark colossal wooden boat ship vessel")
+    .replace(/\barca\b/gi, "colossal Noah's Ark wooden boat ship vessel")
     .replace(/\bno[eé]\b/gi, 'Noah')
     .replace(/\bjesus(\s+cristo)?\b/gi, 'Jesus Christ')
     .replace(/\bressurrei[cç][aã]o\b/gi, 'Resurrection')
@@ -468,33 +469,61 @@ export function buildUltraRealisticChatPrompt(userPrompt: string, styleEn: strin
     finalPrompt = `${translatedSubject}, ${match.storySubjectEn}, ${match.ultraRealisticBackgroundEn}`;
   }
 
-  // Regra inviolável de decência: Adão e Eva com roupas obrigatórias, homem de cabelo curto e mulher, sem alterar o fundo
+  // Identificação e tratamento estrito para Adão e Eva (1 homem e 1 mulher, sem 2 homens)
   const isAdamAndEve = match.modestyRequired || 
     (/\b(ad[aã]o|adam)\b.*\b(eva|eve)\b|\b(eva|eve)\b.*\b(ad[aã]o|adam)\b/i.test(userPrompt)) ||
     (/\b(adao|adam)\b/i.test(normalizeText(userPrompt)) && /\b(eva|eve)\b/i.test(normalizeText(userPrompt))) ||
-    (/\b(adao|adam)\b/i.test(normalizeText(userPrompt))) ||
-    (/\b(eva|eve)\b/i.test(normalizeText(userPrompt)));
+    (/\b(ad[aã]o\s+e\s+eva|adam\s+and\s+eve|primeiro\s+casal)\b/i.test(userPrompt));
 
   if (isAdamAndEve) {
-    if (!/neat short hair|short hair/i.test(finalPrompt)) {
-      finalPrompt += ", depicting a man with neat short hair (Adam) and a woman (Eve), both mandatorily and strictly fully clothed wearing modest ancient biblical linen tunics, dignified, reverent, zero nudity, 100% clothed";
+    return {
+      finalPrompt: "Cinematic realistic film still of Adam and Eve. One handsome man Adam with short masculine hair and a trimmed beard, and one beautiful woman Eve with long hair and gentle feminine features, both with realistic natural human faces. They are standing with comfortable natural space between them in a lush garden landscape in the background with green trees, blooming colorful flowers, and warm golden sunlight. Clothed in modest ancient biblical linen tunics, natural cinematic lighting, 8k resolution film still.",
+      matchedStory: "Adão e Eva no Jardim do Éden",
+      isAdamAndEve: true,
+      isCrossPrompt: false
+    };
+  } else {
+    const isNoahArk = /\b(arca\s+de\s+no[eé]|noah'?s?\s+ark|arca\s+de\s+noe|\barca\b)\b/i.test(userPrompt) && !/arca\s+da\s+alian[cç]a/i.test(userPrompt);
+    const isDavidAndGoliath = /\b(davi\s*e?\s*golias|david\s*and?\s*goliath|golias|goliath|vale\s+de\s+ela|valley\s+of\s+elah)\b/i.test(userPrompt);
+    const hasWoman = /\b(mulher|mulheres|esposa|m[aã]e|filha|filhas|menina|meninas|eva|eve|maria|mary|sara|sarah|ester|esther|rute|ruth|rebeca|rebecca|raquel|rachel|leia|leah|ana|hannah|isabel|elizabeth|woman|women|female|females|lady|ladies)\b/i.test(userPrompt);
+    const isManOrMale = !isNoahArk && !isDavidAndGoliath && /\b(homem|homens|rapaz|rapazes|menino|meninos|marido|esposo|pai|filho|filhos|moises|mois[eé]s|moses|davi|david|abra[aã]o|abraham|pedro|peter|paulo|paul|jo[aã]o|john|tiago|james|mateus|matthew|marcos|mark|lucas|luke|profeta|profetas|prophet|prophets|pastor|pastores|shepherd|shepherds|apostolo|ap[oó]stolo|ap[oó]stolos|apostle|apostles|discipulo|disc[ií]pulo|disc[ií]pulos|disciple|disciples|rei|reis|king|kings|sacerdote|sacerdotes|priest|priests|servo|servos|man|men|male|males|guy|guys|boy|boys|patriarch|patriarchs)\b/i.test(userPrompt);
+
+    if (isDavidAndGoliath) {
+      finalPrompt = `Cinematic realistic film still of David and Goliath. Full body wide-angle landscape shot set on dry dusty rocky earthy ground terrain with Judean mountains and hills in the background under a dramatic morning sky. On one side stands a young Hebrew shepherd boy (David) in a simple rustic tunic holding a sling; facing him across the open earthy field stands a colossal towering warrior giant (Goliath) in heavy armor holding a massive spear and shield, full body wide shot, realistic natural earthy colors, epic biblical cinematic scene, 8k resolution, clean image, no text.`;
+    } else if (isNoahArk) {
+      finalPrompt = `Cinematic realistic film still of ${translatedSubject}. ${match.ultraRealisticBackgroundEn}, no people, no humans, no man, no person, no human faces, no silhouettes, no-humans, uninhabited scenic environment, natural cinematic lighting, 8k resolution.`;
+    } else if (isManOrMale && !hasWoman) {
+      finalPrompt = `Cinematic realistic film still of ${translatedSubject}. A dignified biblical man with short masculine hair and a trimmed beard, realistic natural human face, clothed in a modest biblical linen tunic, ${match.ultraRealisticBackgroundEn}, natural cinematic lighting, 8k resolution.`;
+    } else if (hasWoman && !isManOrMale) {
+      finalPrompt = `Cinematic realistic film still of ${translatedSubject}. A graceful biblical woman with long hair and gentle feminine features, realistic natural human face, clothed in a modest biblical linen tunic, ${match.ultraRealisticBackgroundEn}, natural cinematic lighting, 8k resolution.`;
+    } else if (hasWoman && isManOrMale) {
+      finalPrompt = `Cinematic realistic film still of ${translatedSubject}. One man with short masculine hair and trimmed beard, and one woman with gentle feminine features and long hair, both with realistic natural human faces, standing with comfortable natural space between them, clothed in modest biblical linen tunics, in a lush garden landscape in the background, natural cinematic lighting, 8k resolution.`;
     }
   }
 
-  // Regra absoluta inviolável: Quando gerar uma cruz no chat, NÃO PODE ter Cristo pendurado, somente a cruz vazia de madeira
-  const isCrossPrompt = match.id === 'cruz-monte-calvario-golgota' ||
+  // Regra: Uma cruz SÓ deve aparecer se for explicitamente pedida pelo usuário.
+  // Se não foi pedida ou se o usuário pediu "sem cruz", NUNCA incluir cruz!
+  const isNegatedCross = /\b(sem\s+(uma\s+|a\s+|nenhuma\s+)?cruz|n[aã]o\s+(coloque|quero|desenhe|ter|apare[cç]a|tem)\s+(uma\s+|a\s+)?cruz|tire\s+(a\s+)?cruz|sem\s+cruzes|no\s+cross|without\s+cross|without\s+a\s+cross|no\s+crosses)\b/i.test(userPrompt);
+  const isCrossPrompt = !isNegatedCross && (
+    match.id === 'cruz-monte-calvario-golgota' ||
     /\b(cruz|cruzes|cross|crosses|crucif|calv[aá]rio|calvary|g[oó]lgota|golgotha)\b/i.test(userPrompt) ||
-    /\b(cruz|cruzes|cross|crosses|crucif|calv[aá]rio|calvary|g[oó]lgota|golgotha)\b/i.test(translatedSubject);
+    /\b(cruz|cruzes|cross|crosses|crucif|calv[aá]rio|calvary|g[oó]lgota|golgotha)\b/i.test(translatedSubject)
+  );
 
   if (isCrossPrompt) {
-    // Purga menções a corpo pendurado
+    // Purga menções a Cristo/Jesus pendurado ou crucificação para que o gerador não desenhe uma pessoa na cruz
     finalPrompt = finalPrompt
       .replace(/\b(jesus|christ|cristo)\s+(on|upon|na|no|sobre\s+a|hanging\s+on)\s+(the\s+)?(cross|cruz)\b/gi, 'empty wooden cross')
-      .replace(/\b(crucificado|crucified|pregad[oa]|hanging\s+body|pendurad[oa])\b/gi, '');
+      .replace(/\b(crucificado|crucificada|crucificados|crucified|pregad[oa]s?|hanging\s+body|pendurad[oa]s?)\b/gi, '');
 
-    if (!/empty wooden cross|empty cross|completely empty|vacant/i.test(finalPrompt)) {
-      finalPrompt += ", depicting strictly an empty wooden cross, solitary empty cross, completely vacant wooden cross standing tall, no body on the cross, no Jesus hanging, no corpse on cross, no human figure on the cross, unoccupied sacred Christian cross of resurrection and victory";
+    if (!/bare wooden cross|empty wooden cross|empty timber cross/i.test(finalPrompt)) {
+      finalPrompt += ", a solitary bare weathered wooden beam cross standing tall on the rocky hill against the sky, pure simple empty wooden cross structure";
     }
+  } else {
+    // Garante que se o usuário NÃO pediu cruz, nenhuma menção de cruz exista no prompt
+    finalPrompt = finalPrompt
+      .replace(/\b(empty\s+wooden\s+cross|bare\s+wooden\s+cross|wooden\s+cross|sacred\s+cross|christian\s+cross|empty\s+cross|cruz|cross)\b/gi, '')
+      .replace(/,\s*,+/g, ',');
   }
 
   // Adicionar o estilo visual se especificado

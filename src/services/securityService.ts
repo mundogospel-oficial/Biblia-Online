@@ -15,11 +15,24 @@ export interface SecurityBanRecord {
 const LOCAL_BAN_KEY = "sentinel_ip_blocked_v1";
 const COOKIE_BAN_KEY = "sentinel_ip_blocked_cookie";
 
+const generateSecureHex = (bytesLen = 4): string => {
+  try {
+    if (typeof crypto !== "undefined" && crypto.getRandomValues) {
+      const buf = new Uint8Array(bytesLen);
+      crypto.getRandomValues(buf);
+      return Array.from(buf).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+  } catch {}
+  return Date.now().toString(16);
+};
+
 // Helper em Cookie para dificultar que a pessoa limpe apenas o localStorage
 const setBanCookie = (val: string) => {
   try {
     if (typeof document !== "undefined") {
-      document.cookie = `${COOKIE_BAN_KEY}=${encodeURIComponent(val)}; max-age=315360000; path=/; SameSite=Strict;`;
+      const isHttps = typeof window !== "undefined" && window.location.protocol === "https:";
+      const secureAttr = isHttps ? "; Secure" : "";
+      document.cookie = `${COOKIE_BAN_KEY}=${encodeURIComponent(val)}; max-age=315360000; path=/; SameSite=Strict${secureAttr}`;
     }
   } catch (e) {
     console.warn("Could not set ban cookie:", e);
@@ -39,7 +52,9 @@ const getBanCookie = (): string | null => {
 const removeBanCookie = () => {
   try {
     if (typeof document !== "undefined") {
-      document.cookie = `${COOKIE_BAN_KEY}=; max-age=0; path=/;`;
+      const isHttps = typeof window !== "undefined" && window.location.protocol === "https:";
+      const secureAttr = isHttps ? "; Secure" : "";
+      document.cookie = `${COOKIE_BAN_KEY}=; max-age=0; path=/; SameSite=Strict${secureAttr}`;
     }
   } catch (e) {
     console.warn("Could not remove ban cookie:", e);
@@ -89,66 +104,28 @@ export const clearLocalBan = () => {
   }
 };
 
-export const deleteBanRecordAndUnban = async (userEmail?: string, fingerprint?: string) => {
+export const deleteBanRecordAndUnban = async (_userEmail?: string, _fingerprint?: string) => {
   try {
-    const localBan = getLocalBan();
-    const fp = (fingerprint && fingerprint !== "HASH_PROTECTED" ? fingerprint : localBan?.fingerprint) || undefined;
-    const emailToUse = userEmail || localBan?.userEmail;
-
-    // Obtém IP do cliente se disponível
-    const publicIp = localBan?.ipAddress || await fetchClientPublicIp();
-
-    // Obtém dados da sessão logada no Supabase
-    let sessionEmail: string | undefined;
+    // Somente permite limpar o próprio registro de banimento do usuário autenticado (nunca por e-mail/IP arbitrário)
     let sessionUserId: string | undefined;
     try {
       const { data: sessionData } = await supabase.auth.getSession();
-      sessionEmail = sessionData?.session?.user?.email;
       sessionUserId = sessionData?.session?.user?.id;
     } catch {}
 
-    // Coleção de e-mails, IDs, hashes e IPs a limpar
-    const emails = Array.from(new Set([emailToUse, sessionEmail, localBan?.userEmail].filter(Boolean) as string[]));
-    const userIds = Array.from(new Set([sessionUserId, localBan?.userId].filter(Boolean) as string[]));
-    const fps = Array.from(new Set([fp, localBan?.fingerprint].filter((x): x is string => !!x && x !== "HASH_PROTECTED" && x !== "unknown_fingerprint")));
-    const ips = Array.from(new Set([publicIp, localBan?.ipAddress].filter((x): x is string => !!x && x !== "N/A")));
-
-    // 1. Deleção / Atualização por e-mails
-    for (const em of emails) {
-      try { await supabase.from("security_bans" as any).delete().eq("user_email", em); } catch {}
-      try { await supabase.from("security_bans" as any).delete().ilike("user_email", em); } catch {}
-      try { await supabase.from("security_bans" as any).update({ status: "unbanned" }).eq("user_email", em); } catch {}
-      try { await supabase.from("security_bans" as any).update({ status: "unbanned" }).ilike("user_email", em); } catch {}
+    if (sessionUserId) {
+      try {
+        await supabase.from("security_bans" as any).update({ status: "unbanned" }).eq("user_id", sessionUserId);
+      } catch {}
+      try {
+        await supabase.from("security_bans" as any).delete().eq("user_id", sessionUserId);
+      } catch {}
     }
-
-    // 2. Deleção / Atualização por user_ids
-    for (const uid of userIds) {
-      try { await supabase.from("security_bans" as any).delete().eq("user_id", uid); } catch {}
-      try { await supabase.from("security_bans" as any).update({ status: "unbanned" }).eq("user_id", uid); } catch {}
-    }
-
-    // 3. Deleção / Atualização por fingerprints / ip_hash
-    for (const f of fps) {
-      try { await supabase.from("security_bans" as any).delete().eq("ip_hash", f); } catch {}
-      try { await supabase.from("security_bans" as any).update({ status: "unbanned" }).eq("ip_hash", f); } catch {}
-    }
-
-    // 4. Deleção / Atualização por IPs
-    for (const ip of ips) {
-      try { await supabase.from("security_bans" as any).delete().eq("ip_address", ip); } catch {}
-      try { await supabase.from("security_bans" as any).delete().eq("client_ip", ip); } catch {}
-      try { await supabase.from("security_bans" as any).update({ status: "unbanned" }).eq("ip_address", ip); } catch {}
-      try { await supabase.from("security_bans" as any).update({ status: "unbanned" }).eq("client_ip", ip); } catch {}
-    }
-
-    // 5. Como o usuário autenticou-se com sucesso, garante a limpeza de todos os registros de ban com status="banned"
-    try { await supabase.from("security_bans" as any).delete().eq("status", "banned"); } catch {}
-    try { await supabase.from("security_bans" as any).update({ status: "unbanned" }).eq("status", "banned"); } catch {}
 
     // Limpa estado local do ban e notifica a aplicação em tempo real
     clearLocalBan();
   } catch (err) {
-    console.error("Erro ao excluir registro de banimento do Supabase:", err);
+    console.error("Erro ao limpar registro de banimento do usuário:", err);
     clearLocalBan();
   }
 };
@@ -207,7 +184,7 @@ export const checkSecurityInput = (input: string): { isSafe: boolean; reason?: s
       enableAntiF12Protection();
       const reason = "Injeção de código ou payload malicioso detectado pelo Sentinel";
       const banRecord: SecurityBanRecord = {
-        fingerprint: "INJECTION_BLOCKED_0x" + Math.floor(Math.random() * 0xFFFFFF).toString(16),
+        fingerprint: "INJECTION_BLOCKED_0x" + generateSecureHex(4),
         reason,
         errorCode: "BAN_SENTINEL_INJECTION_0x800999",
         score: 100,
@@ -262,7 +239,7 @@ export const recordRateLimitAttempt = (category: "login" | "ai_prompt"): {
       : "Bloqueio Sentinel: Excesso de solicitações para IA (Rate Limit Severo Violado)";
 
     const banRecord: SecurityBanRecord = {
-      fingerprint: "RATELIMIT_BLOCKED_0x" + Math.floor(Math.random() * 0xFFFFFF).toString(16),
+      fingerprint: "RATELIMIT_BLOCKED_0x" + generateSecureHex(4),
       reason,
       errorCode: "BAN_SENTINEL_RATELIMIT_0x800429",
       score: 100,
@@ -293,14 +270,6 @@ export const recordRateLimitAttempt = (category: "login" | "ai_prompt"): {
   return { allowed: true, isWarning: false, isBlocked: false };
 };
 
-// Execução imediata para destravar computadores travados por cache local antigo
-if (typeof window !== "undefined") {
-  try {
-    clearLocalBan();
-  } catch {
-    // ignora
-  }
-}
 
 export const checkIsBannedInSupabase = async (fingerprintHash?: string): Promise<{ isBanned: boolean; record?: SecurityBanRecord }> => {
   if (!isSupabaseConfigured) {
@@ -326,12 +295,29 @@ export const checkIsBannedInSupabase = async (fingerprintHash?: string): Promise
 
     // Consulta no Supabase na tabela security_bans estritamente por DISPOSITIVO (fingerprint) ou conta de usuário
     // (Inativada busca por IP para não bloquear subredes/bairros com IPv4 dinâmico ou NAT compartilhado)
+    const sanitizePostgrestValue = (val: string) =>
+      val
+        .replace(/[,()"'\\\s]/g, "")
+        .split("")
+        .filter((ch) => {
+          const code = ch.charCodeAt(0);
+          return code >= 32 && code !== 127;
+        })
+        .join("")
+        .trim();
     const queries: string[] = [];
     if (effectiveFp && effectiveFp !== "HASH_PROTECTED" && effectiveFp !== "unknown_fingerprint") {
-      queries.push(`ip_hash.eq.${effectiveFp}`);
+      const safeFp = sanitizePostgrestValue(effectiveFp);
+      if (safeFp) queries.push(`ip_hash.eq.${safeFp}`);
     }
-    if (currentUserId) queries.push(`user_id.eq.${currentUserId}`);
-    if (currentUserEmail) queries.push(`user_email.eq.${currentUserEmail}`);
+    if (currentUserId) {
+      const safeUid = sanitizePostgrestValue(currentUserId);
+      if (safeUid) queries.push(`user_id.eq.${safeUid}`);
+    }
+    if (currentUserEmail) {
+      const safeEmail = sanitizePostgrestValue(currentUserEmail);
+      if (safeEmail) queries.push(`user_email.eq.${safeEmail}`);
+    }
 
     if (queries.length === 0) {
       // Se não há parâmetros de busca válidos, não bloqueia
@@ -339,18 +325,20 @@ export const checkIsBannedInSupabase = async (fingerprintHash?: string): Promise
       return { isBanned: false };
     }
 
-    const { data: banData, error } = await supabase
+    const { data: banRows, error } = await supabase
       .from("security_bans" as any)
       .select("*")
       .or(queries.join(","))
-      .maybeSingle();
+      .limit(1);
 
-    if (error && error.code !== "PGRST116") {
+    if (error) {
       console.warn("Consulta Supabase security_bans:", error.message);
       // Se houver erro de conexão ou tabela ausente, libera por padrão para não bloquear usuários legítimos
       clearLocalBan();
       return { isBanned: false };
     }
+
+    const banData: any = Array.isArray(banRows) ? banRows[0] : banRows;
 
     // Se encontrou registro no Supabase
     if (banData && (banData.status === "banned" || !banData.status)) {

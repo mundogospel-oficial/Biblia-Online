@@ -84,6 +84,7 @@ export const ReadingPlansSection = () => {
     plan: ReadingPlan;
     reflection?: PlanReflection | null;
   } | null>(null);
+  const [copiedReflection, setCopiedReflection] = useState(false);
 
   const { toast } = useToast();
 
@@ -149,16 +150,8 @@ export const ReadingPlansSection = () => {
 
   const handleToggleFavorite = (planId: string, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
-    const nowFavorited = toggleFavoritePlan(planId);
+    toggleFavoritePlan(planId);
     setFavoritedPlanIds(getFavoritePlanIds());
-    
-    const plan = readingPlans.find((p) => p.id === planId);
-    toast({
-      title: nowFavorited ? (isEn ? "Plan Favorited" : "Plano Favoritado") : (isEn ? "Removed from Favorites" : "Removido dos Favoritos"),
-      description: nowFavorited
-        ? (isEn ? `"${plan?.title || 'Plan'}" was added to My Favorites.` : `"${plan?.title || 'Plano'}" foi adicionado ao menu Meus Favoritos.`)
-        : (isEn ? `"${plan?.title || 'Plan'}" was removed from favorites.` : `"${plan?.title || 'Plano'}" foi removido dos favoritos.`),
-    });
   };
 
   // Handle clicking on a day check button or item
@@ -238,26 +231,11 @@ export const ReadingPlansSection = () => {
 
     setCompletingDay(null);
     setReflectionInput("");
-
-    toast({
-      title: isEn ? `Day ${dayNumber} Completed and Saved!` : `Dia ${dayNumber} Concluído e Salvo!`,
-      description: reflectionInput.trim() 
-        ? (isEn ? "Your reflection was saved to your permanent lesson history." : "Sua reflexão foi salva no histórico permanente da lição.")
-        : (isEn ? "Reading logged successfully!" : "Leitura registrada com sucesso!"),
-    });
   };
 
   const executeToggleDay = async (dayNumber: number) => {
-    const isNowCompleted = !completedDays.includes(dayNumber);
     const updated = await toggleDayCompletion(currentPlanViewed.id, dayNumber);
     setProgress(updated);
-
-    if (isNowCompleted) {
-      toast({
-        title: isEn ? `Day ${dayNumber} Completed` : `Dia ${dayNumber} Concluído`,
-        description: isEn ? "Your progress was saved successfully!" : "Seu progresso foi salvo com sucesso!",
-      });
-    }
   };
 
   const handleOpenSavedLessonModal = (day: PlanDay) => {
@@ -295,120 +273,124 @@ export const ReadingPlansSection = () => {
     setProgress(updated);
     setSelectedPlanId(planId);
     setShowActivationModal(false);
-    toast({
-      title: isEn ? "Plan Activated!" : "Plano Ativado!",
-      description: isEn ? "Readings are unlocked! Track your daily journey." : "As leituras estão liberadas! Acompanhe seu progresso diário.",
-    });
   };
 
   const handleDeactivatePlan = async () => {
     const updated = await setActivePlan(null);
     setProgress(updated);
-    toast({
-      title: isEn ? "Plan Deactivated" : "Plano Desativado",
-      description: isEn ? "No plan is currently active. You can activate any plan whenever you wish." : "Nenhum plano está ativo no momento. Você pode ativar qualquer plano quando desejar.",
-    });
+  };
+
+  const getBadgeStyle = (_badge?: string) => {
+    return "bg-sky-500/15 text-sky-400 border-sky-500/30 font-semibold";
+  };
+
+  const getCategoryFilterColor = (_cat: string, isSelected: boolean) => {
+    if (!isSelected) return "bg-secondary/60 text-muted-foreground hover:bg-secondary/90 hover:text-foreground font-semibold border border-transparent";
+    return "bg-sky-500 text-white font-semibold border border-sky-500 shadow-xs";
   };
 
   return (
     <div className="space-y-8">
-      {/* Unified Master Plan Banner (Only one at the top) */}
-      <div className="glass-card rounded-2xl p-5 sm:p-7 border border-border bg-card/60 shadow-lg relative overflow-hidden">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 border-b border-border/60 pb-5">
-          <div className="space-y-1.5 flex-1 min-w-0">
+      {/* Master Active Plan Banner */}
+      <div
+        style={{
+          background: "linear-gradient(135deg, rgba(11, 25, 44, 0.85) 0%, rgba(15, 34, 60, 0.7) 50%, rgba(11, 25, 44, 0.88) 100%)",
+        }}
+        className="liquid-glass-card rounded-3xl p-5 sm:p-7 border border-white/10 shadow-xl relative overflow-hidden space-y-5"
+      >
+        <div className="space-y-3">
+          {!isCurrentPlanActive && (
             <div className="flex items-center gap-2 flex-wrap">
-              {isCurrentPlanActive ? (
-                <>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-accent/15 px-3 py-1 text-xs font-bold text-accent">
-                    <Sparkles className="h-3.5 w-3.5" /> {isEn ? "Active Plan in Progress" : "Plano Ativo Em Andamento"}
-                  </span>
-                  {progress.streakDays > 0 && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-orange-500/15 px-3 py-1 text-xs font-bold text-orange-400">
-                      <Flame className="h-3.5 w-3.5 fill-orange-400" /> {progress.streakDays} {progress.streakDays === 1 ? (isEn ? "day streak" : "dia seguido") : (isEn ? "days streak" : "dias seguidos")}
-                    </span>
-                  )}
-                </>
-              ) : (
-                <>
-                  <span className={`inline-flex items-center gap-1 rounded-md px-2.5 py-0.5 text-[11px] font-bold border ${currentPlanViewed.bgGradient}`}>
-                    {currentPlanViewed.badge}
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-xs text-muted-foreground font-mono">
-                    <Clock className="h-3 w-3" /> {currentPlanViewed.durationDays} {isEn ? "Days" : "Dias"}
-                  </span>
-                  {activePlan && activePlan.id !== currentPlanViewed.id && (
-                    <span className="inline-flex items-center gap-1 rounded-md bg-secondary/80 px-2 py-0.5 text-[10px] font-medium text-muted-foreground border border-border/50">
-                      <Info className="h-3 w-3" /> {isEn ? `Active: ${activePlan.title}` : `Ativo: ${activePlan.title}`}
-                    </span>
-                  )}
-                </>
-              )}
+              <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground font-mono">
+                <Clock className="h-3.5 w-3.5 text-sky-400/80" /> {currentPlanViewed.durationDays} {isEn ? "Days" : "Dias"}
+              </span>
             </div>
+          )}
 
-            <div className="flex items-center gap-3 flex-wrap">
-              <h2 className="font-serif text-xl sm:text-2xl font-bold text-foreground">
-                {currentPlanViewed.title}
-              </h2>
-              <button
-                onClick={(e) => handleToggleFavorite(currentPlanViewed.id, e)}
-                className={`p-2 rounded-full transition-colors ${
-                  favoritedPlanIds.includes(currentPlanViewed.id)
-                    ? "text-accent bg-accent/10 hover:bg-accent/20"
-                    : "text-muted-foreground hover:text-accent hover:bg-secondary"
-                }`}
-                title={favoritedPlanIds.includes(currentPlanViewed.id) ? (isEn ? "Remove from Favorites" : "Remover dos Favoritos") : (isEn ? "Favorite this Plan" : "Favoritar este Plano")}
-              >
-                <Heart className={`h-5 w-5 ${favoritedPlanIds.includes(currentPlanViewed.id) ? "fill-accent" : ""}`} />
-              </button>
-            </div>
-
-            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-              {currentPlanViewed.subtitle || currentPlanViewed.description}
-            </p>
+          {/* Title and Heart Icon Aligned Inline */}
+          <div className="flex items-start justify-between gap-3">
+            <h2 className="font-serif text-2xl sm:text-3xl font-extrabold text-foreground leading-tight">
+              {currentPlanViewed.title}
+            </h2>
+            <button
+              onClick={(e) => handleToggleFavorite(currentPlanViewed.id, e)}
+              className={`p-2.5 rounded-full transition-all cursor-pointer shrink-0 mt-0.5 z-10 ${
+                favoritedPlanIds.includes(currentPlanViewed.id)
+                  ? "text-accent bg-accent/15 hover:bg-accent/25 shadow-sm"
+                  : "text-muted-foreground hover:text-accent hover:bg-secondary/80"
+              }`}
+              title={favoritedPlanIds.includes(currentPlanViewed.id) ? (isEn ? "Remove from Favorites" : "Remover dos Favoritos") : (isEn ? "Favorite this Plan" : "Favoritar este Plano")}
+            >
+              <Heart className={`h-5 w-5 sm:h-6 sm:w-6 ${favoritedPlanIds.includes(currentPlanViewed.id) ? "fill-accent text-accent" : ""}`} />
+            </button>
           </div>
 
-          <div className="flex items-center gap-3 sm:gap-4 shrink-0 flex-wrap sm:flex-nowrap justify-between w-full md:w-auto pt-2 md:pt-0">
-            <div className="flex items-center gap-2.5">
-              <div className="text-left sm:text-right">
-                <span className="text-[11px] sm:text-xs font-medium text-muted-foreground block">{isEn ? "Total Progress" : "Progresso Total"}</span>
-                <span className="font-sans text-lg sm:text-xl font-extrabold text-accent">
-                  {completedDays.length} / {currentPlanViewed.durationDays} {currentPlanViewed.durationDays === 1 ? (isEn ? "day" : "dia") : (isEn ? "days" : "dias")}
-                </span>
-              </div>
-              <div className="h-10 w-10 rounded-full bg-accent/10 border border-accent/20 flex items-center justify-center font-bold text-xs text-accent shrink-0">
-                {percentComplete}%
-              </div>
-            </div>
+          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-2xl">
+            {currentPlanViewed.subtitle || currentPlanViewed.description}
+          </p>
+        </div>
 
-            {/* Main Action Button */}
-            {isCurrentPlanActive ? (
-              <button
-                onClick={handleDeactivatePlan}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2 text-xs font-bold text-red-400 hover:bg-red-500/20 transition-all shrink-0 active:scale-95 shadow-sm"
-                title={isEn ? "Deactivate this plan" : "Desativar este plano"}
+        {/* Progress Info & Bar with Integrated % */}
+        <div className="space-y-2 pt-1">
+          <div className="flex items-center justify-between text-xs sm:text-sm font-semibold">
+            <span className="uppercase tracking-wider font-bold text-muted-foreground">{isEn ? "Total Progress" : "Progresso Total"}</span>
+            <span className="font-sans font-extrabold text-accent text-sm sm:text-base tabular-nums">
+              {completedDays.length} / {currentPlanViewed.durationDays} <span className="text-xs font-medium text-muted-foreground">{currentPlanViewed.durationDays === 1 ? (isEn ? "day" : "dia") : (isEn ? "days" : "dias")}</span>
+            </span>
+          </div>
+
+          {/* Progress Bar with Percentage Text inside */}
+          <div className="relative h-8 sm:h-9 w-full rounded-full bg-slate-950/75 border border-sky-500/25 p-1 overflow-hidden shadow-[inset_0_2px_6px_rgba(0,0,0,0.7),0_0_12px_rgba(14,165,233,0.1)] flex items-center select-none">
+            {percentComplete > 0 && (
+              <motion.div
+                initial={{ width: 0 }}
+                animate={{ width: `${percentComplete}%` }}
+                className="h-full rounded-full bg-gradient-to-r from-sky-500 via-blue-500 to-cyan-400 transition-all duration-500 relative overflow-hidden shadow-[0_0_16px_rgba(14,165,233,0.65)]"
               >
-                <PowerOff className="h-3.5 w-3.5" /> {isEn ? "Deactivate" : "Desativar"}
-              </button>
-            ) : (
-              <button
-                onClick={() => handleSelectPlan(currentPlanViewed.id)}
-                className="inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-xs font-bold text-accent-foreground shadow-md transition-all hover:scale-105 active:scale-95 shrink-0"
-              >
-                <Zap className="h-4 w-4" /> {isEn ? "Start This Plan" : "Ativar Este Plano"}
-              </button>
+                {/* Top Glass Highlight */}
+                <div className="absolute inset-x-0 top-0 h-[40%] bg-gradient-to-b from-white/35 to-transparent rounded-t-full pointer-events-none" />
+              </motion.div>
             )}
+
+            {/* Centered Text formatted cleanly for the bar */}
+            <div className="absolute inset-0 flex items-center justify-center px-3 pointer-events-none z-10 leading-none">
+              <span
+                className={`inline-flex items-baseline gap-1 text-xs sm:text-[13px] tracking-normal ${
+                  percentComplete >= 45
+                    ? "text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.7)]"
+                    : "text-slate-300/90"
+                }`}
+              >
+                <span className={`font-bold tabular-nums ${percentComplete >= 45 ? "text-white" : "text-sky-400"}`}>
+                  {percentComplete}%
+                </span>
+                <span className="font-medium">
+                  {isEn ? "completed" : "concluído"}
+                </span>
+              </span>
+            </div>
           </div>
         </div>
 
-        {/* Progress Bar */}
-        <div className="mt-4">
-          <div className="h-2.5 w-full rounded-full bg-secondary/80 overflow-hidden">
-            <motion.div
-              initial={{ width: 0 }}
-              animate={{ width: `${percentComplete}%` }}
-              className="h-full bg-accent transition-all duration-500 rounded-full"
-            />
-          </div>
+        {/* Deactivate/Activate Button Moved to Bottom Row */}
+        <div className="flex items-center justify-end pt-3 border-t border-white/10">
+          {isCurrentPlanActive ? (
+            <button
+              onClick={handleDeactivatePlan}
+              className="inline-flex items-center gap-2 rounded-xl border border-rose-400/25 bg-rose-500/[0.08] hover:bg-rose-500/[0.16] hover:border-rose-400/45 px-4 py-2 text-xs sm:text-[13px] font-semibold text-rose-300 hover:text-rose-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_2px_8px_rgba(0,0,0,0.2)] backdrop-blur-md transition-all shrink-0 active:scale-95 cursor-pointer"
+              title={isEn ? "Deactivate this plan" : "Desativar este plano"}
+            >
+              <PowerOff className="h-3.5 w-3.5 opacity-90" />
+              <span>{isEn ? "Deactivate Plan" : "Desativar Plano"}</span>
+            </button>
+          ) : (
+            <button
+              onClick={() => handleSelectPlan(currentPlanViewed.id)}
+              className="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-xs sm:text-sm font-bold text-accent-foreground shadow-md transition-all hover:scale-105 active:scale-95 shrink-0 cursor-pointer"
+            >
+              <Zap className="h-4 w-4" /> {isEn ? "Start This Plan" : "Ativar Este Plano"}
+            </button>
+          )}
         </div>
       </div>
 
@@ -431,26 +413,30 @@ export const ReadingPlansSection = () => {
             const savedRef = reflectionsMap[`${currentPlanViewed.id}_${day.dayNumber}`];
 
             return (
-              <motion.div
+              <div
                 key={day.dayNumber}
-                layout
-                className={`glass-card rounded-xl p-4 border transition-all duration-200 ${
+                style={{
+                  background: isDone
+                    ? "linear-gradient(135deg, rgba(11, 28, 44, 0.88) 0%, rgba(13, 38, 56, 0.72) 50%, rgba(11, 25, 44, 0.9) 100%)"
+                    : "linear-gradient(135deg, rgba(11, 25, 44, 0.85) 0%, rgba(15, 34, 60, 0.7) 50%, rgba(11, 25, 44, 0.88) 100%)",
+                }}
+                className={`liquid-glass-card rounded-2xl p-4 sm:px-5 sm:py-4 border transition-all duration-200 ${
                   isDone
-                    ? "border-emerald-500/30 bg-emerald-500/5 dark:bg-emerald-950/20"
+                    ? "border-emerald-500/25"
                     : !isCurrentPlanActive
-                    ? "border-border/60 bg-card/20 opacity-80"
-                    : "border-border/80 bg-card/40 hover:border-accent/40"
+                    ? "border-white/5 opacity-80"
+                    : "border-white/10 hover:border-accent/50 shadow-sm"
                 }`}
               >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-5">
                   {/* Left info */}
-                  <div className="flex items-start gap-3.5">
+                  <div className="flex items-start gap-3.5 min-w-0">
                     <button
                       onClick={() => handleDayClick(day)}
                       disabled={!isCurrentPlanActive}
-                      className={`mt-0.5 shrink-0 rounded-full p-1 transition-transform ${
+                      className={`mt-0.5 shrink-0 rounded-full p-0.5 transition-transform cursor-pointer ${
                         isDone
-                          ? "text-emerald-500 active:scale-90"
+                          ? "text-emerald-400 active:scale-90"
                           : !isCurrentPlanActive
                           ? "text-muted-foreground/30 opacity-40 cursor-not-allowed"
                           : "text-muted-foreground hover:text-accent active:scale-90"
@@ -464,65 +450,53 @@ export const ReadingPlansSection = () => {
                       }
                     >
                       {isDone ? (
-                        <CheckCircle2 className="h-6 w-6 fill-emerald-500/20 text-emerald-500" />
+                        <CheckCircle2 className="h-5.5 w-5.5 fill-emerald-500/15 text-emerald-400" />
                       ) : !isCurrentPlanActive ? (
                         <div className="relative flex items-center justify-center">
-                          <Circle className="h-6 w-6 text-muted-foreground/30" />
-                          <Lock className="h-3 w-3 absolute text-muted-foreground/50" />
+                          <Circle className="h-5.5 w-5.5 text-muted-foreground/30" />
+                          <Lock className="h-2.5 w-2.5 absolute text-muted-foreground/50" />
                         </div>
                       ) : (
-                        <Circle className="h-6 w-6" />
+                        <Circle className="h-5.5 w-5.5" />
                       )}
                     </button>
 
-                    <div className="space-y-1">
+                    <div className="space-y-1.5 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-mono text-xs font-bold text-accent bg-accent/10 px-2 py-0.5 rounded-md">
+                        <span
+                          className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold ${
+                            isDone
+                              ? "bg-emerald-500/15 text-emerald-400"
+                              : "bg-sky-500/10 text-sky-400"
+                          }`}
+                        >
                           {isEn ? "Day" : "Dia"} {day.dayNumber}
                         </span>
-                        <h4 className={`text-sm font-bold ${isDone ? "line-through text-muted-foreground" : "text-foreground"}`}>
+                        <h4 className={`text-sm font-semibold leading-snug ${isDone ? "text-foreground/85" : "text-foreground"}`}>
                           {day.title}
                         </h4>
-                        {isDone && (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
-                            <Check className="h-3 w-3" /> {isEn ? "Completed" : "Concluído"}
-                          </span>
-                        )}
                       </div>
 
                       {day.devotionText && (
-                        <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">
+                        <p className={`text-xs leading-relaxed ${isDone ? "text-muted-foreground/75 line-clamp-1" : "text-muted-foreground line-clamp-2"}`}>
                           {day.devotionText}
                         </p>
                       )}
 
                       {/* Passage readings with direct Reader link */}
-                      <div className="pt-1.5 flex flex-wrap gap-2 items-center">
-                        <span className="text-[11px] text-muted-foreground font-medium">{isEn ? "Scripture Reading:" : "Leitura da Palavra:"}</span>
+                      <div className="pt-0.5 flex flex-wrap gap-1.5 items-center">
                         {day.readings.map((r, idx) => (
                           <Link
                             key={idx}
                             to={`/livro/${r.bookAbbrev}/${r.chapter}`}
-                            className="inline-flex items-center gap-1 rounded-md bg-secondary/80 hover:bg-accent/20 px-2.5 py-1 text-xs font-semibold text-foreground hover:text-accent border border-border transition-colors"
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-white/[0.05] hover:bg-sky-500/15 px-2.5 py-1 text-xs font-medium text-foreground/90 hover:text-sky-300 border border-white/10 hover:border-sky-400/35 transition-colors"
                           >
-                            <BookOpen className="h-3 w-3 text-accent" />
+                            <BookOpen className="h-3 w-3 text-sky-400" />
                             {r.bookName} {r.chapter}
                             {r.verseRange ? `:${r.verseRange}` : ""}
                           </Link>
                         ))}
                       </div>
-
-                      {/* Preview of saved reflection if present */}
-                      {savedRef?.reflectionText && (
-                        <div className="mt-2 rounded-lg bg-accent/5 border-l-2 border-accent p-2 text-xs text-muted-foreground">
-                          <p className="text-[10px] font-bold text-accent uppercase tracking-wider flex items-center gap-1">
-                            <StickyNote className="h-3 w-3" /> {isEn ? "Your Saved Reflection:" : "Sua Reflexão Registrada:"}
-                          </p>
-                          <p className="italic line-clamp-2 text-foreground/90 mt-0.5">
-                            "{savedRef.reflectionText}"
-                          </p>
-                        </div>
-                      )}
                     </div>
                   </div>
 
@@ -532,40 +506,36 @@ export const ReadingPlansSection = () => {
                     {(isDone || savedRef) && (
                       <button
                         onClick={() => handleOpenSavedLessonModal(day)}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-accent/40 bg-accent/10 hover:bg-accent/20 text-accent px-3 py-1.5 text-xs font-bold transition-all shadow-sm"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.05] hover:bg-sky-500/15 hover:border-sky-400/40 text-sky-300 px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer"
                         title={isEn ? "View saved lesson with reflection" : "Ver lição salva com reflexão em modo leitura"}
                       >
                         <Eye className="h-3.5 w-3.5" /> {isEn ? "View Saved Lesson" : "Ver Lição Salva"}
                       </button>
                     )}
 
-                    <button
-                      onClick={() => handleDayClick(day)}
-                      className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${
-                        isDone
-                          ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/30"
-                          : !isCurrentPlanActive
-                          ? "bg-accent/15 text-accent border border-accent/30 hover:bg-accent/25"
-                          : "bg-accent text-accent-foreground hover:opacity-90 shadow-sm"
-                      }`}
-                    >
-                      {isDone ? (
-                        <>
-                          <Check className="h-3.5 w-3.5" /> {isEn ? "Completed" : "Concluído"}
-                        </>
-                      ) : !isCurrentPlanActive ? (
-                        <>
-                          <Sparkles className="h-3.5 w-3.5" /> {isEn ? "Start and Record" : "Ativar e Responder"}
-                        </>
-                      ) : (
-                        <>
-                          <CheckCircle2 className="h-3.5 w-3.5" /> {isEn ? "Record and Mark Read" : "Responder e Marcar Lido"}
-                        </>
-                      )}
-                    </button>
+                    {!isDone && (
+                      <button
+                        onClick={() => handleDayClick(day)}
+                        className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer ${
+                          !isCurrentPlanActive
+                            ? "bg-sky-500/15 text-sky-300 border border-sky-400/30 hover:bg-sky-500/25"
+                            : "bg-accent text-accent-foreground hover:opacity-90 shadow-sm"
+                        }`}
+                      >
+                        {!isCurrentPlanActive ? (
+                          <>
+                            <Sparkles className="h-3.5 w-3.5" /> {isEn ? "Start and Record" : "Ativar e Responder"}
+                          </>
+                        ) : (
+                          <>
+                            <CheckCircle2 className="h-3.5 w-3.5" /> {isEn ? "Record and Mark Read" : "Responder e Marcar Lido"}
+                          </>
+                        )}
+                      </button>
+                    )}
                   </div>
                 </div>
-              </motion.div>
+              </div>
             );
           })}
         </div>
@@ -585,7 +555,7 @@ export const ReadingPlansSection = () => {
             </p>
           </div>
 
-          {/* Catalog Search Input */}
+          {/* Catalog Search Input with Voice Microphone */}
           <div className="relative w-full md:w-72">
             <input
               type="text"
@@ -593,43 +563,56 @@ export const ReadingPlansSection = () => {
               placeholder={isEn ? "Search plans..." : "Buscar planos..."}
               value={planSearchQuery}
               onChange={(e) => setPlanSearchQuery(e.target.value.slice(0, 100))}
-              className={`w-full rounded-xl glass-card py-2 ${planSearchQuery ? "pl-3.5" : "pl-9"} pr-8 text-xs text-foreground placeholder:text-muted-foreground focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent transition-all duration-200 shadow-sm`}
+              style={{
+                background: "linear-gradient(135deg, rgba(11, 25, 44, 0.85) 0%, rgba(15, 34, 60, 0.7) 50%, rgba(11, 25, 44, 0.88) 100%)",
+              }}
+              className={`w-full rounded-full liquid-glass-card border border-white/10 py-2 ${planSearchQuery ? "pl-3.5" : "pl-9"} pr-16 text-xs text-foreground placeholder:text-muted-foreground focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent transition-all duration-200 shadow-md`}
             />
             {!planSearchQuery && (
               <Search className="absolute left-3 top-1/2 z-10 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
             )}
-            {planSearchQuery && (
-              <button
-                type="button"
-                onClick={() => setPlanSearchQuery("")}
-                className="absolute right-2.5 top-1/2 z-10 -translate-y-1/2 p-0.5 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-                title={isEn ? "Clear" : "Limpar"}
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            )}
+            <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1 z-10">
+              <VoiceInputButton
+                onTranscript={(transcript) => {
+                  const newQuery = planSearchQuery ? `${planSearchQuery.trim()} ${transcript}` : transcript;
+                  setPlanSearchQuery(newQuery);
+                }}
+                size="xs"
+                title={isEn ? "Search with voice" : "Pesquisar por voz"}
+              />
+              {planSearchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setPlanSearchQuery("")}
+                  className="p-1 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                  title={isEn ? "Clear" : "Limpar"}
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
           </div>
         </div>
 
         {/* Category Filter */}
-        <div className="flex items-center gap-1.5 overflow-x-auto themed-scrollbar pb-2">
+        <div className="flex items-center gap-1.5 overflow-x-auto themed-scrollbar visible-scrollbar pb-2.5">
           {categories.map((cat) => (
             <button
               key={cat}
-              onClick={() => setSelectedCategory(cat)}
-              className={`rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap transition-colors ${
-                selectedCategory === cat
-                  ? "bg-accent text-accent-foreground font-bold shadow-sm"
-                  : "bg-secondary/60 text-muted-foreground hover:bg-secondary"
-              }`}
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                setSelectedCategory(cat);
+              }}
+              className={`rounded-full px-3 py-1 text-xs whitespace-nowrap transition-all duration-150 cursor-pointer shrink-0 ${getCategoryFilterColor(cat, selectedCategory === cat)}`}
             >
               {getCategoryLabel(cat)}
             </button>
           ))}
         </div>
 
-        {/* Plan Cards Grid */}
-        <div className="grid gap-4 sm:grid-cols-2">
+        {/* Plan Cards Grid with minimum height to prevent scroll jumps */}
+        <div className="grid gap-3 sm:grid-cols-2 min-h-[260px] sm:min-h-[460px] content-start">
           {filteredPlans.map((plan) => {
             const isCurrentActive = activePlan?.id === plan.id;
             const isViewed = currentPlanViewed.id === plan.id;
@@ -640,15 +623,15 @@ export const ReadingPlansSection = () => {
               <div
                 key={plan.id}
                 onClick={() => setSelectedPlanId(plan.id)}
-                className={`glass-card rounded-2xl p-5 border cursor-pointer transition-all duration-200 hover:scale-[1.01] flex flex-col justify-between ${
+                className={`group relative book-grid-card rounded-2xl p-3.5 sm:p-5 border cursor-pointer transition-all duration-200 flex flex-col justify-between shadow-sm hover:shadow-lg ${
                   isViewed
-                    ? "border-accent ring-2 ring-accent/20 bg-accent/5"
-                    : "border-border/80 bg-card/40 hover:border-border"
+                    ? "!border-accent ring-2 ring-accent/30"
+                    : "border-white/10 hover:border-accent/40"
                 }`}
               >
-                <div className="space-y-3">
+                <div className="space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className={`inline-flex items-center gap-1 rounded-md px-2.5 py-0.5 text-[10px] font-bold border ${plan.bgGradient}`}>
+                    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold border ${getBadgeStyle(plan.badge)}`}>
                       {plan.badge}
                     </span>
                     
@@ -658,61 +641,82 @@ export const ReadingPlansSection = () => {
                       </span>
                       <button
                         onClick={(e) => handleToggleFavorite(plan.id, e)}
-                        className={`p-1.5 rounded-full transition-colors ${
+                        className={`p-1.5 rounded-full transition-colors cursor-pointer ${
                           isFav
                             ? "text-accent bg-accent/10"
                             : "text-muted-foreground hover:text-accent hover:bg-secondary"
                         }`}
                         title={isFav ? (isEn ? "Remove from Favorites" : "Remover dos Favoritos") : (isEn ? "Favorite Plan" : "Favoritar Plano")}
                       >
-                        <Heart className={`h-4 w-4 ${isFav ? "fill-accent" : ""}`} />
+                        <Heart className={`h-4 w-4 ${isFav ? "fill-accent text-accent" : ""}`} />
                       </button>
                     </div>
                   </div>
 
                   <div>
-                    <h4 className="font-serif text-lg font-bold text-foreground">
+                    <h4 className="font-serif text-base font-bold text-foreground group-hover:text-accent transition-colors">
                       {plan.title}
                     </h4>
-                    <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
+                    <p className="text-xs text-muted-foreground mt-1 line-clamp-2 leading-relaxed">
                       {plan.description}
                     </p>
                   </div>
                 </div>
 
-                <div className="mt-5 pt-3 border-t border-border/40 flex items-center justify-between gap-2">
-                  <span className="text-xs text-muted-foreground font-medium">
-                    {planCompleted.length} / {plan.durationDays} {isEn ? "days completed" : "dias lidos"}
-                  </span>
+                <div className="mt-4 pt-2.5 border-t border-border/40 flex flex-col gap-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs text-muted-foreground font-medium">
+                      {planCompleted.length} / {plan.durationDays} {isEn ? "days completed" : "dias lidos"}
+                    </span>
+                    <span className="text-xs font-extrabold text-accent">
+                      {Math.round((planCompleted.length / plan.durationDays) * 100)}%
+                    </span>
+                  </div>
+                  <div className="relative h-1.5 w-full rounded-full bg-black/40 border border-white/5 overflow-hidden p-[1px]">
+                    <div 
+                      className="h-full rounded-full bg-gradient-to-r from-sky-500 to-accent transition-all duration-300"
+                      style={{ 
+                        width: `${Math.round((planCompleted.length / plan.durationDays) * 100)}%`,
+                        opacity: planCompleted.length > 0 ? 1 : 0
+                      }}
+                    />
+                  </div>
 
-                  {isCurrentActive ? (
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleDeactivatePlan();
-                      }}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 transition-all"
-                    >
-                      <PowerOff className="h-3.5 w-3.5" /> {isEn ? "Deactivate" : "Desativar"}
-                    </button>
-                  ) : (
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleSelectPlan(plan.id);
-                      }}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-accent/10 text-accent hover:bg-accent/20 transition-all"
-                    >
-                      {isEn ? "Start Plan" : "Ativar Plano"}
-                    </button>
-                  )}
+                  <div className="flex items-center justify-end pt-1">
+                    {isCurrentActive ? (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDeactivatePlan();
+                        }}
+                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/[0.08] hover:bg-rose-500/[0.16] text-rose-300 hover:text-rose-200 border border-rose-400/25 hover:border-rose-400/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-all cursor-pointer"
+                      >
+                        <PowerOff className="h-3 w-3 opacity-90" /> {isEn ? "Deactivate" : "Desativar"}
+                      </button>
+                    ) : (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleSelectPlan(plan.id);
+                        }}
+                        className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-accent/15 text-accent hover:bg-accent/25 border border-accent/20 transition-all cursor-pointer"
+                      >
+                        {isEn ? "Start Plan" : "Ativar Plano"}
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
             );
           })}
 
           {filteredPlans.length === 0 && (
-            <div className="col-span-full py-12 text-center space-y-2 glass-card rounded-2xl border border-border/60 p-6">
+            <div
+              style={{
+                background: "linear-gradient(135deg, rgba(11, 25, 44, 0.85) 0%, rgba(15, 34, 60, 0.7) 50%, rgba(11, 25, 44, 0.88) 100%)",
+              }}
+              className="col-span-full py-12 text-center space-y-2 liquid-glass-card rounded-2xl border border-white/10 p-6"
+            >
               <Search className="h-8 w-8 text-muted-foreground/50 mx-auto" />
               <p className="text-sm font-medium text-foreground">
                 {isEn ? "No reading plans found" : "Nenhum plano de leitura encontrado"}
@@ -728,20 +732,23 @@ export const ReadingPlansSection = () => {
       {/* MODAL 1: COMPLETION E REFLECTION SCREEN */}
       <AnimatePresence>
         {completingDay && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-md overflow-y-auto">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md overflow-y-auto">
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              className="glass-card rounded-2xl p-5 sm:p-7 border border-border bg-card shadow-2xl max-w-lg w-full space-y-5 my-8"
+              style={{
+                background: "linear-gradient(135deg, rgba(11, 25, 44, 0.94) 0%, rgba(15, 34, 60, 0.86) 50%, rgba(11, 25, 44, 0.96) 100%)",
+              }}
+              className="liquid-glass-card rounded-3xl p-5 sm:p-7 border border-white/10 hover:!border-white/15 hover:!shadow-2xl shadow-2xl max-w-lg w-full space-y-5 my-8"
             >
-              <div className="flex items-center justify-between border-b border-border pb-3">
-                <div className="flex items-center gap-2">
-                  <div className="p-2 rounded-xl bg-accent/15 text-accent">
+              <div className="flex items-center justify-between border-b border-white/10 pb-3.5">
+                <div className="flex items-center gap-2.5">
+                  <div className="p-2 rounded-xl bg-sky-500/15 border border-sky-400/20 text-sky-400">
                     <FileText className="h-5 w-5" />
                   </div>
                   <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-accent font-mono">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-sky-400 font-mono">
                       {isEn ? "Complete Lesson - Day" : "Concluir Lição - Dia"} {completingDay.dayNumber}
                     </span>
                     <h3 className="font-serif text-lg font-bold text-foreground">
@@ -751,22 +758,22 @@ export const ReadingPlansSection = () => {
                 </div>
                 <button
                   onClick={() => setCompletingDay(null)}
-                  className="rounded-lg p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground"
+                  className="rounded-full p-2 text-muted-foreground hover:bg-white/[0.08] hover:text-foreground transition-colors cursor-pointer"
                 >
                   <X className="h-5 w-5" />
                 </button>
               </div>
 
               {/* Versículos / Passagens */}
-              <div className="space-y-1.5 rounded-xl bg-secondary/40 p-3.5 border border-border/50">
-                <p className="text-[11px] font-bold text-accent uppercase tracking-wider flex items-center gap-1">
+              <div className="space-y-2 rounded-2xl bg-white/[0.04] p-3.5 border border-white/10">
+                <p className="text-[11px] font-bold text-sky-400 uppercase tracking-wider flex items-center gap-1.5">
                   <BookOpen className="h-3.5 w-3.5" /> {isEn ? "Scripture Passages for Today:" : "Passagens da Lição de Hoje:"}
                 </p>
-                <div className="flex flex-wrap gap-2 pt-1">
+                <div className="flex flex-wrap gap-2 pt-0.5">
                   {completingDay.readings.map((r, i) => (
                     <span
                       key={i}
-                      className="inline-flex items-center gap-1 rounded-md bg-background px-2.5 py-1 text-xs font-semibold text-foreground border border-border/80 shadow-xs"
+                      className="inline-flex items-center gap-1 rounded-lg bg-white/[0.06] px-2.5 py-1 text-xs font-semibold text-foreground border border-white/10 shadow-xs"
                     >
                       {r.bookName} {r.chapter}{r.verseRange ? `:${r.verseRange}` : ""}
                     </span>
@@ -776,9 +783,9 @@ export const ReadingPlansSection = () => {
 
               {/* Conteúdo / Devocional da Lição */}
               {completingDay.devotionText && (
-                <div className="space-y-1 rounded-xl bg-card p-3.5 border border-border/40 text-xs text-muted-foreground leading-relaxed">
-                  <p className="font-bold text-foreground text-xs flex items-center gap-1">
-                    <Sparkles className="h-3.5 w-3.5 text-accent" /> {isEn ? "Lesson of the Day:" : "Lição do Dia:"}
+                <div className="space-y-1.5 rounded-2xl bg-white/[0.04] p-3.5 border border-white/10 text-xs text-muted-foreground leading-relaxed">
+                  <p className="font-bold text-foreground text-xs flex items-center gap-1.5">
+                    <Sparkles className="h-3.5 w-3.5 text-sky-400" /> {isEn ? "Lesson of the Day:" : "Lição do Dia:"}
                   </p>
                   <p className="text-foreground/90">{completingDay.devotionText}</p>
                 </div>
@@ -786,14 +793,9 @@ export const ReadingPlansSection = () => {
 
               {/* Caixa de Texto para Responder o que Entendeu */}
               <div className="space-y-2">
-                <label className="block text-xs font-bold text-foreground flex items-center justify-between">
-                  <span className="flex items-center gap-1.5">
-                    <StickyNote className="h-4 w-4 text-accent" />
-                    {isEn ? "What did you learn from this lesson?" : "O que você entendeu desta lição?"}
-                  </span>
-                  <div className="flex items-center gap-2">
-                    <span className="text-[10px] text-muted-foreground font-normal">{isEn ? "Personal reflection" : "Sua reflexão pessoal"} ({reflectionInput.length}/1500)</span>
-                  </div>
+                <label className="text-xs font-bold text-foreground flex items-center gap-1.5">
+                  <StickyNote className="h-4 w-4 text-sky-400" />
+                  {isEn ? "What did you learn from this lesson?" : "O que você entendeu desta lição?"}
                 </label>
                 <div className="relative">
                   <textarea
@@ -802,7 +804,7 @@ export const ReadingPlansSection = () => {
                     onChange={(e) => setReflectionInput(e.target.value.slice(0, 1500))}
                     placeholder={isEn ? "Write what you understood, learned, or felt when reading this passage of God's Word..." : "Escreva aqui o que você entendeu, aprendeu ou sentiu ao ler este capítulo e lição da Palavra de Deus..."}
                     rows={4}
-                    className="w-full rounded-xl border border-border bg-background p-3.5 pr-10 text-xs text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-accent/50 leading-relaxed resize-none custom-scrollbar"
+                    className="w-full rounded-2xl border border-white/10 bg-white/[0.04] hover:bg-white/[0.05] p-3.5 pr-11 text-xs text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-sky-400/60 focus:bg-white/[0.06] leading-relaxed resize-none custom-scrollbar transition-all"
                   />
                   <div className="absolute right-2.5 top-2.5">
                     <VoiceInputButton
@@ -819,16 +821,16 @@ export const ReadingPlansSection = () => {
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-border/60">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-white/10">
                 <button
                   onClick={() => setCompletingDay(null)}
-                  className="px-4 py-2.5 rounded-xl text-xs font-semibold text-muted-foreground hover:bg-secondary"
+                  className="px-4 py-2.5 rounded-xl text-xs font-semibold text-muted-foreground hover:bg-white/[0.06] hover:text-foreground transition-colors cursor-pointer"
                 >
                   {t("cancel")}
                 </button>
                 <button
                   onClick={handleSaveReflectionAndComplete}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-accent text-accent-foreground text-xs font-bold shadow-md hover:scale-[1.02] active:scale-95 transition-all"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-accent text-accent-foreground text-xs font-bold shadow-md hover:scale-[1.02] active:scale-95 transition-all cursor-pointer"
                 >
                   <Send className="h-4 w-4" /> {isEn ? "Complete and Save Lesson" : "Concluir e Salvar Lição"}
                 </button>
@@ -841,52 +843,45 @@ export const ReadingPlansSection = () => {
       {/* MODAL 2: TELA DE LIÇÃO SALVA (SOMENTE LEITURA - SEM EDITAR) */}
       <AnimatePresence>
         {viewingSavedLesson && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-md overflow-y-auto">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md overflow-y-auto">
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              className="glass-card rounded-2xl p-5 sm:p-7 border border-accent/40 bg-card shadow-2xl max-w-lg w-full space-y-5 my-8"
+              style={{
+                background: "linear-gradient(135deg, rgba(11, 25, 44, 0.94) 0%, rgba(15, 34, 60, 0.86) 50%, rgba(11, 25, 44, 0.96) 100%)",
+              }}
+              className="liquid-glass-card rounded-3xl p-5 sm:p-7 border border-white/10 hover:!border-white/15 hover:!shadow-2xl shadow-2xl max-w-lg w-full space-y-5 my-8"
             >
-              <div className="flex items-center justify-between border-b border-border pb-3">
-                <div className="flex items-center gap-2">
-                  <div className="p-2 rounded-xl bg-emerald-500/15 text-emerald-400">
-                    <ShieldCheck className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 font-mono">
-                        {isEn ? "Saved and Completed Lesson" : "Lição Salva e Concluída"}
-                      </span>
-                      {viewingSavedLesson.reflection?.savedAt && (
-                        <span className="text-[10px] text-muted-foreground font-mono">
-                          • {viewingSavedLesson.reflection.savedAt}
-                        </span>
-                      )}
-                    </div>
-                    <h3 className="font-serif text-lg font-bold text-foreground">
-                      {isEn ? "Day" : "Dia"} {viewingSavedLesson.day.dayNumber} — {viewingSavedLesson.day.title}
-                    </h3>
-                  </div>
+              <div className="flex items-center justify-between border-b border-white/10 pb-3.5">
+                <div>
+                  <h3 className="font-serif text-lg font-bold text-foreground">
+                    {isEn ? "Day" : "Dia"} {viewingSavedLesson.day.dayNumber} — {viewingSavedLesson.day.title}
+                  </h3>
+                  {viewingSavedLesson.reflection?.savedAt && (
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      {viewingSavedLesson.reflection.savedAt}
+                    </p>
+                  )}
                 </div>
                 <button
                   onClick={() => setViewingSavedLesson(null)}
-                  className="rounded-lg p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground"
+                  className="rounded-full p-2 text-muted-foreground hover:bg-white/[0.08] hover:text-foreground transition-colors cursor-pointer"
                 >
                   <X className="h-5 w-5" />
                 </button>
               </div>
 
               {/* Versículos / Passagens */}
-              <div className="space-y-1.5 rounded-xl bg-secondary/40 p-3.5 border border-border/50">
-                <p className="text-[11px] font-bold text-accent uppercase tracking-wider flex items-center gap-1">
+              <div className="space-y-2 rounded-2xl bg-white/[0.04] p-3.5 border border-white/10">
+                <p className="text-[11px] font-bold text-sky-400 uppercase tracking-wider flex items-center gap-1.5">
                   <BookOpen className="h-3.5 w-3.5" /> {isEn ? "Lesson Scripture Readings:" : "Passagens da Lição:"}
                 </p>
-                <div className="flex flex-wrap gap-2 pt-1">
+                <div className="flex flex-wrap gap-2 pt-0.5">
                   {viewingSavedLesson.day.readings.map((r, i) => (
                     <span
                       key={i}
-                      className="inline-flex items-center gap-1 rounded-md bg-background px-2.5 py-1 text-xs font-semibold text-foreground border border-border/80"
+                      className="inline-flex items-center gap-1 rounded-lg bg-white/[0.06] px-2.5 py-1 text-xs font-semibold text-foreground border border-white/10"
                     >
                       {r.bookName} {r.chapter}{r.verseRange ? `:${r.verseRange}` : ""}
                     </span>
@@ -896,27 +891,24 @@ export const ReadingPlansSection = () => {
 
               {/* Devocional */}
               {viewingSavedLesson.day.devotionText && (
-                <div className="space-y-1 rounded-xl bg-card p-3.5 border border-border/40 text-xs text-muted-foreground leading-relaxed">
-                  <p className="font-bold text-foreground text-xs flex items-center gap-1">
-                    <Sparkles className="h-3.5 w-3.5 text-accent" /> {isEn ? "Lesson Content:" : "Conteúdo da Lição:"}
+                <div className="space-y-1.5 rounded-2xl bg-white/[0.04] p-3.5 border border-white/10 text-xs text-muted-foreground leading-relaxed">
+                  <p className="font-bold text-foreground text-xs flex items-center gap-1.5">
+                    <Sparkles className="h-3.5 w-3.5 text-sky-400" /> {isEn ? "Lesson Content:" : "Conteúdo da Lição:"}
                   </p>
                   <p className="text-foreground/90">{viewingSavedLesson.day.devotionText}</p>
                 </div>
               )}
 
-              {/* Reflexão Registrada em Modo Leitura Protegido (Sem Editar) */}
+              {/* Reflexão Registrada em Modo Leitura */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                    <StickyNote className="h-4 w-4 text-accent" />
+                    <StickyNote className="h-4 w-4 text-sky-400" />
                     {isEn ? "What You Learned (Saved Reflection)" : "O Que Você Entendeu (Reflexão Salva)"}
                   </label>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-0.5 text-[10px] font-bold text-muted-foreground border border-border">
-                    <LockKeyhole className="h-3 w-3 text-emerald-400" /> {isEn ? "Protected mode" : "Sem edição"}
-                  </span>
                 </div>
 
-                <div className="rounded-xl border border-accent/30 bg-accent/5 p-4 space-y-2 relative">
+                <div className="rounded-2xl border border-sky-400/25 bg-sky-500/[0.06] p-4 space-y-2 relative">
                   {viewingSavedLesson.reflection?.reflectionText ? (
                     <p className="font-serif text-xs leading-relaxed text-foreground whitespace-pre-wrap italic">
                       "{viewingSavedLesson.reflection.reflectionText}"
@@ -929,26 +921,30 @@ export const ReadingPlansSection = () => {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between pt-2 border-t border-border/60">
-                {viewingSavedLesson.reflection?.reflectionText ? (
+              {viewingSavedLesson.reflection?.reflectionText && (
+                <div className="flex items-center justify-start pt-3 border-t border-white/10">
                   <button
                     onClick={() => {
                       navigator.clipboard.writeText(viewingSavedLesson.reflection?.reflectionText || "");
-                      toast({ title: isEn ? "Reflection copied!" : "Reflexão copiada!" });
+                      setCopiedReflection(true);
+                      setTimeout(() => setCopiedReflection(false), 2000);
                     }}
-                    className="inline-flex items-center gap-1 text-xs text-accent hover:underline font-medium"
+                    className={`inline-flex items-center gap-1.5 text-xs font-medium cursor-pointer transition-colors ${
+                      copiedReflection ? "text-emerald-400" : "text-sky-400 hover:underline"
+                    }`}
                   >
-                    <Copy className="h-3.5 w-3.5" /> {isEn ? "Copy My Reflection" : "Copiar Minha Reflexão"}
+                    {copiedReflection ? (
+                      <>
+                        <Check className="h-3.5 w-3.5" /> {isEn ? "Copied!" : "Copiada!"}
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5" /> {isEn ? "Copy My Reflection" : "Copiar Minha Reflexão"}
+                      </>
+                    )}
                   </button>
-                ) : <div />}
-
-                <button
-                  onClick={() => setViewingSavedLesson(null)}
-                  className="px-5 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold shadow-md hover:opacity-90"
-                >
-                  {isEn ? "Close" : "Fechar"}
-                </button>
-              </div>
+                </div>
+              )}
             </motion.div>
           </div>
         )}
@@ -957,20 +953,23 @@ export const ReadingPlansSection = () => {
       {/* MODAL 3: ACTIVATION REQUIRED PROMPT */}
       <AnimatePresence>
         {showActivationModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="glass-card rounded-2xl p-6 border border-border bg-card shadow-xl max-w-md w-full space-y-4"
+              style={{
+                background: "linear-gradient(135deg, rgba(11, 25, 44, 0.94) 0%, rgba(15, 34, 60, 0.86) 50%, rgba(11, 25, 44, 0.96) 100%)",
+              }}
+              className="liquid-glass-card rounded-3xl p-6 border border-white/10 hover:!border-white/15 hover:!shadow-2xl shadow-2xl max-w-md w-full space-y-4"
             >
-              <div className="flex items-center justify-between border-b border-border pb-3">
+              <div className="flex items-center justify-between border-b border-white/10 pb-3">
                 <div className="flex items-center gap-2 text-amber-400 font-bold font-serif text-base">
                   <Lock className="h-5 w-5" /> {isEn ? "Activation Required" : "Ativação Necessária"}
                 </div>
                 <button
                   onClick={() => setShowActivationModal(false)}
-                  className="rounded-lg p-1 text-muted-foreground hover:bg-secondary"
+                  className="rounded-full p-1.5 text-muted-foreground hover:bg-white/[0.08] hover:text-foreground transition-colors cursor-pointer"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -987,13 +986,13 @@ export const ReadingPlansSection = () => {
               <div className="flex items-center justify-end gap-2 pt-2">
                 <button
                   onClick={() => setShowActivationModal(false)}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold text-muted-foreground hover:bg-secondary"
+                  className="px-4 py-2 rounded-xl text-xs font-semibold text-muted-foreground hover:bg-white/[0.06] hover:text-foreground transition-colors cursor-pointer"
                 >
                   {t("cancel")}
                 </button>
                 <button
                   onClick={() => handleSelectPlan(currentPlanViewed.id)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-accent text-accent-foreground text-xs font-bold shadow-md hover:scale-105 active:scale-95 transition-all"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-accent text-accent-foreground text-xs font-bold shadow-md hover:scale-105 active:scale-95 transition-all cursor-pointer"
                 >
                   <Zap className="h-4 w-4" /> {isEn ? "Activate Plan Now" : "Ativar Plano Agora"}
                 </button>

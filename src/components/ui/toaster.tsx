@@ -13,9 +13,9 @@ export function Toaster() {
 
         return (
           <Toast key={id} variant={variant} {...props}>
-            <div className="flex items-start gap-3 sm:gap-3.5 md:gap-3 w-full pr-6 sm:pr-7 md:pr-5">
+            <div className={`flex ${description ? "items-start" : "items-center"} gap-3 sm:gap-3.5 md:gap-3 w-full pr-6 sm:pr-7 md:pr-5`}>
               <div
-                className={`mt-0.5 shrink-0 p-2 sm:p-2.5 md:p-2 rounded-xl border flex items-center justify-center ${
+                className={`${description ? "mt-0.5" : ""} shrink-0 p-2 sm:p-2.5 md:p-2 rounded-xl border flex items-center justify-center ${
                   isDestructive
                     ? "bg-rose-500/15 text-rose-400 border-rose-500/20"
                     : "bg-accent/15 text-accent border-accent/20"

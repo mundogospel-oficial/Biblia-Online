@@ -7,9 +7,12 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { CookieConsent } from "./components/CookieConsent";
+import { WelcomeVersion30Modal } from "./components/WelcomeVersion30Modal";
+import { TermsUpdateV30Modal } from "./components/TermsUpdateV30Modal";
 import { AdBlockDetector } from "./components/AdBlockDetector";
 import { BiometricAppLockOverlay } from "./components/BiometricAppLockOverlay";
-import { oneSignalService } from "@/services/oneSignalService";
+import { PwnedPasswordGuard } from "./components/PwnedPasswordGuard";
+import { setupPushNotifications, syncPushPreferences } from "@/services/pushService";
 import Index from "./pages/Index";
 import Reader from "./pages/Reader";
 import CreatePage from "./pages/CreatePage";
@@ -22,6 +25,7 @@ import NotFound from "./pages/NotFound";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
 import { useSentinel } from "./hooks/useSentinel";
 import { checkInactivity, updateLastVisit, checkScheduledNotifications, registerPeriodicBackgroundSync } from "@/services/notificationService";
+import { initFocusModeEffects, isFocusModeActive } from "@/services/focusModeService";
 import { autoDownloadOfflineBible } from "@/lib/bibleData";
 
 const queryClient = new QueryClient();
@@ -63,23 +67,27 @@ const App = () => {
     document.title = "Biblia Online";
     // Dispara o download e armazenamento offline automático de todo o app e Bíblia em segundo plano
     autoDownloadOfflineBible();
+    // Inicialização do tema salvo (Claro / Escuro atual)
+    const savedTheme = localStorage.getItem("app_theme");
+    if (savedTheme === "light") {
+      document.documentElement.classList.add("theme-light");
+      document.documentElement.classList.remove("dark");
+    } else {
+      document.documentElement.classList.remove("theme-light");
+      document.documentElement.classList.add("dark");
+    }
   }, []);
 
   useEffect(() => {
-    const initOneSignal = async () => {
-      const savedAppId = typeof window !== "undefined" ? localStorage.getItem("onesignal_custom_app_id") : null;
-      const appId = savedAppId || import.meta.env.ONESIGNAL_APP_ID || (import.meta.env as any).VITE_ONESIGNAL_APP_ID;
-      if (!appId || appId.startsWith("YOUR_")) {
-        console.warn("[OneSignal] App ID is not configured or is a placeholder in the environment.");
-        return;
-      }
-      await oneSignalService.initialize(appId);
-    };
-
-    initOneSignal();
+    // Sincroniza inscrição Web Push nativa (se já permitida) e atualiza último acesso no Supabase
+    void setupPushNotifications();
+    void syncPushPreferences({ touchLastSeen: true });
   }, []);
   
   useEffect(() => {
+    // Aplica efeitos do Modo Foco imediatamente (DOM, Service Worker e Web Push no Supabase)
+    initFocusModeEffects();
+
     // Check inactivity before updating the last visit timestamp
     checkInactivity();
     updateLastVisit();
@@ -92,10 +100,12 @@ const App = () => {
       checkScheduledNotifications();
     }, 30000); // check every 30 seconds
 
-    // Proactively request notification permissions if supported
+    // Proactively request notification permissions if supported (pausado durante o Modo Foco)
+    let permissionTimer: ReturnType<typeof setTimeout> | null = null;
     if ("Notification" in window && Notification.permission === "default") {
       // Delay it slightly to not overwhelm the user on first load
-      setTimeout(async () => {
+      permissionTimer = setTimeout(async () => {
+        if (isFocusModeActive()) return;
         try {
           const permission = await Notification.requestPermission();
           if (permission === "granted") {
@@ -108,7 +118,10 @@ const App = () => {
       }, 8000); // 8 seconds delay
     }
 
-    return () => clearInterval(interval);
+    return () => {
+      clearInterval(interval);
+      if (permissionTimer) clearTimeout(permissionTimer);
+    };
   }, []);
 
   if (isSupabaseMisconfigured()) {
@@ -129,7 +142,7 @@ const App = () => {
             <SentinelOverlay />
             <BiometricAppLockOverlay />
             <AdBlockDetector />
-            <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+            <BrowserRouter>
               <Routes>
                 <Route path="/" element={<Index />} />
                 <Route path="/livro/:abbrev/:chapter" element={<Reader />} />
@@ -149,6 +162,9 @@ const App = () => {
           </TooltipProvider>
         </QueryClientProvider>
         <CookieConsent />
+        <WelcomeVersion30Modal />
+        <TermsUpdateV30Modal />
+        <PwnedPasswordGuard />
       </LanguageProvider>
     </AuthProvider>
   );

@@ -9,6 +9,9 @@ const FAVORITES_KEY = "bible-favorites";
 const SEARCH_HISTORY_KEY = "biblia_historico_buscas";
 const AI_CONVERSATIONS_KEY = "ia-biblica-conversations";
 
+export const getReaderFontSizeStorageKey = (userId?: string | null): string =>
+  userId ? `biblia_reader_font_size_${userId}` : "biblia_reader_font_size_guest";
+
 export const USER_DATA_KEYS = [
   "biblia_planos_leitura_progresso_v1",
   PLAN_FAVORITES_KEY,
@@ -22,6 +25,11 @@ export const USER_DATA_KEYS = [
   "biblia-devocionais-favoritos",
   "bible-google-user",
   "bible_focus_mode",
+  "bible_ai_memories_list",
+  "bible_ai_custom_instructions",
+  "bible_ai_instruction_notes",
+  "bible_ai_user_context",
+  "bible_ai_custom_skills"
 ];
 
 /**
@@ -32,11 +40,16 @@ export const clearAllLocalUserData = () => {
     localStorage.removeItem(key);
   });
 
-  // Remove também chaves dinâmicas como user_username_* e user_profile_*
+  // Remove também chaves dinâmicas como user_username_*, user_profile_*, e bible_ai_*
   const keysToRemove: string[] = [];
   for (let i = 0; i < localStorage.length; i++) {
     const key = localStorage.key(i);
-    if (key && (key.startsWith('user_username_') || key.startsWith('user_profile_'))) {
+    if (key && (
+      key.startsWith('user_username_') ||
+      key.startsWith('user_profile_') ||
+      key.startsWith('bible_ai_') ||
+      key.startsWith('ia-biblica')
+    )) {
       keysToRemove.push(key);
     }
   }
@@ -128,6 +141,7 @@ export const syncAllUserDataToSupabase = async () => {
       { ref: "BIBLE_FAVORITES", key: FAVORITES_KEY },
       { ref: "BIBLE_SEARCH_HISTORY", key: SEARCH_HISTORY_KEY },
       { ref: "AI_CONVERSATIONS", key: aiKey },
+      { ref: "BIBLE_READER_FONT_SIZE", key: getReaderFontSizeStorageKey(user.id) },
     ];
 
     for (const item of keysToSync) {
@@ -163,10 +177,14 @@ export const syncAllUserDataFromSupabaseOnLogin = async () => {
       { ref: "BIBLE_FAVORITES", key: FAVORITES_KEY },
       { ref: "BIBLE_SEARCH_HISTORY", key: SEARCH_HISTORY_KEY },
       { ref: "AI_CONVERSATIONS", key: aiKey },
+      { ref: "BIBLE_READER_FONT_SIZE", key: getReaderFontSizeStorageKey(user.id) },
     ];
 
     for (const item of keysToLoad) {
       await loadKeyFromSupabase(item.ref, item.key);
+    }
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("biblia-reader-font-synced", { detail: { userId: user.id } }));
     }
   } catch (err: any) {
     console.warn("Aviso ao carregar dados da conta do Supabase:", err?.message || err);

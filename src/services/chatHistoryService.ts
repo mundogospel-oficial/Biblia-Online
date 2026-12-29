@@ -1,5 +1,12 @@
 import { syncKeyToSupabase } from './userSyncService';
 import { supabase } from '@/integrations/supabase/client';
+import {
+  saveConversationsToIDB,
+  getConversationsFromIDB,
+  saveImageToIDB,
+  deleteImagesForConversationFromIDB,
+  pruneOldImagesFromIDB
+} from '@/lib/imageStorageDB';
 
 async function getAuthHeader(): Promise<Record<string, string>> {
   try {
@@ -15,6 +22,7 @@ export interface ChatMsg {
   role: "user" | "assistant";
   content: string;
   image?: string;
+  mediaDeleted?: boolean;
   feedback?: "like" | "dislike";
   timestamp?: number;
 }
@@ -25,6 +33,7 @@ export interface ChatConversation {
   messages: ChatMsg[];
   timestamp: number;
   engine?: "simples" | "complexo";
+  mode?: string | null;
 }
 
 const GUEST_KEY = "ia-biblica-conversations_guest";
@@ -33,86 +42,162 @@ export const getConversationStorageKey = (userSub?: string | null): string => {
   return userSub ? `ia-biblica-conversations_${userSub}` : GUEST_KEY;
 };
 
+export const MAX_CONVERSATIONS = 50;
+export const MAX_GENERATED_IMAGES = 20;
+
+const hasValidMessageImage = (m: ChatMsg): boolean =>
+  Boolean(m.image && typeof m.image === "string" && m.image.length > 10);
+
 /**
- * Cria uma cópia otimizada para o LocalStorage sem exceder os 5MB do navegador.
- * Mantém os dados completos nos chats mais recentes e compacta imagens base64 muito antigas.
+ * Aplica a política de retenção:
+ * - No máximo 20 imagens geradas no total: ao ultrapassar 20, remove o chat mais antigo que contém imagem(ns) para liberar espaço.
+ * - No máximo 50 chats no total: ao ultrapassar 50, exclui os chats mais antigos (os últimos da lista).
  */
-function createStorageFriendlyConversations(convs: ChatConversation[]): ChatConversation[] {
-  return convs.map((conv, convIdx) => {
-    // Para as 2 conversas mais recentes, mantém tudo intacto
-    if (convIdx < 2) {
-      return conv;
+export function applyImageHistoryRetention(convs: ChatConversation[]): ChatConversation[] {
+  const sorted = [...convs].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+  let totalImages = 0;
+  const keptWithinImageLimit: ChatConversation[] = [];
+
+  for (const conv of sorted) {
+    const msgs = conv.messages || [];
+    const convImages = msgs.filter(hasValidMessageImage).length;
+
+    if (convImages === 0) {
+      keptWithinImageLimit.push(conv);
+      continue;
     }
 
-    // Para conversas mais antigas, se houver imagem em base64 gigantesca, guarda uma referência limpa
-    const sanitizedMessages = conv.messages.map(m => {
-      if (m.image && m.image.startsWith("data:image") && m.image.length > 50000) {
-        // Reduz mantendo que havia uma imagem para não quebrar a UI
-        return {
-          ...m,
-          image: m.image.slice(0, 100) + "...[imagem-salva-no-servidor]"
-        };
+    if (totalImages + convImages <= MAX_GENERATED_IMAGES) {
+      keptWithinImageLimit.push(conv);
+      totalImages += convImages;
+    } else if (totalImages === 0 && convImages > MAX_GENERATED_IMAGES) {
+      // Caso extremo: uma única conversa mais recente tem > 20 imagens; preserva apenas as 20 últimas imagens dela
+      let seenNewestImages = 0;
+      const trimmedMsgsReverse: ChatMsg[] = [];
+      for (let i = msgs.length - 1; i >= 0; i--) {
+        const m = msgs[i];
+        if (hasValidMessageImage(m)) {
+          if (seenNewestImages < MAX_GENERATED_IMAGES) {
+            trimmedMsgsReverse.push(m);
+            seenNewestImages++;
+          }
+        } else {
+          trimmedMsgsReverse.push(m);
+        }
       }
-      return m;
-    });
+      keptWithinImageLimit.push({
+        ...conv,
+        messages: trimmedMsgsReverse.reverse(),
+      });
+      totalImages = MAX_GENERATED_IMAGES;
+    }
+    // Caso contrário (totalImages + convImages > 20), remove este chat de imagem antigo
+  }
 
-    return {
-      ...conv,
-      messages: sanitizedMessages
-    };
-  });
+  // Máximo de 50 chats no total (exclui os últimos/mais antigos)
+  return keptWithinImageLimit.slice(0, MAX_CONVERSATIONS);
 }
 
 /**
- * Salva com tolerância total a falhas de cota no localStorage
+ * Salva com tolerância total a falhas de cota no localStorage e persistência integral no IndexedDB
  */
-export function safeSaveToLocalStorage(key: string, convs: ChatConversation[]): void {
+export function safeSaveToLocalStorage(key: string, convs: ChatConversation[], userSubArg?: string | null): void {
   if (typeof window === "undefined") return;
 
+  const effectiveUserSub = userSubArg || (key.includes("ia-biblica-conversations_") ? key.split("ia-biblica-conversations_")[1] : "guest");
+
+  // 1. Aplica regra de retenção (máximo 50 chats e 20 imagens geradas)
+  const cleanedConvs = applyImageHistoryRetention(convs);
+
+  // Remove do IndexedDB as imagens pertencentes aos chats que foram excluídos pela retenção
+  const keptIds = new Set(cleanedConvs.map(c => c.id));
+  convs.forEach(c => {
+    if (c.id && !keptIds.has(c.id)) {
+      deleteImagesForConversationFromIDB(c.id, effectiveUserSub).catch(() => {});
+    }
+  });
+
+  // 2. Salva cada imagem gerada individualmente no store de imagens do IndexedDB para garantia extra
+  cleanedConvs.forEach(c => {
+    c.messages?.forEach((m, idx) => {
+      if (hasValidMessageImage(m) && m.image) {
+        const imageId = `${c.id}_msg_${idx}`;
+        saveImageToIDB(imageId, m.image, m.content || c.title, m.timestamp || c.timestamp, effectiveUserSub, c.id).catch(() => {});
+      }
+    });
+  });
+
+  // 3. Salva sempre no IndexedDB com todas as imagens intactas (capacidade de GBs)
+  saveConversationsToIDB(key, cleanedConvs).catch(() => {});
+  pruneOldImagesFromIDB(effectiveUserSub).catch(() => {});
+
+  // 4. Salva no LocalStorage de forma resiliente
   try {
-    localStorage.setItem(key, JSON.stringify(convs));
+    localStorage.setItem(key, JSON.stringify(cleanedConvs));
   } catch (err) {
-    console.warn("[ChatHistory] Cota do localStorage excedida. Aplicando sanitização de imagens antigas...", err);
+    console.warn("[ChatHistory] Cota do localStorage excedida. Salvando versão resumida no LocalStorage e mantendo íntegro no IndexedDB...", err);
     try {
-      const optimized = createStorageFriendlyConversations(convs);
-      localStorage.setItem(key, JSON.stringify(optimized));
-    } catch (err2) {
-      console.warn("[ChatHistory] Cota ainda alta. Podando conversas mais antigas no armazenamento local...", err2);
-      try {
-        // Mantém as 10 conversas mais recentes
-        const pruned = convs.slice(0, 10).map(c => ({
+      // Cria versão otimizada para o LocalStorage sem jamais afetar o IndexedDB
+      const optimized = cleanedConvs.map((c, idx) => {
+        // Mantém as imagens das conversas mais recentes no LocalStorage
+        if (idx < 8) return c;
+        return {
           ...c,
           messages: c.messages.map(m => {
-            if (m.image && m.image.startsWith("data:image")) {
-              return { ...m, image: undefined, content: m.content || "[Arte Bíblica Sagrada]" };
+            if (m.image && m.image.startsWith("data:image") && m.image.length > 20000) {
+              return { ...m, image: undefined, content: m.content || "" };
             }
             return m;
           })
-        }));
-        localStorage.setItem(key, JSON.stringify(pruned));
-      } catch (err3) {
-        console.error("[ChatHistory] Não foi possível gravar no localStorage:", err3);
-      }
+        };
+      });
+      localStorage.setItem(key, JSON.stringify(optimized));
+    } catch (err2) {
+      console.warn("[ChatHistory] LocalStorage ainda lotado, dados garantidos no IndexedDB:", err2);
     }
   }
 }
 
 /**
- * Lê do LocalStorage com fallback seguro
+ * Lê do LocalStorage com recuperação de integridade
  */
 export function loadFromLocalStorage(key: string): ChatConversation[] {
   if (typeof window === "undefined") return [];
   try {
     const raw = localStorage.getItem(key);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed)) {
-      return parsed;
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        return parsed.map((c: ChatConversation) => ({
+          ...c,
+          messages: (c.messages || []).map((m: ChatMsg) => {
+            if (m.image && m.image.includes("[imagem-salva-no-servidor]")) {
+              return { ...m, image: undefined };
+            }
+            return m;
+          })
+        }));
+      }
     }
   } catch (err) {
     console.warn("[ChatHistory] Erro ao ler do localStorage:", err);
   }
   return [];
+}
+
+/**
+ * Carrega histórico mesclando IndexedDB (dados locais completos com imagens) e LocalStorage
+ */
+export async function loadFullConversations(key: string): Promise<ChatConversation[]> {
+  const fromIDB = await getConversationsFromIDB(key);
+  const fromLocal = loadFromLocalStorage(key);
+
+  if (fromIDB && fromIDB.length > 0) {
+    // Dá prioridade total aos dados e imagens do IndexedDB
+    return mergeChatConversations(fromIDB, fromLocal);
+  }
+  return applyImageHistoryRetention(fromLocal);
 }
 
 /**
@@ -238,24 +323,49 @@ export function mergeChatConversations(
     }
   });
 
-  // 2. Mescla as locais: se a local tiver mais mensagens ou for mais recente, dá preferência
+  // 2. Mescla as locais: se a local tiver mensagens, mescla preservando imagens de ambas as fontes
   localList.forEach((c) => {
     if (!c || !c.id) return;
     const existing = map.get(c.id);
     if (!existing) {
       map.set(c.id, c);
     } else {
-      // Se local tem mensagens mais recentes ou iguais
-      if ((c.messages?.length || 0) >= (existing.messages?.length || 0)) {
-        map.set(c.id, {
-          ...existing,
-          ...c,
-          timestamp: Math.max(c.timestamp || 0, existing.timestamp || 0),
-        });
+      // Mescla mensagens preservando imagens que existam em qualquer uma das fontes
+      const existingMsgs = existing.messages || [];
+      const localMsgs = c.messages || [];
+      const maxLen = Math.max(existingMsgs.length, localMsgs.length);
+      const mergedMsgs: ChatMsg[] = [];
+
+      for (let i = 0; i < maxLen; i++) {
+        const exMsg = existingMsgs[i];
+        const locMsg = localMsgs[i];
+        if (exMsg && locMsg) {
+          const isMediaDeleted = Boolean(locMsg.mediaDeleted || exMsg.mediaDeleted);
+          mergedMsgs.push({
+            ...exMsg,
+            ...locMsg,
+            mediaDeleted: isMediaDeleted || undefined,
+            // Se a mídia foi excluída da biblioteca, não restaura a imagem antiga
+            image: isMediaDeleted ? undefined : (locMsg.image || exMsg.image),
+            content: locMsg.content || exMsg.content || "",
+          });
+        } else if (locMsg) {
+          mergedMsgs.push(locMsg);
+        } else if (exMsg) {
+          mergedMsgs.push(exMsg);
+        }
       }
+
+      map.set(c.id, {
+        ...existing,
+        ...c,
+        messages: mergedMsgs,
+        timestamp: Math.max(c.timestamp || 0, existing.timestamp || 0),
+      });
     }
   });
 
-  // Ordena pelas mais recentes no topo
-  return Array.from(map.values()).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+  // Ordena pelas mais recentes no topo e aplica limite de 50 chats e 20 imagens geradas
+  const merged = Array.from(map.values()).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+  return applyImageHistoryRetention(merged);
 }

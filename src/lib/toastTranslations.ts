@@ -5,6 +5,8 @@
 export const toastTranslationMap: Record<string, string> = {
   // Mensagens comuns de Status, Erros e Alertas
   "Erro": "Error",
+  "Erro, tente novamente mais tarde": "Error, please try again later.",
+  "Erro, tente novamente mais tarde.": "Error, please try again later.",
   "Erro, tente mais tarde.": "Error, please try again later.",
   "Tente novamente mais tarde.": "Please try again later.",
   "Sessão expirada. Entre novamente.": "Session expired. Please sign in again.",

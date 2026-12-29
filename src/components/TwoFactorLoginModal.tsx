@@ -3,7 +3,6 @@ import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import { ShieldCheck, AlertCircle, ArrowRight, X } from "lucide-react";
 import { validateLoginTwoFactor } from "@/services/twoFactorService";
-import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 interface TwoFactorLoginModalProps {
@@ -25,7 +24,6 @@ export const TwoFactorLoginModal: React.FC<TwoFactorLoginModalProps> = ({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isBackupMode, setIsBackupMode] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
-  const { toast } = useToast();
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -40,38 +38,15 @@ export const TwoFactorLoginModal: React.FC<TwoFactorLoginModalProps> = ({
     setErrorMessage(null);
 
     try {
-      // 1. Tenta validação via API backend segura primeiro
-      const apiRes = await fetch("/api/auth/2fa/verify", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId, code: cleanCode }),
-      }).catch(() => null);
-
-      if (apiRes && apiRes.ok) {
-        const json = await apiRes.json();
-        if (json.valid) {
-          toast({
-            title: language === "en" ? "Verification completed! 🛡️" : "Verificação concluída! 🛡️",
-            description: language === "en" ? "Access successfully authorized." : "Acesso autorizado com sucesso.",
-          });
-          onSuccess();
-          return;
-        }
-      }
-
-      // 2. Fallback de validação local / supabase direto caso o backend esteja em proxy
-      const clientValidation = await validateLoginTwoFactor(userId, cleanCode);
-      if (clientValidation.success) {
-        toast({
-          title: language === "en" ? "Verification completed! 🛡️" : "Verificação concluída! 🛡️",
-          description: language === "en" ? "Access authorized successfully." : "Acesso autorizado com sucesso.",
-        });
+      // Validação segura via API backend autenticada com JWT Bearer
+      const validationResult = await validateLoginTwoFactor(userId, cleanCode);
+      if (validationResult.success) {
         onSuccess();
         return;
       }
 
       setErrorMessage(
-        clientValidation.error ||
+        validationResult.error ||
           (language === "en"
             ? "Invalid or expired authenticator code. Please try again."
             : "Código do autenticador inválido ou expirado. Tente novamente.")

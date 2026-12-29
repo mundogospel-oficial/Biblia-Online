@@ -16,11 +16,12 @@ import {
   authenticateWithBiometric,
   getEnrolledBiometricUsers
 } from "@/services/biometricAuthService";
-import { forceSignOut } from "@/contexts/AuthContext";
+import { forceSignOut, useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 export const BiometricAppLockOverlay: React.FC = () => {
+  const { isLoggedIn } = useAuth();
   const { t, language } = useLanguage();
   const [isLocked, setIsLocked] = useState(false);
   const [authenticating, setAuthenticating] = useState(false);
@@ -30,7 +31,7 @@ export const BiometricAppLockOverlay: React.FC = () => {
   const { toast } = useToast();
 
   const checkLockState = useCallback(() => {
-    if (!isPWAMode()) {
+    if (!isPWAMode() || !isLoggedIn) {
       setIsLocked(false);
       return;
     }
@@ -50,7 +51,7 @@ export const BiometricAppLockOverlay: React.FC = () => {
     } else {
       setIsLocked(false);
     }
-  }, []);
+  }, [isLoggedIn]);
 
   // Executa autenticação biométrica / Face ID / Touch ID / PIN
   const handleUnlock = useCallback(async (isAuto = false) => {
@@ -83,11 +84,11 @@ export const BiometricAppLockOverlay: React.FC = () => {
     }
   }, [language]);
 
-  // Inicialização e disparo automático na abertura do PWA
+  // Inicialização e disparo automático na abertura do PWA (somente se houver conta logada)
   useEffect(() => {
     checkLockState();
 
-    if (isPWAMode() && isAppBiometricLockEnabled() && !isAppSessionUnlocked()) {
+    if (isPWAMode() && isLoggedIn && isAppBiometricLockEnabled() && !isAppSessionUnlocked()) {
       setIsLocked(true);
       // Dispara o prompt biométrico nativo automaticamente
       const timer = setTimeout(() => {
@@ -96,14 +97,14 @@ export const BiometricAppLockOverlay: React.FC = () => {
 
       return () => clearTimeout(timer);
     }
-  }, [checkLockState, handleUnlock]);
+  }, [checkLockState, handleUnlock, isLoggedIn]);
 
   // Re-bloqueia quando o aplicativo volta do segundo plano após inatividade
   useEffect(() => {
     let backgroundTime = 0;
 
     const handleVisibilityChange = () => {
-      if (!isPWAMode() || !isAppBiometricLockEnabled()) return;
+      if (!isPWAMode() || !isLoggedIn || !isAppBiometricLockEnabled()) return;
 
       if (document.hidden) {
         backgroundTime = Date.now();
@@ -120,7 +121,7 @@ export const BiometricAppLockOverlay: React.FC = () => {
 
     document.addEventListener("visibilitychange", handleVisibilityChange);
     return () => document.removeEventListener("visibilitychange", handleVisibilityChange);
-  }, [handleUnlock]);
+  }, [handleUnlock, isLoggedIn]);
 
   // Opção para trocar de conta / desbloquear manualmente
   const handleSwitchAccount = async () => {
@@ -128,7 +129,7 @@ export const BiometricAppLockOverlay: React.FC = () => {
     setIsLocked(false);
     await forceSignOut();
     toast({
-      title: language === "en" ? "Session Ended" : "Sessão Encerrada",
+      title: language === "en" ? "Session ended" : "Sessão encerrada",
       description: language === "en" ? "You can sign in with another account or password." : "Você pode entrar com outra conta ou senha.",
     });
   };

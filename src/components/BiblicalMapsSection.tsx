@@ -89,6 +89,131 @@ const TILE_SERVERS: Record<MapTileStyle, TileConfig> = {
   }
 };
 
+/**
+ * Hook para rolagem horizontal suave e ultra fluida com suporte a:
+ * 1. Rolagem pela roda do mouse (converte deltaY vertical em scroll suave horizontal)
+ * 2. Arraste com o ponteiro do mouse (click and drag) com cursor grab
+ * 3. Botões de navegação suave (chevrons esquerda/direita)
+ * 4. Suporte nativo a gestos de toque mobile
+ */
+function useSmoothHorizontalScroll<T extends HTMLElement = HTMLDivElement>() {
+  const containerRef = useRef<T | null>(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+  const isDraggingRef = useRef(false);
+  const startXRef = useRef(0);
+  const scrollLeftRef = useRef(0);
+  const hasDraggedRef = useRef(false);
+
+  const updateScrollState = useCallback(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const { scrollLeft, scrollWidth, clientWidth } = el;
+    setCanScrollLeft(scrollLeft > 6);
+    setCanScrollRight(scrollLeft + clientWidth < scrollWidth - 6);
+  }, []);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    updateScrollState();
+    const timer = setTimeout(updateScrollState, 150);
+
+    const onWheel = (e: WheelEvent) => {
+      // Converte a rotação da roda do mouse em deslizamento horizontal fluido
+      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (Math.abs(delta) > 0) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (Math.abs(delta) >= 30) {
+          el.scrollBy({
+            left: delta > 0 ? 150 : -150,
+            behavior: "smooth"
+          });
+        } else {
+          el.scrollLeft += delta * 1.4;
+        }
+      }
+    };
+
+    el.addEventListener("wheel", onWheel, { passive: false });
+    el.addEventListener("scroll", updateScrollState, { passive: true });
+    window.addEventListener("resize", updateScrollState);
+
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(() => updateScrollState());
+      observer.observe(el);
+    }
+
+    return () => {
+      clearTimeout(timer);
+      el.removeEventListener("wheel", onWheel);
+      el.removeEventListener("scroll", updateScrollState);
+      window.removeEventListener("resize", updateScrollState);
+      if (observer) observer.disconnect();
+    };
+  }, [updateScrollState]);
+
+  const scrollLeft = useCallback(() => {
+    containerRef.current?.scrollBy({ left: -160, behavior: "smooth" });
+  }, []);
+
+  const scrollRight = useCallback(() => {
+    containerRef.current?.scrollBy({ left: 160, behavior: "smooth" });
+  }, []);
+
+  const onMouseDown = (e: React.MouseEvent) => {
+    const el = containerRef.current;
+    if (!el) return;
+    isDraggingRef.current = true;
+    hasDraggedRef.current = false;
+    startXRef.current = e.pageX - el.offsetLeft;
+    scrollLeftRef.current = el.scrollLeft;
+  };
+
+  const onMouseMove = (e: React.MouseEvent) => {
+    if (!isDraggingRef.current) return;
+    const el = containerRef.current;
+    if (!el) return;
+    e.preventDefault();
+    const x = e.pageX - el.offsetLeft;
+    const walk = (x - startXRef.current) * 1.5;
+    if (Math.abs(walk) > 4) {
+      hasDraggedRef.current = true;
+    }
+    el.scrollLeft = scrollLeftRef.current - walk;
+  };
+
+  const onMouseUpOrLeave = () => {
+    isDraggingRef.current = false;
+  };
+
+  const onClickCapture = (e: React.MouseEvent) => {
+    if (hasDraggedRef.current) {
+      e.stopPropagation();
+      hasDraggedRef.current = false;
+    }
+  };
+
+  return {
+    ref: containerRef,
+    canScrollLeft,
+    canScrollRight,
+    scrollLeft,
+    scrollRight,
+    containerProps: {
+      ref: containerRef,
+      onMouseDown,
+      onMouseMove,
+      onMouseUp: onMouseUpOrLeave,
+      onMouseLeave: onMouseUpOrLeave,
+      onClickCapture,
+    },
+  };
+}
+
 export const BiblicalMapsSection: React.FC<BiblicalMapsSectionProps> = ({
   onNavigateToVerse,
   isFullscreen: propIsFullscreen,
@@ -100,6 +225,10 @@ export const BiblicalMapsSection: React.FC<BiblicalMapsSectionProps> = ({
   const { language } = useLanguage();
   const isEn = language === "en";
   const { toast } = useToast();
+
+  const themeScroll = useSmoothHorizontalScroll<HTMLDivElement>();
+  const layerScroll = useSmoothHorizontalScroll<HTMLDivElement>();
+  const routeScroll = useSmoothHorizontalScroll<HTMLDivElement>();
 
   const localizedBiblicalMaps = useMemo(() => getLocalizedBiblicalMaps(language), [language]);
 
@@ -250,22 +379,31 @@ export const BiblicalMapsSection: React.FC<BiblicalMapsSectionProps> = ({
       }
 
       // Add Location Markers
+      const escapeHtml = (str: string) =>
+        String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+
       markersRef.current = {};
       currentMap.locations.forEach((loc, idx) => {
         const isSelected = selectedLocation?.id === loc.id;
         const stepNum = idx + 1;
+        const safeLocName = escapeHtml(loc.name);
 
         const iconHtml = `
           <div class="relative group cursor-pointer flex items-center justify-center">
             <div class="flex items-center justify-center w-8 h-8 rounded-full font-bold text-xs shadow-lg transition-all duration-300 ${
               isSelected 
-                ? "bg-amber-400 text-slate-950 ring-4 ring-amber-400/50 scale-125 z-50 font-black shadow-amber-500/50 shadow-xl" 
-                : "bg-cyan-600 text-white hover:bg-cyan-500 hover:scale-110 ring-2 ring-white/70"
+                ? "map-marker-selected bg-amber-400 text-slate-950 ring-4 ring-amber-400/50 scale-125 z-50 font-black shadow-amber-500/50 shadow-xl" 
+                : "map-marker-default bg-cyan-600 text-white hover:bg-cyan-500 hover:scale-110 ring-2 ring-white/70"
             }">
               ${stepNum}
             </div>
-            <div class="absolute -bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap bg-slate-900/90 text-[10px] font-semibold text-white px-2 py-0.5 rounded-md shadow-md pointer-events-none border border-white/20 backdrop-blur-xs">
-              ${loc.name}
+            <div class="map-marker-label absolute -bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap bg-slate-900/90 text-[10px] font-semibold text-white px-2 py-0.5 rounded-md shadow-md pointer-events-none border border-white/20 backdrop-blur-xs">
+              ${safeLocName}
             </div>
           </div>
         `;
@@ -396,25 +534,34 @@ export const BiblicalMapsSection: React.FC<BiblicalMapsSectionProps> = ({
   return (
     <div className={`hidden md:block space-y-4 ${isFullscreen ? "md:flex md:flex-col md:flex-1 h-full min-h-0" : ""}`}>
       {/* Header com Título, Descrição, Selo Beta e Seletor de Rotas Bíblicas */}
-      <div className="relative glass-card rounded-2xl p-5 sm:p-6 border border-border bg-card/60 shadow-md flex flex-col gap-4 shrink-0">
-        <div className="flex items-start justify-between gap-4 pr-0 sm:pr-28">
-          <div className="space-y-1 max-w-2xl flex-1 min-w-0">
-            <div className="flex flex-wrap items-center gap-2.5">
+      <div
+        style={{
+          background: "linear-gradient(135deg, rgba(11, 25, 44, 0.85) 0%, rgba(15, 34, 60, 0.7) 50%, rgba(11, 25, 44, 0.88) 100%)",
+        }}
+        className="relative liquid-glass-card rounded-2xl p-5 sm:p-6 border border-white/10 shadow-md flex flex-col gap-4 shrink-0"
+      >
+        <div className="flex flex-col sm:flex-row items-start justify-between gap-4 w-full">
+          <div className="space-y-1 w-full flex-1 min-w-0">
+            <div className="flex items-center justify-between gap-2.5 w-full flex-wrap sm:flex-nowrap">
               <h2 className="font-serif text-xl sm:text-2xl font-bold text-foreground flex items-center gap-2.5 tracking-tight">
                 <Compass className="h-5 w-5 sm:h-6 sm:w-6 text-accent shrink-0" />
                 <span>{isEn ? "Realistic and Interactive Biblical Maps" : "Mapas Bíblicos Realistas e Interativos"}</span>
               </h2>
+              <span id="biblical-maps-badge-beta" className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold tracking-wider bg-[#061e36]/60 text-sky-400 border border-sky-400/80 shadow-[0_0_8px_rgba(56,189,248,0.25)] uppercase shrink-0 ml-auto">
+                <Sparkles className="h-3.5 w-3.5 text-sky-400" />
+                BETA
+              </span>
             </div>
-            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-3xl">
               {isEn 
                 ? "High-resolution sacred geography with satellite imagery, topographic relief, historical atlas, and verse-by-verse biblical context."
                 : "Geografia sagrada em alta resolução com satélite realista, relevo topográfico, atlas histórico e contextualização bíblica versículo por versículo."}
             </p>
           </div>
 
-          {/* Top Right: Botão de Sair da Tela Cheia (se em tela cheia) + Selo Beta no tema do app */}
-          <div className="absolute top-4 right-4 sm:top-5 sm:right-6 flex items-center gap-2">
-            {isFullscreen && (
+          {/* Top Right: Botão de Sair da Tela Cheia (se em tela cheia) */}
+          {isFullscreen && (
+            <div className="flex items-center gap-2 shrink-0">
               <button
                 onClick={() => handleToggleFullscreen(false)}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-destructive/15 text-destructive hover:bg-destructive/25 text-xs font-bold border border-destructive/30 transition-all cursor-pointer shadow-xs active:scale-95"
@@ -423,45 +570,59 @@ export const BiblicalMapsSection: React.FC<BiblicalMapsSectionProps> = ({
                 <Minimize2 className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">{isEn ? "Exit Fullscreen" : "Sair da Tela Cheia"}</span>
               </button>
-            )}
-
-            {/* Selo Beta no tema do app: oculto em celulares para evitar sobreposição */}
-            <div
-              id="biblical-maps-badge-beta"
-              className="hidden sm:inline-flex items-center gap-2 px-3 py-1 sm:px-3.5 sm:py-1 rounded-full bg-gradient-to-r from-[#031d2e] via-[#021422] to-[#04253a] border border-[#0ea5e9] shadow-[0_0_12px_rgba(14,165,233,0.25)] backdrop-blur-md transition-all hover:border-[#38bdf8] hover:shadow-[0_0_16px_rgba(14,165,233,0.35)] select-none"
-            >
-              <Sparkles className="h-3.5 w-3.5 text-[#38bdf8] shrink-0" />
-              <span className="text-[11px] sm:text-xs font-bold tracking-[0.18em] uppercase text-[#bae6fd] font-mono leading-none">
-                BETA
-              </span>
             </div>
-          </div>
+          )}
         </div>
 
-        {/* Seletor de Temas dos Mapas */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 max-w-full themed-scrollbar visible-scrollbar pt-2 border-t border-border/40">
-          {localizedBiblicalMaps.map((mapItem) => {
-            const isSelected = mapItem.id === selectedMapId;
-            return (
-              <button
-                key={mapItem.id}
-                onClick={() => {
-                  setSelectedMapId(mapItem.id);
-                  setSelectedLocationId(mapItem.locations[0]?.id || null);
-                }}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-2 border cursor-pointer ${
-                  isSelected
-                    ? "bg-accent text-accent-foreground border-accent shadow-sm font-bold"
-                    : "bg-secondary/60 text-muted-foreground hover:text-foreground border-border/60 hover:bg-secondary"
-                }`}
-              >
-                <span>{mapItem.title}</span>
-                <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${isSelected ? "bg-black/25 text-white" : "bg-muted text-muted-foreground"}`}>
-                  {mapItem.locations.length}
-                </span>
-              </button>
-            );
-          })}
+        {/* Seletor de Temas dos Mapas com rolagem suave */}
+        <div className="relative flex items-center w-full pt-2 border-t border-white/10">
+          {themeScroll.canScrollLeft && (
+            <button
+              onClick={themeScroll.scrollLeft}
+              aria-label={isEn ? "Previous themes" : "Temas anteriores"}
+              className="map-scroll-nav-btn absolute -left-2 z-20 h-7 w-7 rounded-full bg-slate-900/95 hover:bg-accent hover:text-accent-foreground text-white shadow-lg flex items-center justify-center border border-white/20 cursor-pointer"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+          )}
+
+          <div
+            {...themeScroll.containerProps}
+            className="flex items-center gap-2 overflow-x-auto pb-2 max-w-full themed-scrollbar visible-scrollbar scroll-smooth [overscroll-behavior-x:contain] [-webkit-overflow-scrolling:touch] cursor-grab active:cursor-grabbing select-none w-full px-1"
+          >
+            {localizedBiblicalMaps.map((mapItem) => {
+              const isSelected = mapItem.id === selectedMapId;
+              return (
+                <button
+                  key={mapItem.id}
+                  onClick={() => {
+                    setSelectedMapId(mapItem.id);
+                    setSelectedLocationId(mapItem.locations[0]?.id || null);
+                  }}
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-2 cursor-pointer shrink-0 ${
+                    isSelected
+                      ? "bg-accent text-accent-foreground border-accent shadow-sm font-bold"
+                      : "bg-secondary/60 text-muted-foreground hover:text-foreground border-border/60 hover:bg-secondary"
+                  }`}
+                >
+                  <span>{mapItem.title}</span>
+                  <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${isSelected ? "bg-sky-500/30 text-sky-100 border border-sky-400/40" : "bg-white/10 text-muted-foreground"}`}>
+                    {mapItem.locations.length}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {themeScroll.canScrollRight && (
+            <button
+              onClick={themeScroll.scrollRight}
+              aria-label={isEn ? "Next themes" : "Próximos temas"}
+              className="map-scroll-nav-btn absolute -right-2 z-20 h-7 w-7 rounded-full bg-slate-900/95 hover:bg-accent hover:text-accent-foreground text-white shadow-lg flex items-center justify-center border border-white/20 cursor-pointer"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          )}
         </div>
       </div>
 
@@ -498,48 +659,75 @@ export const BiblicalMapsSection: React.FC<BiblicalMapsSectionProps> = ({
 
               {/* Top Overlay: Layer Switcher e Action Buttons (Center e Fullscreen) */}
               <div className="absolute top-3 left-3 right-3 z-10 flex items-center justify-between pointer-events-none gap-2">
-                {/* Layer Style Pills com barra de rolagem visível */}
-                <div className="flex items-center gap-1 bg-slate-900/90 backdrop-blur-md p-1 rounded-xl border border-white/15 shadow-lg pointer-events-auto overflow-x-auto max-w-[70%] sm:max-w-[78%] themed-scrollbar visible-scrollbar">
-                  {(Object.keys(TILE_SERVERS) as MapTileStyle[]).map((styleKey) => {
-                    const item = TILE_SERVERS[styleKey];
-                    const Icon = item.icon;
-                    const isActive = tileStyle === styleKey;
-                    return (
-                      <button
-                        key={styleKey}
-                        onClick={() => setTileStyle(styleKey)}
-                        className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
-                          isActive
-                            ? "bg-amber-400 text-slate-950 font-bold shadow-sm"
-                            : "text-slate-300 hover:text-white hover:bg-white/10"
-                        }`}
-                      >
-                        <Icon className="h-3.5 w-3.5" />
-                        <span>{isEn ? item.nameEn : item.name}</span>
-                      </button>
-                    );
-                  })}
+                {/* Layer Style Pills com barra de rolagem suave, botões chevrons, mouse wheel e mouse drag */}
+                <div className="relative flex items-center pointer-events-auto max-w-[calc(100%-86px)] min-w-0">
+                  {layerScroll.canScrollLeft && (
+                    <button
+                      onClick={layerScroll.scrollLeft}
+                      aria-label={isEn ? "Scroll left" : "Rolar para esquerda"}
+                      className="map-scroll-nav-btn absolute -left-2 z-20 h-7 w-7 rounded-full bg-slate-900/95 hover:bg-amber-400 hover:text-slate-950 text-white shadow-xl flex items-center justify-center border border-white/20 transition-all cursor-pointer"
+                      title={isEn ? "Scroll left" : "Rolar para esquerda"}
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                    </button>
+                  )}
+
+                  <div
+                    {...layerScroll.containerProps}
+                    className="map-control-bar flex items-center gap-1 bg-slate-900/90 backdrop-blur-md p-1 rounded-xl border border-white/15 shadow-lg overflow-x-auto themed-scrollbar visible-scrollbar scroll-smooth [overscroll-behavior-x:contain] [-webkit-overflow-scrolling:touch] cursor-grab active:cursor-grabbing select-none"
+                  >
+                    {(Object.keys(TILE_SERVERS) as MapTileStyle[]).map((styleKey) => {
+                      const item = TILE_SERVERS[styleKey];
+                      const Icon = item.icon;
+                      const isActive = tileStyle === styleKey;
+                      return (
+                        <button
+                          key={styleKey}
+                          onClick={() => setTileStyle(styleKey)}
+                          className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer shrink-0 ${
+                            isActive
+                              ? "map-control-btn-active bg-amber-400 text-slate-950 font-bold shadow-sm"
+                              : "map-control-btn-inactive text-slate-300 hover:text-white hover:bg-white/10"
+                          }`}
+                        >
+                          <Icon className="h-3.5 w-3.5" />
+                          <span>{isEn ? item.nameEn : item.name}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {layerScroll.canScrollRight && (
+                    <button
+                      onClick={layerScroll.scrollRight}
+                      aria-label={isEn ? "Scroll right" : "Rolar para direita"}
+                      className="map-scroll-nav-btn absolute -right-2 z-20 h-7 w-7 rounded-full bg-slate-900/95 hover:bg-amber-400 hover:text-slate-950 text-white shadow-xl flex items-center justify-center border border-white/20 transition-all cursor-pointer"
+                      title={isEn ? "Scroll right" : "Rolar para direita"}
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                    </button>
+                  )}
                 </div>
 
                 {/* Botões à direita: Centralizar e Alternar Tela Cheia para os 3 Blocos */}
                 <div className="flex items-center gap-1.5 pointer-events-auto">
                   <button
                     onClick={handleResetMap}
-                    className="bg-slate-900/90 hover:bg-slate-800 text-white p-2 rounded-xl border border-white/15 shadow-lg transition-colors cursor-pointer"
+                    className="map-action-btn bg-slate-900/90 hover:bg-slate-800 text-white p-2 rounded-xl border border-white/15 shadow-lg transition-colors cursor-pointer"
                     title={isEn ? "Center Map" : "Centralizar Mapa"}
                   >
-                    <Compass className="h-4 w-4 text-amber-400" />
+                    <Compass className="map-accent-icon h-4 w-4 text-amber-400" />
                   </button>
 
                   <button
                     onClick={() => handleToggleFullscreen(!isFullscreen)}
-                    className="bg-slate-900/90 hover:bg-slate-800 text-white p-2 rounded-xl border border-white/15 shadow-lg transition-colors cursor-pointer flex items-center gap-1"
+                    className="map-action-btn bg-slate-900/90 hover:bg-slate-800 text-white p-2 rounded-xl border border-white/15 shadow-lg transition-colors cursor-pointer flex items-center gap-1"
                     title={isFullscreen ? (isEn ? "Exit Fullscreen" : "Sair da Tela Cheia") : (isEn ? "Fullscreen" : "Tela Cheia")}
                   >
                     {isFullscreen ? (
-                      <Minimize2 className="h-4 w-4 text-amber-400" />
+                      <Minimize2 className="map-accent-icon h-4 w-4 text-amber-400" />
                     ) : (
-                      <Maximize2 className="h-4 w-4 text-amber-400" />
+                      <Maximize2 className="map-accent-icon h-4 w-4 text-amber-400" />
                     )}
                   </button>
                 </div>
@@ -547,26 +735,26 @@ export const BiblicalMapsSection: React.FC<BiblicalMapsSectionProps> = ({
 
               {/* Bottom Overlay: Location Stepper Navigation */}
               <div className="absolute bottom-3 left-3 right-3 z-10 flex items-center justify-between pointer-events-none gap-2">
-                <div className="bg-slate-900/90 backdrop-blur-md px-3 py-1.5 rounded-xl border border-white/15 shadow-lg pointer-events-auto flex items-center gap-2">
-                  <span className="text-[11px] font-bold text-amber-400 flex items-center gap-1">
+                <div className="map-control-bar bg-slate-900/90 backdrop-blur-md px-3 py-1.5 rounded-xl border border-white/15 shadow-lg pointer-events-auto flex items-center gap-2">
+                  <span className="map-stepper-text text-[11px] font-bold text-amber-400 flex items-center gap-1">
                     <Navigation className="h-3 w-3" /> {currentIndex + 1} {isEn ? "of" : "de"} {currentMap.locations.length}
                   </span>
-                  <span className="text-[11px] text-slate-300 truncate max-w-[130px] sm:max-w-[200px]">
+                  <span className="map-stepper-subtext text-[11px] text-slate-300 truncate max-w-[130px] sm:max-w-[200px]">
                     {selectedLocation?.name}
                   </span>
                 </div>
 
-                <div className="flex items-center gap-1.5 bg-slate-900/90 backdrop-blur-md p-1 rounded-xl border border-white/15 shadow-lg pointer-events-auto">
+                <div className="map-control-bar flex items-center gap-1.5 bg-slate-900/90 backdrop-blur-md p-1 rounded-xl border border-white/15 shadow-lg pointer-events-auto">
                   <button
                     onClick={() => handleStepLocation("prev")}
-                    className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                    className="map-control-btn-inactive p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
                     title={isEn ? "Previous Point" : "Ponto Anterior"}
                   >
                     <ChevronLeft className="h-4 w-4" />
                   </button>
                   <button
                     onClick={() => handleStepLocation("next")}
-                    className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                    className="map-control-btn-inactive p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
                     title={isEn ? "Next Point" : "Próximo Ponto"}
                   >
                     <ChevronRight className="h-4 w-4" />
@@ -575,29 +763,54 @@ export const BiblicalMapsSection: React.FC<BiblicalMapsSectionProps> = ({
               </div>
             </div>
 
-            {/* Quick Route Points Horizontal Bar - Barra de rolagem estilizada idêntica */}
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-2.5 pt-0.5 themed-scrollbar visible-scrollbar select-none">
-              {currentMap.locations.map((loc, idx) => {
-                const isSelected = selectedLocation?.id === loc.id;
-                return (
-                  <button
-                    key={loc.id}
-                    onClick={() => handleSelectLocation(loc)}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-all border cursor-pointer shrink-0 ${
-                      isSelected
-                        ? "bg-accent text-accent-foreground border-accent shadow-sm font-bold"
-                        : "bg-secondary/60 text-muted-foreground hover:text-foreground border-border/50 hover:bg-secondary"
-                    }`}
-                  >
-                    <span className={`w-4 h-4 rounded-full text-[10px] font-bold flex items-center justify-center ${
-                      isSelected ? "bg-accent-foreground text-accent" : "bg-muted text-muted-foreground"
-                    }`}>
-                      {idx + 1}
-                    </span>
-                    <span>{loc.name}</span>
-                  </button>
-                );
-              })}
+            {/* Quick Route Points Horizontal Bar com rolagem suave */}
+            <div className="relative flex items-center w-full">
+              {routeScroll.canScrollLeft && (
+                <button
+                  onClick={routeScroll.scrollLeft}
+                  aria-label={isEn ? "Previous points" : "Pontos anteriores"}
+                  className="map-scroll-nav-btn absolute -left-2 z-10 h-7 w-7 rounded-full bg-slate-900/95 hover:bg-accent text-white hover:text-accent-foreground shadow-md flex items-center justify-center border border-white/20 transition-all cursor-pointer"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+              )}
+
+              <div
+                {...routeScroll.containerProps}
+                className="flex items-center gap-1.5 overflow-x-auto pb-2.5 pt-0.5 themed-scrollbar visible-scrollbar scroll-smooth [overscroll-behavior-x:contain] [-webkit-overflow-scrolling:touch] cursor-grab active:cursor-grabbing select-none w-full px-1"
+              >
+                {currentMap.locations.map((loc, idx) => {
+                  const isSelected = selectedLocation?.id === loc.id;
+                  return (
+                    <button
+                      key={loc.id}
+                      onClick={() => handleSelectLocation(loc)}
+                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-all cursor-pointer shrink-0 ${
+                        isSelected
+                          ? "bg-accent text-accent-foreground border-accent shadow-sm font-bold"
+                          : "bg-secondary/60 text-muted-foreground hover:text-foreground border-border/60 hover:bg-secondary"
+                      }`}
+                    >
+                      <span className={`w-4 h-4 rounded-full text-[10px] font-bold flex items-center justify-center ${
+                        isSelected ? "bg-accent-foreground/20 text-accent-foreground font-black" : "bg-muted-foreground/20 text-muted-foreground"
+                      }`}>
+                        {idx + 1}
+                      </span>
+                      <span>{loc.name}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {routeScroll.canScrollRight && (
+                <button
+                  onClick={routeScroll.scrollRight}
+                  aria-label={isEn ? "Next points" : "Próximos pontos"}
+                  className="map-scroll-nav-btn absolute -right-2 z-10 h-7 w-7 rounded-full bg-slate-900/95 hover:bg-accent text-white hover:text-accent-foreground shadow-md flex items-center justify-center border border-white/20 transition-all cursor-pointer"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              )}
             </div>
           </div>
 
@@ -613,7 +826,10 @@ export const BiblicalMapsSection: React.FC<BiblicalMapsSectionProps> = ({
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: -15 }}
                   transition={{ duration: 0.2 }}
-                  className="glass-card rounded-2xl p-5 border border-border bg-card shadow-lg flex flex-col justify-between space-y-4 h-full"
+                  className="liquid-glass-card rounded-2xl p-5 border border-white/10 shadow-lg flex flex-col justify-between space-y-4 h-full"
+                  style={{
+                    background: "linear-gradient(135deg, rgba(11, 25, 44, 0.85) 0%, rgba(15, 34, 60, 0.7) 50%, rgba(11, 25, 44, 0.88) 100%)",
+                  }}
                 >
                   <div className="space-y-4">
                     {/* Title e Badges */}
@@ -623,12 +839,6 @@ export const BiblicalMapsSection: React.FC<BiblicalMapsSectionProps> = ({
                           <MapPin className="h-3 w-3" />
                           <span>{isEn ? `Point ${currentIndex + 1} of ${currentMap.locations.length}` : `Ponto ${currentIndex + 1} de ${currentMap.locations.length}`}</span>
                         </div>
-                        {selectedLocation.modernName && (
-                          <span className="text-[11px] text-muted-foreground flex items-center gap-1">
-                            <Globe2 className="h-3 w-3" />
-                            {selectedLocation.modernName}
-                          </span>
-                        )}
                       </div>
                       <div className="flex items-center justify-between gap-2">
                         <h3 className="font-serif text-xl sm:text-2xl font-bold text-foreground">
@@ -647,15 +857,20 @@ export const BiblicalMapsSection: React.FC<BiblicalMapsSectionProps> = ({
                     </div>
 
                     {/* Summary */}
-                    <div className="rounded-xl bg-secondary/50 p-3 border border-border/60">
-                      <p className="text-xs sm:text-sm text-foreground leading-relaxed">
+                    <div
+                      style={{
+                        background: "linear-gradient(135deg, rgba(11, 25, 44, 0.85) 0%, rgba(15, 34, 60, 0.7) 50%, rgba(11, 25, 44, 0.88) 100%)",
+                      }}
+                      className="rounded-2xl liquid-glass-card p-4 border border-white/10 shadow-md backdrop-blur-md"
+                    >
+                      <p className="text-xs sm:text-sm text-foreground/90 font-medium leading-relaxed">
                         {selectedLocation.summary}
                       </p>
                     </div>
 
                     {/* Historical e Archaeological Note */}
                     <div className="space-y-1.5">
-                      <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                      <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-accent">
                         <Info className="h-3.5 w-3.5 text-accent" />
                         <span>{isEn ? "Historical and Archaeological Context" : "Contexto Histórico e Arqueológico"}</span>
                       </div>
@@ -665,12 +880,17 @@ export const BiblicalMapsSection: React.FC<BiblicalMapsSectionProps> = ({
                     </div>
 
                     {/* Key Scripture Verse Box */}
-                    <div className="rounded-xl bg-accent/10 border border-accent/25 p-3.5 space-y-2">
+                    <div
+                      style={{
+                        background: "linear-gradient(135deg, rgba(11, 25, 44, 0.85) 0%, rgba(15, 34, 60, 0.7) 50%, rgba(11, 25, 44, 0.88) 100%)",
+                      }}
+                      className="rounded-2xl liquid-glass-card border border-sky-500/30 p-4 space-y-2.5 shadow-md relative overflow-hidden"
+                    >
                       <div className="flex items-center justify-between">
                         <span className="text-[10px] font-bold uppercase tracking-wider text-accent flex items-center gap-1">
                           <BookOpen className="h-3 w-3" /> {isEn ? "Holy Scripture Text" : "Texto Bíblico Sagrado"}
                         </span>
-                        <span className="text-[11px] font-bold text-accent px-2 py-0.5 rounded-md bg-accent/20">
+                        <span className="text-[11px] font-bold text-accent px-2 py-0.5 rounded-md bg-accent/20 border border-accent/30">
                           {selectedLocation.reference}
                         </span>
                       </div>
@@ -694,14 +914,20 @@ export const BiblicalMapsSection: React.FC<BiblicalMapsSectionProps> = ({
                     <div className="grid grid-cols-2 gap-2">
                       <button
                         onClick={() => handleStepLocation("prev")}
-                        className="flex items-center justify-center gap-1 rounded-xl bg-secondary hover:bg-secondary/80 text-foreground px-3 py-2 text-xs font-medium border border-border transition-colors cursor-pointer"
+                        style={{
+                          background: "linear-gradient(135deg, rgba(11, 25, 44, 0.85) 0%, rgba(15, 34, 60, 0.7) 50%, rgba(11, 25, 44, 0.88) 100%)",
+                        }}
+                        className="liquid-glass-card rounded-xl border border-white/10 hover:border-accent/40 text-foreground px-3 py-2 text-xs font-semibold shadow-sm transition-all hover:bg-white/5 active:scale-98 cursor-pointer flex items-center justify-center gap-1"
                       >
                         <ChevronLeft className="h-3.5 w-3.5 text-accent" />
                         <span>{isEn ? "Previous Point" : "Ponto Anterior"}</span>
                       </button>
                       <button
                         onClick={() => handleStepLocation("next")}
-                        className="flex items-center justify-center gap-1 rounded-xl bg-secondary hover:bg-secondary/80 text-foreground px-3 py-2 text-xs font-medium border border-border transition-colors cursor-pointer"
+                        style={{
+                          background: "linear-gradient(135deg, rgba(11, 25, 44, 0.85) 0%, rgba(15, 34, 60, 0.7) 50%, rgba(11, 25, 44, 0.88) 100%)",
+                        }}
+                        className="liquid-glass-card rounded-xl border border-white/10 hover:border-accent/40 text-foreground px-3 py-2 text-xs font-semibold shadow-sm transition-all hover:bg-white/5 active:scale-98 cursor-pointer flex items-center justify-center gap-1"
                       >
                         <span>{isEn ? "Next Point" : "Próximo Ponto"}</span>
                         <ChevronRight className="h-3.5 w-3.5 text-accent" />

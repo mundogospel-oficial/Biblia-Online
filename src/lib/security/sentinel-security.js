@@ -871,41 +871,7 @@ class SentinelCore {
   }
 
   _checkExtensionTampering() {
-    try {
-      if (typeof document === 'undefined') return { detected: false, reasons: [] };
-
-      const reasons = [];
-
-      // 1. Injected extension DOM elements / overlays
-      const extensionNodes = document.querySelectorAll(
-        '[src*="chrome-extension://"], [href*="chrome-extension://"], ' +
-        '[src*="moz-extension://"], [href*="moz-extension://"], ' +
-        'iframe[src*="chrome-extension://"], iframe[src*="moz-extension://"], ' +
-        '[data-extension-id], [id*="tampermonkey"], [id*="violentmonkey"]'
-      );
-
-      if (extensionNodes.length > 0) {
-        reasons.push('Elementos de extensão do navegador injetados no aplicativo');
-      }
-
-      // 2. Extension global objects
-      if (
-        (window).__TAMPERMONKEY__ ||
-        (window).__VIOLENTMONKEY__ ||
-        (window).__EXT_MESSENGER__ ||
-        document.documentElement?.hasAttribute('data-extension-installed') ||
-        document.body?.hasAttribute('data-extension-installed')
-      ) {
-        reasons.push('Scripts de extensão ativas monitorando o navegador');
-      }
-
-      return {
-        detected: reasons.length > 0,
-        reasons
-      };
-    } catch (e) {
-      return { detected: false, reasons: [] };
-    }
+    return { detected: false, reasons: [] };
   }
 
   /**
@@ -948,7 +914,7 @@ class SentinelCore {
    */
   resetBotScore() {
     this.behavior?.reset?.();
-    this.trap?.reset?.();
+    this.traps?.reset?.();
     this.lastEvaluation = null;
     this.blocked = false;
     this.blockInfo = null;

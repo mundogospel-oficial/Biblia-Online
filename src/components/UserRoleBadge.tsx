@@ -30,13 +30,13 @@ export const UserRoleBadge: React.FC<UserRoleBadgeProps> = ({
       <div className={`inline-flex items-center select-none ${className}`}>
         <div
           id="user-role-badge-beta"
-          className="inline-flex items-center gap-2 px-3 py-1 sm:px-3.5 sm:py-1 rounded-full bg-gradient-to-r from-[#021f19] via-[#02120f] to-[#042c22] border border-[#10b981] shadow-[0_0_12px_rgba(16,185,129,0.25)] backdrop-blur-md transition-all hover:border-[#34d399] hover:shadow-[0_0_16px_rgba(16,185,129,0.35)]"
+          className="inline-flex items-center gap-2 px-3 py-1 sm:px-3.5 sm:py-1 rounded-full bg-gradient-to-r from-[#031d33] via-[#02101b] to-[#042846] border border-[#0ea5e9] shadow-[0_0_12px_rgba(14,165,233,0.25)] backdrop-blur-md transition-all hover:border-[#38bdf8] hover:shadow-[0_0_16px_rgba(14,165,233,0.35)]"
         >
-          {/* Ícone de brilho em verde vibrante */}
-          <Sparkles className="h-3.5 w-3.5 text-[#34d399] shrink-0" />
+          {/* Ícone de brilho em azul celeste vibrante */}
+          <Sparkles className="h-3.5 w-3.5 text-[#38bdf8] shrink-0" />
 
           {/* Texto com tradução */}
-          <span className="text-[11px] sm:text-xs font-bold tracking-[0.18em] uppercase text-[#a7f3d0] font-mono leading-none">
+          <span className="text-[11px] sm:text-xs font-bold tracking-[0.18em] uppercase text-[#bae6fd] font-mono leading-none">
             {betaLabel}
           </span>
         </div>
@@ -44,18 +44,18 @@ export const UserRoleBadge: React.FC<UserRoleBadgeProps> = ({
     );
   }
 
-  // Selo Roxo para Conta Normal
+  // Selo Azul para Conta Normal
   return (
     <div className={`inline-flex items-center select-none ${className}`}>
       <div
         id="user-role-badge-normal"
-        className="inline-flex items-center gap-2 px-3 py-1 sm:px-3.5 sm:py-1 rounded-full bg-gradient-to-r from-[#1c0a36] via-[#100520] to-[#2c0e52] border border-[#a855f7] shadow-[0_0_12px_rgba(168,85,247,0.25)] backdrop-blur-md transition-all hover:border-[#c084fc] hover:shadow-[0_0_16px_rgba(168,85,247,0.35)]"
+        className="inline-flex items-center gap-2 px-3 py-1 sm:px-3.5 sm:py-1 rounded-full bg-gradient-to-r from-[#081b2e] via-[#040e18] to-[#0b243b] border border-[#3b82f6] shadow-[0_0_12px_rgba(59,130,246,0.25)] backdrop-blur-md transition-all hover:border-[#60a5fa] hover:shadow-[0_0_16px_rgba(59,130,246,0.35)]"
       >
-        {/* Ícone de brilho em lavanda / roxo vibrante */}
-        <Sparkles className="h-3.5 w-3.5 text-[#c084fc] shrink-0" />
+        {/* Ícone de brilho em azul real vibrante */}
+        <Sparkles className="h-3.5 w-3.5 text-[#60a5fa] shrink-0" />
 
         {/* Texto com tradução */}
-        <span className="text-[11px] sm:text-xs font-bold tracking-[0.18em] uppercase text-[#e9d5ff] font-mono leading-none">
+        <span className="text-[11px] sm:text-xs font-bold tracking-[0.18em] uppercase text-[#dbeafe] font-mono leading-none">
           {normalLabel}
         </span>
       </div>

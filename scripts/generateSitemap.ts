@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { bibleBooks } from '../src/lib/bibleData.ts';
 
-const baseUrl = 'https://online-biblia.vercel.app';
+const baseUrl = 'https://biblia-online-app.vercel.app';
 const currentDate = new Date().toISOString().split('T')[0];
 
 const staticPages = [

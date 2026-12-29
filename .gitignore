@@ -6,3 +6,6 @@ coverage/
 *.log
 .env*
 !.env.example
+data/chat_history/
+.aistudio/
+public/assets/aistudio/

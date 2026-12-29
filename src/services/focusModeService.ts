@@ -1,10 +1,52 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { syncKeyToSupabase } from "./userSyncService";
-import { verifyBetaPermissionWithServer, getVerifiedRoleFromCache } from "./tamperProtectionService";
+import { syncPushPreferences } from "./pushService";
 
 export const FOCUS_MODE_KEY = "bible_focus_mode";
 export const FOCUS_DURATION_MS = 60 * 60 * 1000; // 1 hora em milissegundos (3600 segundos)
+
+/**
+ * Sincroniza o estado do Modo Foco com o Service Worker para silenciar notificações em segundo plano
+ */
+export const syncFocusModeToServiceWorker = (active: boolean, expiresAt: number): void => {
+  if (typeof window === "undefined" || typeof navigator === "undefined" || !("serviceWorker" in navigator)) {
+    return;
+  }
+  try {
+    const payload = { action: "setFocusMode", active, expiresAt };
+    if (navigator.serviceWorker.controller) {
+      navigator.serviceWorker.controller.postMessage(payload);
+    }
+    navigator.serviceWorker.ready
+      .then((reg) => {
+        reg.active?.postMessage(payload);
+      })
+      .catch(() => {});
+  } catch {
+    // ignora ambientes sem SW ativo
+  }
+};
+
+/**
+ * Aplica efeitos globais do Modo Foco: silenciamento de notificações da Bíblia Online (SW + Web Push no Supabase)
+ * e marcação visual discreta no documento.
+ */
+export const applyFocusModeEffects = (active: boolean, expiresAt: number): void => {
+  if (typeof document !== "undefined") {
+    document.documentElement.classList.toggle("focus-mode-active", active);
+  }
+  syncFocusModeToServiceWorker(active, expiresAt);
+  void syncPushPreferences({ focusUntil: active ? expiresAt : 0 });
+};
+
+/**
+ * Inicializa os efeitos do Modo Foco ao carregar o app
+ */
+export const initFocusModeEffects = (): void => {
+  const current = getLocalFocusModeState();
+  applyFocusModeEffects(current.active, current.expiresAt);
+};
 
 export interface FocusModeData {
   active: boolean;
@@ -66,6 +108,7 @@ export const getLocalFocusModeState = (): FocusModeState => {
         durationSeconds: 3600,
       };
       localStorage.setItem(FOCUS_MODE_KEY, JSON.stringify(expiredData));
+      applyFocusModeEffects(false, 0);
       window.dispatchEvent(new CustomEvent("bible-focus-mode-change", { detail: { ...expiredData, manual: false } }));
       saveFocusModeToServer(expiredData);
     }
@@ -125,27 +168,6 @@ export const saveFocusModeToServer = async (data: FocusModeData): Promise<void> 
  * PROTEGIDO: Validação autoritativa direta com o Supabase antes de ativar qualquer coisa.
  */
 export const enableFocusMode = async (durationMs: number = FOCUS_DURATION_MS): Promise<FocusModeState> => {
-  // 1. CHECAGEM DE SEGURANÇA AUTORITATIVA ANTI-TAMPER:
-  // Garante que o usuário tem permissão 'beta' ou 'admin' validada diretamente pelo Supabase
-  const { isAllowed } = await verifyBetaPermissionWithServer();
-  if (!isAllowed) {
-    // Se não for permitido, anula imediatamente qualquer alteração feita via DevTools
-    if (typeof localStorage !== "undefined") {
-      localStorage.removeItem(FOCUS_MODE_KEY);
-    }
-    const emptyState: FocusModeState = {
-      active: false,
-      expiresAt: 0,
-      startedAt: 0,
-      durationSeconds: 3600,
-      remainingSeconds: 0,
-    };
-    if (typeof window !== "undefined") {
-      window.dispatchEvent(new CustomEvent("bible-focus-mode-change", { detail: { ...emptyState, manual: true } }));
-    }
-    throw new Error("Acesso não autorizado: o Modo Foco é restrito a contas autorizadas em fase Beta.");
-  }
-
   const now = Date.now();
   const expiresAt = now + durationMs;
   const durationSeconds = Math.floor(durationMs / 1000);
@@ -167,6 +189,7 @@ export const enableFocusMode = async (durationMs: number = FOCUS_DURATION_MS): P
   };
 
   if (typeof window !== "undefined") {
+    applyFocusModeEffects(true, expiresAt);
     window.dispatchEvent(new CustomEvent("bible-focus-mode-change", { detail: state }));
   }
 
@@ -197,6 +220,7 @@ export const disableFocusMode = async (manual: boolean = true): Promise<FocusMod
   };
 
   if (typeof window !== "undefined") {
+    applyFocusModeEffects(false, 0);
     window.dispatchEvent(new CustomEvent("bible-focus-mode-change", { detail: { ...state, manual } }));
   }
 
@@ -213,20 +237,6 @@ export const disableFocusMode = async (manual: boolean = true): Promise<FocusMod
  */
 export const syncFocusModeWithServer = async (): Promise<FocusModeState> => {
   try {
-    const { isAllowed } = await verifyBetaPermissionWithServer();
-    if (!isAllowed) {
-      if (typeof localStorage !== "undefined") {
-        localStorage.removeItem(FOCUS_MODE_KEY);
-      }
-      return {
-        active: false,
-        expiresAt: 0,
-        startedAt: 0,
-        durationSeconds: 3600,
-        remainingSeconds: 0,
-      };
-    }
-
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return getLocalFocusModeState();
 
@@ -269,6 +279,7 @@ export const syncFocusModeWithServer = async (): Promise<FocusModeState> => {
           durationSeconds: serverData.durationSeconds || 3600,
         };
         localStorage.setItem(FOCUS_MODE_KEY, JSON.stringify(activeData));
+        applyFocusModeEffects(true, activeData.expiresAt);
         window.dispatchEvent(new CustomEvent("bible-focus-mode-change", { detail: activeData }));
         return {
           ...activeData,

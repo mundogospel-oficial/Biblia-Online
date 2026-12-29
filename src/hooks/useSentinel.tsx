@@ -4,7 +4,6 @@ import { getLocalBan, reportBanToSupabase, checkIsBannedInSupabase, SecurityBanR
 import { isSupabaseConfigured } from "@/integrations/supabase/client";
 import { SentinelSecurityOverlay } from "@/components/SentinelSecurityOverlay";
 import { BotChallengeModal } from "@/components/BotChallengeModal";
-import { toast } from "sonner";
 
 export function useSentinel(config: any = {}) {
   const sentinelRef = useRef<any>(null);
@@ -23,14 +22,12 @@ export function useSentinel(config: any = {}) {
   const [isExtensionDetected, setIsExtensionDetected] = useState<boolean>(false);
   const [extensionReasons, setExtensionReasons] = useState<string[]>([]);
 
-  const handleUnblockBot = useCallback((token: string) => {
-    console.log("[Sentinel] Desbloqueio de bot concluído com sucesso via Cloudflare:", token);
+  const handleUnblockBot = useCallback((_token: string) => {
     setIsBotBlocked(false);
     if (typeof window !== "undefined") {
       localStorage.removeItem("sentinel_bot_blocked");
     }
     sentinelRef.current?.resetBotScore?.();
-    toast.success("Verificação concluída! O bloqueio de bot foi removido com sucesso.");
   }, []);
 
   const handleBlock = useCallback(async (info: any) => {
@@ -100,8 +97,8 @@ export function useSentinel(config: any = {}) {
 
     window.addEventListener("sentinel-block-change", handleBlockChange);
 
-    if (typeof window !== "undefined") {
-      // Comando manual para ativar o bloqueio e registrar no Supabase
+    if (typeof window !== "undefined" && import.meta.env.DEV) {
+      // Comando manual apenas em ambiente de desenvolvimento
       (window as any).testSentinelBlock = (reason = "Tentativa de invasão ou script suspeito detectado pelo Sentinel") => {
         const testRecord: SecurityBanRecord = {
           fingerprint: sentinelRef.current?.lastFingerprint || "HASH_TEST_0x" + Math.floor(Math.random() * 0xFFFFFF).toString(16),
@@ -149,13 +146,9 @@ export function useSentinel(config: any = {}) {
             localStorage.setItem("sentinel_bot_blocked", "true");
           }
         },
-        onExtensionDetected: (extCheck: any) => {
-          if (extCheck.detected) {
-            setIsExtensionDetected(true);
-            setExtensionReasons(extCheck.reasons || []);
-          } else {
-            setIsExtensionDetected(false);
-          }
+        onExtensionDetected: () => {
+          setIsExtensionDetected(false);
+          setExtensionReasons([]);
         },
         ...config,
       });

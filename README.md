@@ -1,73 +1,52 @@
-# Welcome to your Lovable project
+# Bíblia Online - AI Studio Build
 
-## Project info
+## Informações do Projeto
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+Aplicação desenvolvida e mantida via **Google AI Studio Build**.
 
-## How can I edit this code?
+## Como executar o projeto localmente?
 
-There are several ways of editing your application.
-
-**Use Lovable**
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+1. **Requisitos**: Node.js & npm instalados.
+2. **Passos de Instalação e Execução**:
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+# Passo 1: Instale as dependências necessárias
+npm install
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+# Passo 2: Inicie o servidor de desenvolvimento
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+## Tecnologias Utilizadas
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+- **Vite** & **TypeScript**
+- **React** & **Tailwind CSS**
+- **Express / Node.js** (API Backend / Serverless)
+- **Supabase** (Autenticação, Banco de Dados PostgreSQL & Edge Functions)
+- **Google Gemini API** (IA Bíblica)
 
-**Use GitHub Codespaces**
+## Estrutura do Projeto
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+- `server.ts` — Servidor Express (API de IA, tradução bilíngue, geração de imagens e proxy seguro) + middleware Vite em desenvolvimento
+- `api/` — Ponto de entrada serverless para deploy
+- `src/pages/` — Páginas principais (Leitor, IA Bíblica, Criar Imagens, Devocional, Busca, Favoritos, Conta)
+- `src/components/` — Componentes de interface, segurança, biometria, mapas e planos de leitura (`ui/` contém apenas os primitivos ativos)
+- `src/services/` — Integrações de API, sincronização de dados, cotas de uso, notificações e biometria
+- `src/contexts/` — Contextos globais de autenticação e idioma
+- `src/hooks/` — Hooks reutilizáveis (voz, PWA, mobile, toast, segurança)
+- `src/lib/` — Dados bíblicos, utilitários e camada de segurança (`src/lib/security/`)
+- `src/data/` — Catálogos estáticos (mapas bíblicos, situações e fundos temáticos)
+- `src/integrations/supabase/` — Cliente e tipagens do Supabase
+- `src/test/` — Testes automatizados com Vitest
+- `supabase/` — Migrações SQL, agendamento de notificações e Edge Function `daily-verse-push`
+- `public/` — Ativos públicos, ícones PWA, manifestos e Service Workers
 
-## What technologies are used for this project?
+## Como realizar o Build e Implantação?
 
-This project is built with:
+Para gerar os arquivos otimizados de produção:
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+```sh
+npm run build
+```
 
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+A implantação é gerenciada diretamente pelo ambiente do **Google AI Studio**.

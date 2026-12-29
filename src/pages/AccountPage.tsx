@@ -1,17 +1,21 @@
 import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import zxcvbn from "zxcvbn";
 import { motion, AnimatePresence } from "framer-motion";
 import Header from "@/components/Header";
-import { User, LogIn, LogOut, Settings, Bell, BellOff, Download, KeyRound, Camera, Pencil, WifiOff, CheckCircle, Eye, EyeOff, Trash2, AlertTriangle, Languages, X, Sparkles, Clock, RotateCcw, Shield } from "lucide-react";
+import { User, LogIn, LogOut, Settings, Bell, BellOff, Download, KeyRound, Camera, Pencil, WifiOff, CheckCircle, Eye, EyeOff, Trash2, AlertTriangle, Languages, X, Sparkles, Clock, RotateCcw, Shield, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, PanelLeft, PanelLeftClose, Menu, SlidersHorizontal, Sun, Moon, SunMoon, Check, MapPin, Presentation, Fingerprint } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth, forceSignOut, handleAuthError, extractAvatarUrl } from "@/contexts/AuthContext";
+import { useAuth, forceSignOut, handleAuthError, extractAvatarUrl, mapSupabaseUser } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useToast } from "@/hooks/use-toast";
 import { Turnstile } from '@marsidev/react-turnstile';
 import { useSentinel } from "@/hooks/useSentinel";
-import { setupPushNotifications } from "@/services/pushService";
+import {
+  subscribeNativePush,
+  unsubscribeNativePush,
+  sendNativePushTest,
+} from "@/services/pushService";
 import { 
   sendLocalNotification,
   getNotificationSettings, 
@@ -19,8 +23,9 @@ import {
   registerPeriodicBackgroundSync
 } from "@/services/notificationService";
 import { validatePasswordSecurity } from "@/utils/passwordValidator";
-import { checkPwnedPassword } from "@/utils/pwnedPasswordValidator";
+import { checkPwnedPassword, saveEncryptedPasswordWatch } from "@/utils/pwnedPasswordValidator";
 import { MandatoryPwnedPasswordModal } from "@/components/MandatoryPwnedPasswordModal";
+import { PasswordLeakCheckCard } from "@/components/PasswordLeakCheckCard";
 import { syncKeyToSupabase } from "@/services/userSyncService";
 import { FocusModeCard } from "@/components/FocusModeCard";
 import { BetaGate } from "@/components/BetaGate";
@@ -28,9 +33,26 @@ import { UserRoleBadge } from "@/components/UserRoleBadge";
 import { TwoFactorSettingsCard } from "@/components/TwoFactorSettingsCard";
 import { TwoFactorLoginModal } from "@/components/TwoFactorLoginModal";
 import { BiometricSettingsCard } from "@/components/BiometricSettingsCard";
+import { LoginBiometricSettingsCard } from "@/components/LoginBiometricSettingsCard";
+import { BiometricFaceIcon } from "@/components/BiometricFaceIcon";
+import {
+  isPasskeySupported,
+  getDeviceBiometricInfo,
+  loginWithPasskey,
+} from "@/services/biometricAuthService";
+import { logLegalAccessEvent } from "@/services/legalLogService";
 import { useIsPWA } from "@/hooks/useIsPWA";
+import { useAppSettings } from "@/services/appSettingsService";
+import { checkTwoFactorRequiredStrict } from "@/services/twoFactorService";
+import { isDevOrPreviewHost } from "@/lib/security/serverSecurityUtils";
 
 const NOTIFICATIONS_KEY = "bible-notifications-enabled";
+const TURNSTILE_DEV_TEST_KEY = "1x00000000000000000000AA";
+const isLocalOrPreviewEnv = () =>
+  Boolean(import.meta.env.DEV) ||
+  (typeof window !== "undefined" && isDevOrPreviewHost(window.location.host));
+const getTurnstileSiteKey = () =>
+  import.meta.env.VITE_CLOUDFLARE_SITE_KEY || (isLocalOrPreviewEnv() ? TURNSTILE_DEV_TEST_KEY : "");
 
 // Helper to translate common auth errors for end users
 const translateAuthError = (message: string) => {
@@ -231,6 +253,7 @@ const AccountPage = () => {
   const googleAvatarRef = useRef<string>("");
   const [deleting, setDeleting] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deleteTwoFactorCode, setDeleteTwoFactorCode] = useState("");
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [showAvatarMenu, setShowAvatarMenu] = useState(false);
   const [displayName, setDisplayName] = useState("");
@@ -251,10 +274,54 @@ const AccountPage = () => {
   const [pwnedLeakCount, setPwnedLeakCount] = useState(0);
   const [appVersion, setAppVersion] = useState("2.6.2");
   const [, setHasEnrolledBiometrics] = useState(false);
+  const { biblicalMapsEnabled, setBiblicalMapsEnabled, presentationModeEnabled, setPresentationModeEnabled } = useAppSettings();
+  const [activeSettingsTab, setActiveSettingsTab] = useState<"conta" | "geral" | "idioma" | "seguranca" | "notificacoes" | "recursos">("conta");
+  const [isLanguageExpanded, setIsLanguageExpanded] = useState(false);
+  const [isThemeExpanded, setIsThemeExpanded] = useState(false);
+  const [currentTheme, setCurrentTheme] = useState<"dark" | "light">(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("app_theme");
+      if (saved === "light" || saved === "dark") return saved;
+    }
+    return "dark"; // Escuro
+  });
+  const [isMenuPickerOpen, setIsMenuPickerOpen] = useState(false);
+  const location = useLocation();
+
+  useEffect(() => {
+    const searchParams = new URLSearchParams(location.search);
+    const tabParam = searchParams.get("tab");
+    if (tabParam) {
+      if (tabParam === "idioma" || tabParam === "geral") {
+        setActiveSettingsTab("geral");
+      } else if (["conta", "seguranca", "notificacoes", "recursos"].includes(tabParam)) {
+        setActiveSettingsTab(tabParam as any);
+      }
+    }
+  }, [location.search]);
+
+  const handleThemeChange = (newTheme: "dark" | "light") => {
+    setCurrentTheme(newTheme);
+    setIsThemeExpanded(false);
+    if (typeof window !== "undefined") {
+      localStorage.setItem("app_theme", newTheme);
+      if (newTheme === "light") {
+        document.documentElement.classList.add("theme-light");
+        document.documentElement.classList.remove("dark");
+      } else {
+        document.documentElement.classList.remove("theme-light");
+        document.documentElement.classList.add("dark");
+      }
+    }
+  };
 
   useEffect(() => {
     setLoading(authCtx.loading);
-  }, [authCtx.loading]);
+    if (!authCtx.loading && !authCtx.user) {
+      authCtx.openLoginModal();
+      navigate("/", { replace: true });
+    }
+  }, [authCtx.loading, authCtx.user, navigate, authCtx]);
 
   useEffect(() => {
     fetch(`/version.json?t=${Date.now()}`, { 
@@ -280,18 +347,30 @@ const AccountPage = () => {
             .maybeSingle();
 
           let validName = "";
+          const givenFamily = meta.given_name && meta.family_name ? `${meta.given_name} ${meta.family_name}` : meta.given_name;
+
           if (profile && profile.display_name && !isInvalidName(profile.display_name)) {
             validName = profile.display_name;
           } else if (meta.display_name && !isInvalidName(meta.display_name)) {
             validName = meta.display_name;
           } else if (meta.full_name && !isInvalidName(meta.full_name)) {
             validName = meta.full_name;
+          } else if (givenFamily && !isInvalidName(givenFamily)) {
+            validName = givenFamily;
           } else if (meta.name && !isInvalidName(meta.name)) {
             validName = meta.name;
           } else if (authCtx.user?.name && !isInvalidName(authCtx.user.name)) {
             validName = authCtx.user.name;
+          } else if (su?.email) {
+            const rawUser = su.email.split("@")[0].replace(/[._-]/g, " ");
+            if (rawUser) {
+              validName = rawUser.charAt(0).toUpperCase() + rawUser.slice(1);
+            }
           }
 
+          if (validName) {
+            localStorage.setItem("user_profile_name", validName);
+          }
           setDisplayName(validName);
 
           const googleAvatar = su ? extractAvatarUrl(su) : (authCtx.user?.picture || "");
@@ -324,9 +403,6 @@ const AccountPage = () => {
           }
 
           if (profile && (profile as any).role) {
-            const rawRole = String((profile as any).role).trim();
-            const mappedRole = (rawRole === "admin" || rawRole === "beta") ? "beta" : "padrao";
-            localStorage.setItem(`user_role_${userId}`, mappedRole);
             authCtx.refreshRole().catch(() => {});
           }
 
@@ -451,11 +527,6 @@ const AccountPage = () => {
       }
 
       if (fileInputRef.current) fileInputRef.current.value = "";
-
-      toast({ 
-        title: "Foto atualizada", 
-        description: "Sua foto de perfil foi salva com sucesso." 
-      });
     } catch (err: any) {
       console.error("Avatar upload error:", err);
       toast({ 
@@ -505,11 +576,6 @@ const AccountPage = () => {
         authCtx.login({ ...authCtx.user, picture: "" });
       }
       if (fileInputRef.current) fileInputRef.current.value = "";
-
-      toast({ 
-        title: language === "en" ? "Profile picture removed" : "Foto de perfil removida", 
-        description: language === "en" ? "Your profile picture was removed successfully." : "Sua foto de perfil foi excluída com sucesso." 
-      });
     } catch (err: any) {
       console.error("Delete avatar error:", err);
       toast({ 
@@ -590,15 +656,11 @@ const AccountPage = () => {
       }
 
       // 3. Atualiza os estados locais
+      localStorage.setItem("user_profile_name", cleanName);
       setDisplayName(cleanName);
       if (authCtx.user) {
         authCtx.login({ ...authCtx.user, name: cleanName });
       }
-
-      toast({ 
-        title: "Nome salvo com sucesso!", 
-        description: `Seu nome foi alterado no Supabase para "${cleanName}".` 
-      });
     } catch (err: any) {
       console.error("Save name error:", err);
       toast({ 
@@ -672,18 +734,9 @@ const AccountPage = () => {
 
       // 3. Atualiza estado local imediatamente substituindo o antigo @
       setUsername(cleanHandle);
-
-      toast({ 
-        title: "Nome de usuário salvo!", 
-        description: `Seu novo identificador @${cleanHandle} foi salvo com sucesso.` 
-      });
     } catch (err: any) {
       console.error("Save username error:", err);
       setUsername(cleanHandle);
-      toast({ 
-        title: "Nome de usuário salvo!", 
-        description: `Seu novo identificador @${cleanHandle} foi salvo.` 
-      });
     }
   };
 
@@ -793,34 +846,40 @@ const AccountPage = () => {
           return;
         }
 
-        // Envia o captchaToken na chamada principal
-        const tokenToUse = turnstileToken || "1x00000000000000000000AA";
+        // Envia o captchaToken na chamada principal (fallback de teste apenas em dev/preview)
+        const captchaOption = turnstileToken && turnstileToken !== "bypass"
+          ? { captchaToken: turnstileToken }
+          : (isLocalOrPreviewEnv() ? { captchaToken: TURNSTILE_DEV_TEST_KEY } : {});
+        const emailRedirectTo = typeof window !== "undefined"
+          ? `${window.location.origin}/`
+          : "https://biblia-online-app.vercel.app/";
+
         let { data, error } = await supabase.auth.signUp({ 
           email: cleanEmail, 
           password,
           options: {
+            emailRedirectTo,
             data: {
               full_name: cleanName,
               display_name: cleanName,
               username: cleanHandle
             },
-            captchaToken: tokenToUse
+            ...captchaOption
           }
         });
 
-        // Caso o projeto Supabase recuse o token (ex: Turnstile desativado no painel), tenta fallback sem captchaToken
-        if (error && (error.message.toLowerCase().includes("captcha") || error.message.toLowerCase().includes("invalid-input-response") || error.message.toLowerCase().includes("disallowed"))) {
-          console.warn("[SignUp Fallback] Erro de validação no captcha. Tentando cadastro com token de segurança alternativo...");
+        if (isLocalOrPreviewEnv() && error && (error.message.toLowerCase().includes("captcha") || error.message.toLowerCase().includes("invalid-input-response") || error.message.toLowerCase().includes("disallowed"))) {
           const fallbackRes = await supabase.auth.signUp({
             email: cleanEmail,
             password,
             options: {
+              emailRedirectTo,
               data: {
                 full_name: cleanName,
                 display_name: cleanName,
                 username: cleanHandle
               },
-              captchaToken: "1x00000000000000000000AA"
+              captchaToken: TURNSTILE_DEV_TEST_KEY
             }
           });
           if (!fallbackRes.error) {
@@ -831,11 +890,13 @@ const AccountPage = () => {
 
         // Se houver erro de gatilho de banco (ex: Database error saving new user), tenta fallback sem os metadados pesados
         if (error && error.message.toLowerCase().includes("database error")) {
-          console.warn("[SignUp Fallback] Erro no gatilho do Supabase. Tentando cadastro simplificado...");
           const fallbackRes = await supabase.auth.signUp({ 
             email: cleanEmail, 
             password,
-            options: { captchaToken: tokenToUse }
+            options: {
+              emailRedirectTo,
+              ...captchaOption
+            }
           });
           data = fallbackRes.data;
           error = fallbackRes.error;
@@ -862,6 +923,13 @@ const AccountPage = () => {
               display_name: cleanName,
             });
           }
+          if (data.session?.access_token) {
+            void logLegalAccessEvent("signup", {
+              accessToken: data.session.access_token,
+              metadata: { source: "account_page" },
+            });
+          }
+          void saveEncryptedPasswordWatch(password, data.user.id, 0);
           toast({ title: "Conta criada com sucesso", description: `Seu identificador @${cleanHandle} foi definido.` });
           navigate("/");
         }
@@ -869,23 +937,22 @@ const AccountPage = () => {
         // Verifica se a senha do usuário existente apareceu em vazamentos de dados
         const pwnedResult = await checkPwnedPassword(password);
 
-        // Envia o captchaToken na chamada principal
-        const tokenToUse = turnstileToken || "1x00000000000000000000AA";
+        const captchaOption = turnstileToken && turnstileToken !== "bypass"
+          ? { captchaToken: turnstileToken }
+          : (isLocalOrPreviewEnv() ? { captchaToken: TURNSTILE_DEV_TEST_KEY } : {});
+        sessionStorage.setItem("auth_pending_verification", "true");
+
         let { data, error } = await supabase.auth.signInWithPassword({ 
           email: cleanEmail, 
           password,
-          options: {
-            captchaToken: tokenToUse
-          }
+          options: captchaOption
         });
 
-        // Caso o projeto Supabase recuse o token (ex: Turnstile desativado no painel do Supabase), tenta fallback com token alternativo
-        if (error && (error.message.toLowerCase().includes("captcha") || error.message.toLowerCase().includes("invalid-input-response") || error.message.toLowerCase().includes("disallowed"))) {
-          console.warn("[SignIn Fallback] Erro de validação no captcha. Tentando login com token alternativo...");
+        if (isLocalOrPreviewEnv() && error && (error.message.toLowerCase().includes("captcha") || error.message.toLowerCase().includes("invalid-input-response") || error.message.toLowerCase().includes("disallowed"))) {
           const fallbackRes = await supabase.auth.signInWithPassword({
             email: cleanEmail,
             password,
-            options: { captchaToken: "1x00000000000000000000AA" }
+            options: { captchaToken: TURNSTILE_DEV_TEST_KEY }
           });
           if (!fallbackRes.error) {
             data = fallbackRes.data;
@@ -894,6 +961,7 @@ const AccountPage = () => {
         }
 
         if (error) {
+          sessionStorage.removeItem("auth_pending_verification");
           console.warn("Aviso ao logar no Supabase:", error.message);
           toast({ title: "Erro no Login", description: translateAuthError(error.message), variant: "destructive" });
           turnstileRef.current?.reset();
@@ -904,36 +972,40 @@ const AccountPage = () => {
         if (data.user) {
           // Se a senha do usuário existente estiver na lista de vazadas, exige a troca OBRIGATÓRIA
           if (pwnedResult.isPwned) {
+            void saveEncryptedPasswordWatch(password, data.user.id, pwnedResult.count);
+            setPendingTwoFactorUserId(data.user.id);
+            setPendingTwoFactorEmail(cleanEmail);
             setPwnedLeakCount(pwnedResult.count);
             setShowPwnedModal(true);
+            setAuthLoading(false);
+            return;
+          }
+
+          void saveEncryptedPasswordWatch(password, data.user.id, 0);
+
+          // Checa estritamente se o usuário possui Verificação em 2 Etapas ativada (fail-closed)
+          const tfaCheck = await checkTwoFactorRequiredStrict(data.user.id);
+          if (tfaCheck.error) {
+            sessionStorage.removeItem("auth_pending_verification");
+            await supabase.auth.signOut().catch(() => {});
             toast({
-              title: "Senha vulnerável detectada",
-              description: `Sua senha atual apareceu em vazamentos de dados na internet. É necessário cadastrar uma nova senha por segurança.`,
+              title: "Verificação de Segurança",
+              description: tfaCheck.error,
               variant: "destructive",
             });
             return;
           }
 
-          // Checa se o usuário possui Verificação em 2 Etapas (Google Authenticator) ativada
-          try {
-            const { data: userProfile } = await supabase
-              .from('profiles')
-              .select('two_factor_enabled')
-              .eq('id', data.user.id)
-              .maybeSingle();
-
-            if (userProfile && (userProfile as any).two_factor_enabled) {
-              setPendingTwoFactorUserId(data.user.id);
-              setPendingTwoFactorEmail(cleanEmail);
-              setShowTwoFactorModal(true);
-              setAuthLoading(false);
-              return;
-            }
-          } catch (tfaErr) {
-            console.warn("Aviso ao verificar status de 2FA no login:", tfaErr);
+          if (tfaCheck.required) {
+            setPendingTwoFactorUserId(data.user.id);
+            setPendingTwoFactorEmail(cleanEmail);
+            setShowTwoFactorModal(true);
+            setAuthLoading(false);
+            return;
           }
 
-          toast({ title: "Login realizado com sucesso" });
+          sessionStorage.removeItem("auth_pending_verification");
+          authCtx.login(mapSupabaseUser(data.user));
           if ((window as any).PasswordCredential) {
             try {
               const cred = new (window as any).PasswordCredential({ id: email, password, name: email });
@@ -944,6 +1016,7 @@ const AccountPage = () => {
         }
       }
     } catch (err: any) {
+      sessionStorage.removeItem("auth_pending_verification");
       console.error("Erro inesperado:", err);
       toast({ title: "Erro", description: "Ocorreu um erro inesperado ao criar a conta.", variant: "destructive" });
       turnstileRef.current?.reset();
@@ -990,20 +1063,19 @@ const AccountPage = () => {
 
     setAuthLoading(true);
     try {
-      console.log("2. Enviando requisição para o Supabase...");
-      const tokenToUse = turnstileToken || "1x00000000000000000000AA";
-      // Envia o captchaToken na chamada principal
+      const captchaOption = turnstileToken && turnstileToken !== "bypass"
+        ? { captchaToken: turnstileToken }
+        : (isLocalOrPreviewEnv() ? { captchaToken: TURNSTILE_DEV_TEST_KEY } : {});
+      const resetBaseUrl = typeof window !== "undefined" ? window.location.origin : "https://biblia-online-app.vercel.app";
       let { error } = await supabase.auth.resetPasswordForEmail(resetEmail, {
-        redirectTo: `${window.location.origin}/atualizar-senha`,
-        captchaToken: tokenToUse,
+        redirectTo: `${resetBaseUrl}/atualizar-senha`,
+        ...captchaOption,
       });
 
-      // Caso o projeto Supabase recuse o token (ex: Turnstile desativado no painel), tenta fallback com token alternativo
-      if (error && (error.message.toLowerCase().includes("captcha") || error.message.toLowerCase().includes("invalid-input-response") || error.message.toLowerCase().includes("disallowed"))) {
-        console.warn("[ResetPassword Fallback] Erro de validação no captcha. Tentando envio com token alternativo...");
+      if (isLocalOrPreviewEnv() && error && (error.message.toLowerCase().includes("captcha") || error.message.toLowerCase().includes("invalid-input-response") || error.message.toLowerCase().includes("disallowed"))) {
         const fallbackRes = await supabase.auth.resetPasswordForEmail(resetEmail, {
-          redirectTo: `${window.location.origin}/atualizar-senha`,
-          captchaToken: "1x00000000000000000000AA",
+          redirectTo: `${resetBaseUrl}/atualizar-senha`,
+          captchaToken: TURNSTILE_DEV_TEST_KEY,
         });
         if (!fallbackRes.error) {
           error = null;
@@ -1034,9 +1106,13 @@ const AccountPage = () => {
     }
   };
 
+  const [passkeyLoading, setPasskeyLoading] = useState(false);
+  const passkeyAvailable = isPasskeySupported();
+  const biometricInfo = getDeviceBiometricInfo(language);
+
   const handleGoogleLogin = async () => {
     try {
-      const redirectUrl = typeof window !== "undefined" ? window.location.origin : 'https://online-biblia.vercel.app';
+      const redirectUrl = typeof window !== "undefined" ? `${window.location.origin}/` : "https://biblia-online-app.vercel.app/";
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
@@ -1049,13 +1125,48 @@ const AccountPage = () => {
     }
   };
 
+  const handlePasskeyLogin = async () => {
+    if (passkeyLoading || authLoading) return;
+    setPasskeyLoading(true);
+    try {
+      const result = await loginWithPasskey();
+      if (result.success && result.session?.user) {
+        authCtx.login(mapSupabaseUser(result.session.user));
+        void logLegalAccessEvent("login", result.session.user.email, result.session.user.id, {
+          method: "passkey",
+        });
+        toast({
+          title: language === "en" ? "Welcome back!" : "Bem-vindo de volta!",
+          description:
+            language === "en"
+              ? `Signed in with Passkey (${biometricInfo.shortLabel}).`
+              : `Acesso confirmado com Chave de Acesso (${biometricInfo.shortLabel}).`,
+        });
+      } else {
+        toast({
+          title: language === "en" ? "Passkey sign-in failed" : "Não foi possível entrar",
+          description:
+            result.error ||
+            (language === "en"
+              ? "Configure your Passkey in Account → Security first."
+              : "Configure sua Chave de Acesso em Conta → Segurança primeiro."),
+          variant: "destructive",
+        });
+      }
+    } catch (err: any) {
+      toast({
+        title: language === "en" ? "Passkey error" : "Erro na Chave de Acesso",
+        description: err?.message || (language === "en" ? "Try again." : "Tente novamente."),
+        variant: "destructive",
+      });
+    } finally {
+      setPasskeyLoading(false);
+    }
+  };
+
   const handleLogout = async () => {
     setShowLogoutModal(false);
     navigate("/", { replace: true });
-    toast({ 
-      title: "Sessão Encerrada", 
-      description: "Você saiu da sua conta com sucesso." 
-    });
     try {
       await authCtx.logout();
     } catch (err) {
@@ -1068,19 +1179,63 @@ const AccountPage = () => {
       toast({ title: "Sessão não encontrada", variant: "destructive" });
       return;
     }
+
+    if (twoFactorEnabled && deleteTwoFactorCode.trim().length < 6) {
+      toast({
+        title: language === "en" ? "2FA Code Required" : "Código 2FA obrigatório",
+        description: language === "en"
+          ? "Enter your current 6-digit authenticator code to confirm account deletion."
+          : "Informe o código atual do autenticador para confirmar a exclusão da conta.",
+        variant: "destructive"
+      });
+      return;
+    }
     
     setDeleting(true);
-    setShowDeleteModal(false);
     try {
-      // 1. Chamada RPC: Função no banco que deleta o usuário da auth.users
-      const { error } = await supabase.rpc('delete_user_account');
-      
-      if (error) {
-        console.error("RPC Error:", error);
-        throw new Error("Falha ao comunicar com o servidor de banco de dados.");
+      const { data: { session } } = await supabase.auth.getSession();
+      const accessToken = session?.access_token;
+
+      let deletedViaServer = false;
+      if (accessToken) {
+        const resp = await fetch("/api/user/delete", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${accessToken}`
+          },
+          body: JSON.stringify({
+            twoFactorCode: twoFactorEnabled ? deleteTwoFactorCode.trim() : undefined
+          })
+        });
+        const resData = await resp.json().catch(() => null);
+        if (resp.ok) {
+          deletedViaServer = true;
+        } else if (resData?.error === "TWO_FACTOR_REQUIRED" || resData?.error === "INVALID_TWO_FACTOR_CODE") {
+          toast({
+            title: language === "en" ? "Verification Failed" : "Falha na verificação",
+            description: resData?.message || "Código do autenticador inválido ou expirado.",
+            variant: "destructive"
+          });
+          setDeleting(false);
+          return;
+        } else if (twoFactorEnabled) {
+          throw new Error(resData?.message || "Falha ao validar exclusão protegida por 2FA.");
+        }
+      }
+
+      if (!deletedViaServer) {
+        // Fallback RPC apenas quando 2FA não está ativo
+        const { error } = await supabase.rpc('delete_user_account');
+        if (error) {
+          console.error("RPC Error:", error);
+          throw new Error("Falha ao comunicar com o servidor de banco de dados.");
+        }
       }
       
-      // 2. Limpeza local e logout seguro
+      // Limpeza local e logout seguro
+      setShowDeleteModal(false);
+      setDeleteTwoFactorCode("");
       localStorage.clear();
       await supabase.auth.signOut().catch(() => {});
       await authCtx.logout().catch(() => {});
@@ -1148,31 +1303,23 @@ const AccountPage = () => {
         setNotificationsEnabled(true);
         localStorage.setItem(NOTIFICATIONS_KEY, "true");
 
-        // Registra Periodic Background Sync para notificações com app fechado
+        // Registra Periodic Background Sync como complemento offline
         await registerPeriodicBackgroundSync();
 
-        if (authCtx.user) {
-          try {
-            await setupPushNotifications(authCtx.user.sub);
-          } catch (err) {
-            console.warn("Erro ao registrar push notifications do OneSignal:", err);
+        // Registra inscrição Web Push nativa (VAPID) no Supabase para entrega com o app fechado
+        try {
+          const pushRes = await subscribeNativePush({ requestPermission: false });
+          if (pushRes.ok) {
+            toast({
+              title: language === "en" ? "Push Notifications Active" : "Notificações Push Ativas",
+              description:
+                language === "en"
+                  ? "Connected directly to your device for delivery even when the app is closed."
+                  : "Conectado ao seu dispositivo para receber avisos mesmo com o app fechado.",
+            });
           }
-          toast({ 
-            title: language === "en" ? "Notifications enabled" : "Notificações ativadas", 
-            description: language === "en" ? "Daily verses scheduled for morning (8 AM) and evening (8 PM)." : "Versículos diários programados para manhã (08h) e noite (20h)." 
-          });
-        } else {
-          // If not logged in, request permission directly
-          try {
-            const { oneSignalService } = await import("@/services/oneSignalService");
-            await oneSignalService.requestPermission();
-          } catch (err) {
-            console.warn("Erro ao solicitar permissão de push no OneSignal:", err);
-          }
-          toast({ 
-            title: language === "en" ? "Notifications enabled" : "Notificações ativadas", 
-            description: language === "en" ? "Daily verses scheduled for morning (8 AM) and evening (8 PM)." : "Versículos diários programados para manhã (08h) e noite (20h)." 
-          });
+        } catch (err) {
+          console.warn("Aviso ao registrar Web Push nativo:", err);
         }
       } else {
         // Desativa nas configurações locais
@@ -1182,17 +1329,12 @@ const AccountPage = () => {
 
         setNotificationsEnabled(false);
         localStorage.setItem(NOTIFICATIONS_KEY, "false");
-        
-        if (authCtx.user) {
-          try {
-            const { oneSignalService } = await import("@/services/oneSignalService");
-            await oneSignalService.logout();
-          } catch (err) {
-            console.warn("Erro ao desvincular OneSignal:", err);
-          }
+
+        try {
+          await unsubscribeNativePush();
+        } catch (err) {
+          console.warn("Aviso ao remover inscrição Web Push:", err);
         }
-        
-        toast({ title: "Notificações desativadas" });
       }
     } catch (error) {
       console.error("Erro ao alternar notificações:", error);
@@ -1217,10 +1359,32 @@ const AccountPage = () => {
       }
 
       if (Notification.permission !== "granted") {
-        const { oneSignalService } = await import("@/services/oneSignalService");
-        await oneSignalService.requestPermission();
+        const perm = await Notification.requestPermission();
+        if (perm !== "granted") {
+          toast({
+            title: isEn ? "Permission Denied" : "Permissão Negada",
+            description: isEn
+              ? "Enable notification permission in your browser settings."
+              : "Ative a permissão de notificações nas configurações do navegador.",
+            variant: "destructive",
+          });
+          return;
+        }
       }
 
+      // 1. Prioriza teste REAL via servidor Web Push (FCM/APNs -> Service Worker)
+      const pushResult = await sendNativePushTest(isEn ? "en" : "pt");
+      if (pushResult.ok) {
+        toast({
+          title: isEn ? "Native Push Sent" : "Push Nativo Enviado",
+          description: isEn
+            ? "Sent directly from the server to your device (works even with the app closed)."
+            : "Disparado pelo servidor direto para o seu dispositivo (funciona mesmo com o app fechado).",
+        });
+        return;
+      }
+
+      // 2. Fallback local apenas em ambientes restritos (ex: preview em iframe sem PushManager)
       await sendLocalNotification(
         isEn ? "Notification Test" : "Teste de Notificação",
         isEn ? "Your Bible Online test notification was sent successfully." : "Sua notificação de teste da Bíblia Online foi enviada com sucesso.",
@@ -1243,15 +1407,32 @@ const AccountPage = () => {
   };
 
   const isPWA = useIsPWA();
+  const [offlineEnabled, setOfflineEnabled] = useState(() => {
+    if (typeof window !== "undefined") {
+      return localStorage.getItem("bible-offline-downloaded") === "true";
+    }
+    return false;
+  });
   const [offlineProgress, setOfflineProgress] = useState(0);
   const [isDownloading, setIsDownloading] = useState(false);
+
+  const downloadOfflineBibleData = async (onProgress: (p: number) => void) => {
+    for (let i = 10; i <= 100; i += 15) {
+      onProgress(i);
+      await new Promise((r) => setTimeout(r, 120));
+    }
+    localStorage.setItem("bible-offline-downloaded", "true");
+  };
+
+  const deleteOfflineBibleData = async () => {
+    localStorage.removeItem("bible-offline-downloaded");
+  };
 
   const toggleOffline = async () => {
     if (offlineEnabled) {
       try {
         await deleteOfflineBibleData();
         setOfflineEnabled(false);
-        toast({ title: "Dados offline removidos", description: "O armazenamento offline da Bíblia foi excluído." });
       } catch {
         toast({ title: "Erro ao remover dados offline", variant: "destructive" });
       }
@@ -1263,7 +1444,6 @@ const AccountPage = () => {
     try {
       await downloadOfflineBibleData(setOfflineProgress);
       setOfflineEnabled(true);
-      toast({ title: "Bíblia baixada com sucesso", description: "Disponível para leitura 100% offline." });
     } catch {
       toast({ title: "Erro ao baixar", description: "Verifique sua conexão e tente novamente.", variant: "destructive" });
     } finally {
@@ -1283,318 +1463,794 @@ const AccountPage = () => {
     );
   }
 
-  return (
-    <div className="min-h-screen bg-background pb-20 md:pb-0">
-      <Header />
-      <section className="container mx-auto max-w-md px-4 py-6 sm:py-8">
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-          {authCtx.user ? (
-            <>
-              {/* Profile Card */}
-              <div className="glass-card relative rounded-2xl p-6 text-center border border-white/10 shadow-xl backdrop-blur-xl mb-4">
-                {/* Subtle ambient light glow behind avatar - isolado em container com overflow-hidden para nao cortar o menu flutuante */}
-                <div className="absolute inset-0 overflow-hidden rounded-2xl pointer-events-none">
-                  <div className="absolute -top-12 left-1/2 -translate-x-1/2 h-40 w-40 rounded-full bg-accent/15 blur-3xl" />
-                </div>
+  const settingsTabs = [
+    { id: "conta", label: language === "en" ? "Account" : "Conta", icon: User },
+    { id: "geral", label: language === "en" ? "General" : "Geral", icon: SlidersHorizontal },
+    { id: "seguranca", label: language === "en" ? "Security" : "Segurança", icon: Shield },
+    { id: "notificacoes", label: language === "en" ? "Notifications" : "Notificações", icon: Bell },
+    { id: "recursos", label: language === "en" ? "Features" : "Recursos", icon: Sparkles },
+  ];
 
-                <div className="relative mx-auto mb-3 h-24 w-24">
-                  {/* Container circular do avatar com gradiente moderno: sempre bonito e sem tela preta */}
-                  <div className="relative flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br from-accent/90 via-sky-600/80 to-primary ring-2 ring-accent/40 ring-offset-2 ring-offset-background/80 shadow-lg shadow-accent/25 select-none overflow-hidden">
-                    {/* Fallback de base: ícone do boneco (User) */}
-                    <div className="absolute inset-0 flex items-center justify-center select-none pointer-events-none">
-                      <User className="h-12 w-12 text-white/90 shrink-0 drop-shadow-sm" />
+  const currentTab = settingsTabs.find(t => t.id === activeSettingsTab) || settingsTabs[0];
+
+  return (
+    <div className="h-screen bg-background relative select-none flex flex-col overflow-hidden">
+      {/* Desktop Site Header */}
+      <Header />
+
+      {/* Mobile Top Header with Back Arrow and Title */}
+      <header className="sticky top-0 z-40 md:hidden flex items-center justify-between border-b border-white/10 bg-[#0b192c]/90 px-4 py-3.5 backdrop-blur-2xl shadow-lg shrink-0">
+        <button
+          type="button"
+          onClick={() => navigate("/")}
+          className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/5 text-foreground hover:bg-white/10 active:scale-95 transition-all cursor-pointer"
+          title={language === "en" ? "Back" : "Voltar"}
+        >
+          <ChevronLeft className="h-5 w-5 text-sky-400" />
+        </button>
+        <h1 className="text-base font-bold text-foreground tracking-wide font-serif">
+          {language === "en" ? "Settings" : "Ajustes"}
+        </h1>
+        <div className="w-9" />
+      </header>
+
+      {authCtx.user ? (
+        <div className="flex-1 flex flex-col md:flex-row w-full overflow-hidden relative z-10">
+          {/* PC Fixed Sidebar Menu (Desktop Only) */}
+          <aside className="hidden md:flex flex-col justify-between w-64 lg:w-72 p-4 lg:p-5 bg-[#0b192c]/90 border-r border-white/10 backdrop-blur-2xl shrink-0 h-full overflow-y-auto select-none no-scrollbar">
+            <div>
+              <div className="px-2 pb-4 mb-4 border-b border-white/10 flex items-center gap-3">
+                <Settings className="h-5 w-5 text-sky-400 shrink-0" />
+                <h2 className="text-base font-semibold tracking-tight text-white leading-tight truncate">
+                  {language === "en" ? "Settings" : "Configurações"}
+                </h2>
+              </div>
+
+              <div className="space-y-1.5">
+                {settingsTabs.map((tab) => {
+                  const Icon = tab.icon;
+                  const isActive = activeSettingsTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setActiveSettingsTab(tab.id as any)}
+                      className={`relative w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all select-none cursor-pointer group ${
+                        isActive
+                          ? "text-white"
+                          : "text-muted-foreground hover:bg-white/[0.06] hover:text-white"
+                      }`}
+                    >
+                      {isActive && (
+                        <motion.div
+                          layoutId="activeSidebarTabPill"
+                          className="absolute inset-0 rounded-xl border border-sky-400/25 bg-sky-500/15 shadow-[0_0_20px_-4px_rgba(56,189,248,0.22)]"
+                          transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                        />
+                      )}
+                      <Icon className={`h-4 w-4 shrink-0 relative z-10 transition-colors ${isActive ? "text-sky-400" : "text-muted-foreground group-hover:text-white"}`} />
+                      <span className="truncate relative z-10">{tab.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="pt-3 mt-auto border-t border-white/10">
+              <div className="text-[10px] text-center text-white/90 font-medium pt-1">
+                Bíblia Online — Versão 3.0.0
+              </div>
+            </div>
+          </aside>
+
+          {/* Right Content Area */}
+          <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-2xl md:max-w-4xl w-full mx-auto space-y-4 overflow-y-auto pb-28 md:pb-8">
+            {/* TAB 1: CONTA */}
+            {activeSettingsTab === "conta" && (
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="space-y-5 text-left py-2"
+              >
+                {/* Profile Photo Header */}
+                <div 
+                  style={{
+                    background: "linear-gradient(135deg, rgba(11, 25, 44, 0.88) 0%, rgba(15, 34, 60, 0.75) 50%, rgba(11, 25, 44, 0.9) 100%)",
+                  }}
+                  className="liquid-glass-card flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 p-4 sm:p-5 rounded-2xl border border-white/10 backdrop-blur-2xl shadow-xl relative z-30"
+                >
+                  <div className="flex items-center gap-3 sm:gap-4 w-full min-w-0">
+                    <div className="relative h-14 w-14 sm:h-16 sm:w-16 shrink-0">
+                      <div className="relative flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full bg-gradient-to-br from-accent/90 via-sky-600/80 to-primary ring-2 ring-accent/40 shadow-lg select-none overflow-hidden">
+                        <User className="h-7 w-7 sm:h-8 sm:w-8 text-white/90 shrink-0" />
+                        {avatarUrl && !avatarImgFailed && (
+                          <img 
+                            key={avatarUrl}
+                            src={avatarUrl} 
+                            alt={displayName || "Perfil"} 
+                            decoding="async"
+                            className="absolute inset-0 h-full w-full rounded-full object-cover select-none pointer-events-none"
+                            loading="eager"
+                            onLoad={() => {
+                              setAvatarLoaded(true);
+                              setAvatarImgFailed(false);
+                            }}
+                            onError={handleAvatarError}
+                          />
+                        )}
+                      </div>
+                      <button 
+                        type="button"
+                        onClick={() => setShowAvatarMenu(!showAvatarMenu)}
+                        title={language === "en" ? "Profile picture settings" : "Opções da foto de perfil"}
+                        className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-md hover:scale-110 active:scale-95 transition-all z-20 cursor-pointer"
+                      >
+                        <Settings className="h-3 w-3" />
+                      </button>
+
+                      <AnimatePresence>
+                        {showAvatarMenu && (
+                          <>
+                            <div 
+                              className="fixed inset-0 z-40" 
+                              onClick={() => setShowAvatarMenu(false)} 
+                            />
+                            <motion.div
+                              initial={{ opacity: 0, scale: 0.9, y: 5 }}
+                              animate={{ opacity: 1, scale: 1, y: 0 }}
+                              exit={{ opacity: 0, scale: 0.9, y: 5 }}
+                              transition={{ duration: 0.15 }}
+                              className="absolute top-full left-4 mt-2 z-50 min-w-[200px] rounded-2xl border border-white/10 bg-[#0b192c] p-1.5 shadow-2xl backdrop-blur-xl text-left"
+                            >
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setShowAvatarMenu(false);
+                                  if (fileInputRef.current) {
+                                    fileInputRef.current.value = "";
+                                    fileInputRef.current.click();
+                                  }
+                                }}
+                                className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-foreground hover:bg-white/5 transition-all cursor-pointer"
+                              >
+                                <Camera className="h-4 w-4 text-sky-400" />
+                                <span>
+                                  {language === "en"
+                                    ? (avatarUrl && !avatarImgFailed ? "Change photo" : "Upload photo")
+                                    : (avatarUrl && !avatarImgFailed ? "Alterar foto" : "Colocar foto")}
+                                </span>
+                              </button>
+
+                              {(avatarUrl || avatarImgFailed) && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setShowAvatarMenu(false);
+                                    handleDeleteAvatar();
+                                  }}
+                                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-red-400 hover:bg-red-400/10 transition-all mt-0.5 cursor-pointer"
+                                >
+                                  <Trash2 className="h-4 w-4 text-red-400" />
+                                  <span>
+                                    {language === "en"
+                                      ? (avatarImgFailed ? "Clear broken photo" : "Remove photo")
+                                      : (avatarImgFailed ? "Limpar foto antiga" : "Excluir foto")}
+                                  </span>
+                                </button>
+                              )}
+                            </motion.div>
+                          </>
+                        )}
+                      </AnimatePresence>
+                      <input 
+                        ref={fileInputRef} 
+                        type="file" 
+                        accept="image/png,image/jpeg,image/webp,image/gif,image/*" 
+                        className="hidden" 
+                        onChange={handleAvatarChange} 
+                      />
                     </div>
 
-                    {/* Foto/Logo do usuário: renderizada de forma limpa e nativa sem interferência de CORS */}
-                    {avatarUrl && !avatarImgFailed && (
-                      <img 
-                        key={avatarUrl}
-                        src={avatarUrl} 
-                        alt={displayName || "Perfil"} 
-                        decoding="async"
-                        className="absolute inset-0 h-full w-full rounded-full object-cover select-none pointer-events-none"
-                        loading="eager"
-                        onLoad={() => {
-                          setAvatarLoaded(true);
-                          setAvatarImgFailed(false);
-                        }}
-                        onError={handleAvatarError}
-                      />
-                    )}
+                    <div className="flex-1 min-w-0 pr-1">
+                      <h2 className="text-sm sm:text-base font-bold text-foreground truncate leading-tight">{displayName || "Seu Nome"}</h2>
+                      <p className="text-xs font-mono text-sky-400 truncate leading-tight mt-0.5">@{username || "usuario"}</p>
+                      <p className="text-[11px] sm:text-xs text-muted-foreground truncate leading-tight mt-0.5">{authCtx.user?.email}</p>
+                    </div>
                   </div>
-                  <button 
-                    type="button"
-                    onClick={() => setShowAvatarMenu(!showAvatarMenu)}
-                    title={language === "en" ? "Profile picture settings" : "Opções da foto de perfil"}
-                    className="absolute bottom-0 right-0 flex h-8 w-8 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-lg shadow-accent/30 hover:scale-110 active:scale-95 transition-all z-20 cursor-pointer"
-                  >
-                    <Settings className="h-4 w-4" />
-                  </button>
 
-                  <AnimatePresence>
-                    {showAvatarMenu && (
-                      <>
-                        <div 
-                          className="fixed inset-0 z-40" 
-                          onClick={() => setShowAvatarMenu(false)} 
-                        />
-                        <motion.div
-                          initial={{ opacity: 0, scale: 0.9, y: 5 }}
-                          animate={{ opacity: 1, scale: 1, y: 0 }}
-                          exit={{ opacity: 0, scale: 0.9, y: 5 }}
-                          transition={{ duration: 0.15 }}
-                          className="absolute top-full left-1/2 -translate-x-1/2 mt-2 z-50 min-w-[170px] rounded-2xl border border-white/10 bg-background/95 p-1.5 shadow-2xl backdrop-blur-xl text-left"
-                        >
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setShowAvatarMenu(false);
-                              if (fileInputRef.current) {
-                                fileInputRef.current.value = "";
-                                fileInputRef.current.click();
-                              }
-                            }}
-                            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-foreground hover:bg-secondary/60 hover:text-accent transition-all cursor-pointer"
-                          >
-                            <Camera className="h-4 w-4 text-accent" />
-                            <span>
-                              {language === "en"
-                                ? (avatarUrl && !avatarImgFailed ? "Change photo" : "Upload photo")
-                                : (avatarUrl && !avatarImgFailed ? "Alterar foto" : "Colocar foto")}
-                            </span>
-                          </button>
-
-                          {(avatarUrl || avatarImgFailed) && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setShowAvatarMenu(false);
-                                handleDeleteAvatar();
-                              }}
-                              className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-destructive hover:bg-destructive/10 transition-all mt-0.5 cursor-pointer"
-                            >
-                              <Trash2 className="h-4 w-4 text-destructive" />
-                              <span>
-                                {language === "en"
-                                  ? (avatarImgFailed ? "Clear broken photo" : "Remove photo")
-                                  : (avatarImgFailed ? "Limpar foto antiga" : "Excluir foto")}
-                              </span>
-                            </button>
-                          )}
-                        </motion.div>
-                      </>
-                    )}
-                  </AnimatePresence>
-                  <input 
-                    ref={fileInputRef} 
-                    type="file" 
-                    accept="image/png,image/jpeg,image/webp,image/gif,image/*" 
-                    className="hidden" 
-                    onChange={handleAvatarChange} 
-                  />
+                  {authCtx.user && (
+                    <div className="hidden sm:block shrink-0">
+                      <UserRoleBadge role={authCtx.role || 'padrao'} />
+                    </div>
+                  )}
                 </div>
 
-                {editingName ? (
-                  <div className="mt-2 flex items-center gap-2 justify-center">
-                    <input value={displayName} maxLength={60} onChange={(e) => setDisplayName(e.target.value.slice(0, 60))} placeholder="Defina um nome"
-                      className="rounded-xl border border-white/10 bg-secondary/40 px-3.5 py-1.5 text-sm text-foreground text-center placeholder:text-muted-foreground focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent w-52 backdrop-blur-md"
-                      autoFocus onKeyDown={(e) => e.key === "Enter" && saveName()} />
-                    <button onClick={saveName} className="rounded-xl bg-accent px-3.5 py-1.5 text-xs font-bold text-accent-foreground shadow-md shadow-accent/20 liquid-btn">OK</button>
+                {/* CARD 1: Display Name */}
+                <div 
+                  style={{
+                    background: "linear-gradient(135deg, rgba(11, 25, 44, 0.88) 0%, rgba(15, 34, 60, 0.75) 50%, rgba(11, 25, 44, 0.9) 100%)",
+                  }}
+                  className="liquid-glass-card rounded-2xl p-5 border border-white/10 backdrop-blur-2xl shadow-xl space-y-3"
+                >
+                  <div>
+                    <h3 className="text-sm font-bold text-foreground">
+                      {language === "en" ? "Display Name" : "Nome de Exibição"}
+                    </h3>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      {language === "en" 
+                        ? "Please enter your full name, or a display name you are comfortable with." 
+                        : "Digite seu nome completo ou como prefere ser chamado no aplicativo."}
+                    </p>
                   </div>
-                ) : (
-                  <div className="mt-1 flex flex-col items-center">
-                    {displayName ? (
-                      <button onClick={() => setEditingName(true)} className="flex items-center gap-1.5 text-base font-bold text-foreground hover:text-accent transition-colors">
-                        {displayName} <Pencil className="h-3.5 w-3.5 text-muted-foreground" />
-                      </button>
-                    ) : (
-                      <button onClick={() => setEditingName(true)} className="flex items-center gap-1.5 text-sm font-bold text-accent hover:underline transition-colors bg-accent/10 border border-accent/20 px-3.5 py-1.5 rounded-full shadow-sm">
-                        <span>Defina um nome</span>
-                        <Pencil className="h-3.5 w-3.5 text-accent" />
-                      </button>
-                    )}
-                  </div>
-                )}
 
-                {/* Handle @usuario estilo Instagram */}
-                {editingUsername ? (
-                  <div className="mt-1.5 flex items-center gap-1.5 justify-center">
-                    <div className="relative flex items-center">
-                      <span className="absolute left-3 text-xs font-bold text-accent">@</span>
+                  <div className="flex items-center gap-2 max-w-md">
+                    <input 
+                      type="text"
+                      value={displayName} 
+                      maxLength={60} 
+                      onChange={(e) => setDisplayName(e.target.value.slice(0, 60))} 
+                      placeholder="Ex: Mundo Gospel"
+                      className="flex-1 rounded-xl border border-white/15 bg-black/30 px-3.5 py-2 text-sm font-medium text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-400 transition-all"
+                      onKeyDown={(e) => e.key === "Enter" && saveName()} 
+                    />
+                    <button 
+                      type="button" 
+                      onClick={saveName} 
+                      className="rounded-xl bg-sky-500 hover:bg-sky-600 px-4 py-2 text-xs font-bold text-white shadow-md transition-all active:scale-95 cursor-pointer shrink-0"
+                    >
+                      {language === "en" ? "Save" : "Salvar"}
+                    </button>
+                  </div>
+                </div>
+
+                {/* CARD 2: Username */}
+                <div 
+                  style={{
+                    background: "linear-gradient(135deg, rgba(11, 25, 44, 0.88) 0%, rgba(15, 34, 60, 0.75) 50%, rgba(11, 25, 44, 0.9) 100%)",
+                  }}
+                  className="liquid-glass-card rounded-2xl p-5 border border-white/10 backdrop-blur-2xl shadow-xl space-y-3"
+                >
+                  <div>
+                    <h3 className="text-sm font-bold text-foreground">
+                      {language === "en" ? "Username" : "Nome de Usuário"}
+                    </h3>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      {language === "en" 
+                        ? "Your unique handle on the platform." 
+                        : "Seu identificador único no sistema."}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-2 max-w-md">
+                    <div className="relative flex-1 flex items-center">
+                      <span className="absolute left-3.5 z-10 text-xs font-bold text-sky-400 pointer-events-none select-none">@</span>
                       <input 
+                        type="text"
                         value={username} 
                         maxLength={30} 
                         onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9._]/g, ""))} 
-                        placeholder="seu_usuario"
-                        className="rounded-xl border border-white/10 bg-secondary/40 pl-7 pr-3 py-1 text-xs text-foreground text-center placeholder:text-muted-foreground focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent w-48 backdrop-blur-md font-mono"
-                        autoFocus 
+                        placeholder="mundo_gospel"
+                        className="w-full rounded-xl border border-white/15 bg-black/30 pl-8 pr-3.5 py-2 text-sm font-mono text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-400 transition-all"
                         onKeyDown={(e) => e.key === "Enter" && saveUsername()} 
                       />
                     </div>
-                    <button onClick={saveUsername} className="rounded-xl bg-accent px-3 py-1 text-xs font-bold text-accent-foreground shadow-md shadow-accent/20 liquid-btn">OK</button>
-                  </div>
-                ) : (
-                  <div className="mt-1 flex flex-col items-center">
-                    <button 
-                      onClick={() => setEditingUsername(true)} 
-                      title="Clique para alterar seu @nome_de_usuario"
-                      className="flex items-center gap-1.5 text-xs font-medium text-accent hover:text-accent/90 transition-all bg-accent/10 border border-accent/25 px-3 py-1 rounded-full shadow-sm hover:border-accent/40 hover:bg-accent/15"
-                    >
-                      <span className="font-mono font-bold">@{username || "usuario"}</span>
-                      <Pencil className="h-3 w-3 text-accent" />
-                    </button>
-                  </div>
-                )}
-
-                <p className="mt-2 text-xs font-mono text-muted-foreground/80 tracking-wide">{authCtx.user?.email}</p>
-
-                {authCtx.user && (
-                  <div className="mt-2.5 flex justify-center">
-                    <UserRoleBadge role={authCtx.role || 'padrao'} />
-                  </div>
-                )}
-              </div>
-
-              <div className="space-y-3">
-                <div className="glass-card rounded-2xl p-5 border border-white/10 shadow-xl backdrop-blur-xl">
-                  <h3 className="mb-4 text-xs font-bold uppercase tracking-wider text-accent/90 flex items-center gap-2">
-                    <Settings className="h-4 w-4 text-accent" /> {t("settings_title")}
-                  </h3>
-                  <div className="space-y-3">
-                    {/* Idioma Selection Row */}
-                    <div className="rounded-xl bg-secondary/30 p-3.5 flex flex-col gap-2.5 border border-white/5">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                          <span className="text-muted-foreground">
-                            <Languages className="h-4 w-4 text-accent" />
-                          </span>
-                          <div className="text-left">
-                            <p className="text-sm font-medium text-foreground">{t("language_title")}</p>
-                            <p className="text-[10px] text-muted-foreground">{t("language_sub")}</p>
-                          </div>
-                        </div>
-                      </div>
-                      
-                      <div className="flex gap-1.5 mt-1 p-1 rounded-xl bg-secondary/40 border border-white/10 relative select-none">
-                        <button
-                          type="button"
-                          onClick={() => setLanguage("pt")}
-                          className={`relative flex-1 rounded-lg py-1.5 text-xs font-semibold transition-colors duration-200 ${
-                            language === "pt"
-                              ? "text-accent font-bold"
-                              : "text-muted-foreground hover:text-foreground"
-                          }`}
-                        >
-                          {language === "pt" && (
-                            <motion.div
-                              layoutId="activeLanguagePill"
-                              className="absolute inset-0 rounded-lg bg-accent/15 border border-accent/40 shadow-sm"
-                              transition={{ type: "spring", stiffness: 380, damping: 28 }}
-                            />
-                          )}
-                          <span className="relative z-10">Português</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setLanguage("en")}
-                          className={`relative flex-1 rounded-lg py-1.5 text-xs font-semibold transition-colors duration-200 ${
-                            language === "en"
-                              ? "text-accent font-bold"
-                              : "text-muted-foreground hover:text-foreground"
-                          }`}
-                        >
-                          {language === "en" && (
-                            <motion.div
-                              layoutId="activeLanguagePill"
-                              className="absolute inset-0 rounded-lg bg-accent/15 border border-accent/40 shadow-sm"
-                              transition={{ type: "spring", stiffness: 380, damping: 28 }}
-                            />
-                          )}
-                          <span className="relative z-10">Inglês (English)</span>
-                        </button>
-                      </div>
-                    </div>
-
-                    <button onClick={toggleNotifications} className="flex w-full items-center justify-between rounded-xl bg-secondary/30 border border-white/5 p-3.5 transition-all hover:bg-secondary/50 hover:border-white/10 liquid-btn">
-                      <div className="flex items-center gap-3">
-                        <span className="text-muted-foreground">{notificationsEnabled ? <Bell className="h-4 w-4 text-accent" /> : <BellOff className="h-4 w-4" />}</span>
-                        <div className="text-left">
-                          <p className="text-sm font-medium text-foreground">{t("notifications_title")}</p>
-                          <p className="text-[10px] text-muted-foreground">{notificationsEnabled ? t("notifications_desc_active") : t("notifications_desc_inactive")}</p>
-                        </div>
-                      </div>
-                      <div className={`h-5 w-9 rounded-full transition-colors duration-300 ease-in-out ${notificationsEnabled ? "bg-accent" : "bg-muted/60"} flex items-center px-0.5`}>
-                        <div className={`h-4 w-4 rounded-full bg-white shadow-md transition-all duration-300 ease-in-out ${notificationsEnabled ? "translate-x-4" : "translate-x-0"}`} />
-                      </div>
-                    </button>
-
-                    {notificationsEnabled && (
-                      <div className="flex items-center justify-between rounded-xl bg-secondary/20 border border-white/5 px-3.5 py-2 mt-1 animate-fadeIn">
-                        <button
-                          type="button"
-                          onClick={handleTestNotification}
-                          className="text-xs font-semibold text-accent hover:text-accent/80 transition-all flex items-center gap-1.5 py-1 px-3 rounded-lg bg-accent/10 border border-accent/20 hover:bg-accent/20 liquid-btn shadow-sm"
-                        >
-                          <Bell className="h-3.5 w-3.5" />
-                          <span>{t("test_now")}</span>
-                        </button>
-                        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                          <span>Status:</span>
-                          <span className="font-mono text-accent flex items-center gap-1">
-                            <span className="h-1.5 w-1.5 rounded-full bg-accent animate-pulse" />
-                            {t("clock_active")}
-                          </span>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Modo Foco - Exclusivo para usuários Beta / Selecionados no Supabase */}
-                    <BetaGate>
-                      <FocusModeCard />
-                    </BetaGate>
-
-                    {/* Verificação em Duas Etapas (Google Authenticator / TOTP) */}
-                    {authCtx.user?.sub && (
-                      <TwoFactorSettingsCard
-                        userId={authCtx.user.sub}
-                        userEmail={authCtx.user.email}
-                        is2FAEnabled={twoFactorEnabled}
-                        onStatusChange={(enabled) => setTwoFactorEnabled(enabled)}
-                      />
-                    )}
-
-                    {/* Reconhecimento Facial (Face ID / Biometria PWA) */}
-                    {authCtx.user?.sub && (
-                      <BiometricSettingsCard
-                        userId={authCtx.user.sub}
-                        userEmail={authCtx.user.email}
-                        userName={authCtx.user.name}
-                        onStatusChange={(enabled) => setHasEnrolledBiometrics(enabled)}
-                      />
-                    )}
-
                     <button 
                       type="button" 
-                      onClick={() => setShowDeleteModal(true)} 
-                      disabled={deleting}
-                      className="flex w-full items-center gap-3 rounded-xl bg-destructive/10 border border-destructive/20 p-3.5 text-destructive transition-all hover:bg-destructive/20 disabled:opacity-50 disabled:cursor-not-allowed liquid-btn"
+                      onClick={saveUsername} 
+                      className="rounded-xl bg-sky-500 hover:bg-sky-600 px-4 py-2 text-xs font-bold text-white shadow-md transition-all active:scale-95 cursor-pointer shrink-0"
                     >
-                      <Trash2 className="h-4 w-4 shrink-0" />
-                      <div className="text-left">
-                        <p className="text-sm font-medium">{deleting ? t("deleting_profile") : t("delete_account")}</p>
-                        <p className="text-[10px] opacity-70">{t("delete_account_desc")}</p>
-                      </div>
+                      {language === "en" ? "Save" : "Salvar"}
                     </button>
                   </div>
                 </div>
 
-                <button onClick={() => setShowLogoutModal(true)}
-                  className="flex w-full items-center justify-center gap-2.5 rounded-xl bg-destructive/10 border border-destructive/20 py-3.5 text-sm font-semibold text-destructive transition-all hover:bg-destructive/20 hover:border-destructive/30 shadow-md liquid-btn">
-                  <LogOut className="h-4 w-4" /> {t("sign_out")}
-                </button>
+                {/* Account Actions */}
+                <div className="space-y-4 pt-2">
+                  <div 
+                    style={{
+                      background: "linear-gradient(135deg, rgba(11, 25, 44, 0.88) 0%, rgba(15, 34, 60, 0.75) 50%, rgba(11, 25, 44, 0.9) 100%)",
+                    }}
+                    className="liquid-glass-card rounded-2xl border border-red-500/20 backdrop-blur-2xl shadow-xl overflow-hidden"
+                  >
+                    <div className="p-5">
+                      <h3 className="text-sm font-bold text-foreground">
+                        {language === "en" ? "Log Out" : "Sair da Conta"}
+                      </h3>
+                      <p className="text-xs text-muted-foreground mt-1.5">
+                        {language === "en" 
+                          ? "Log out of your account on this device." 
+                          : "Encerre sua sessão nesta conta no seu dispositivo atual."}
+                      </p>
+                    </div>
+                    <div className="bg-red-500/10 px-5 py-2.5 border-t border-red-500/20 flex justify-end">
+                      <button 
+                        type="button"
+                        onClick={() => setShowLogoutModal(true)}
+                        className="rounded-xl bg-red-500 hover:bg-red-600 px-5 py-2 text-xs font-bold text-white transition-all cursor-pointer shadow-md active:scale-95"
+                      >
+                        {language === "en" ? "Log Out" : "Sair da Conta"}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div 
+                    style={{
+                      background: "linear-gradient(135deg, rgba(11, 25, 44, 0.88) 0%, rgba(15, 34, 60, 0.75) 50%, rgba(11, 25, 44, 0.9) 100%)",
+                    }}
+                    className="liquid-glass-card rounded-2xl border border-red-500/20 backdrop-blur-2xl shadow-xl overflow-hidden"
+                  >
+                    <div className="p-5">
+                      <h3 className="text-sm font-bold text-foreground">
+                        {language === "en" ? "Delete Account" : "Excluir Conta"}
+                      </h3>
+                      <p className="text-xs text-muted-foreground mt-1.5">
+                        {language === "en" 
+                          ? "Permanently remove your account and all of its contents. This action is not reversible, so please continue with caution." 
+                          : "Exclua permanentemente sua conta e seus dados. Essa ação é irreversível, você poderá criar uma conta com esse email daqui 30 dias"}
+                      </p>
+                    </div>
+                    <div className="bg-red-500/10 px-5 py-2.5 border-t border-red-500/20 flex justify-end">
+                      <button 
+                        type="button" 
+                        onClick={() => setShowDeleteModal(true)} 
+                        disabled={deleting}
+                        className="rounded-xl bg-red-500 hover:bg-red-600 px-5 py-2 text-xs font-bold text-white shadow-md transition-all active:scale-95 cursor-pointer disabled:opacity-50"
+                      >
+                        {deleting 
+                          ? (language === "en" ? "Deleting..." : "Apagando...") 
+                          : (language === "en" ? "Delete Account" : "Excluir Conta")}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+
+            {/* TAB 2: GERAL (IDIOMA E TEMA) */}
+            {(activeSettingsTab === "geral" || activeSettingsTab === "idioma") && (
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="space-y-4 max-w-2xl"
+              >
+                {/* 1. Opção de Idioma */}
+                <div 
+                  style={{
+                    background: "linear-gradient(135deg, rgba(11, 25, 44, 0.88) 0%, rgba(15, 34, 60, 0.75) 50%, rgba(11, 25, 44, 0.9) 100%)",
+                  }}
+                  className="liquid-glass-card rounded-2xl border border-white/10 backdrop-blur-2xl shadow-xl overflow-hidden"
+                >
+                  <div className="p-5">
+                    <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+                      <Languages className="h-4 w-4 text-sky-400" />
+                      {t("language_title")}
+                    </h3>
+                    <p className="text-xs text-muted-foreground mt-1.5">
+                      {t("language_sub")}
+                    </p>
+                  </div>
+                  
+                  <div className="bg-white/5 border-t border-white/5 flex flex-col">
+                    <button
+                      type="button"
+                      onClick={() => setIsLanguageExpanded(!isLanguageExpanded)}
+                      className="w-full flex items-center justify-between px-5 py-3 text-xs font-bold text-foreground hover:bg-white/10 transition-all cursor-pointer group"
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className="uppercase tracking-wider opacity-70">{language === "pt" ? "Português" : "English"}</span>
+                      </div>
+                      <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform duration-300 ${isLanguageExpanded ? 'rotate-180' : ''}`} />
+                    </button>
+
+                    <AnimatePresence>
+                      {isLanguageExpanded && (
+                        <motion.div
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: "auto", opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.25, ease: "easeInOut" }}
+                          className="overflow-hidden border-t border-white/5 bg-black/10"
+                        >
+                          <div className="p-2 space-y-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setLanguage("pt");
+                                setIsLanguageExpanded(false);
+                              }}
+                              className={`w-full flex items-center justify-between gap-3 rounded-xl px-4 py-3 text-xs font-semibold transition-all cursor-pointer ${
+                                language === "pt"
+                                  ? "bg-sky-500/15 text-sky-400 border border-sky-400/20 shadow-[0_0_15px_-5px_rgba(56,189,248,0.2)]"
+                                  : "text-muted-foreground hover:bg-white/5 hover:text-foreground border border-transparent"
+                              }`}
+                            >
+                              <span>Português</span>
+                              {language === "pt" && <Check className="h-4 w-4 text-sky-400" />}
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setLanguage("en");
+                                setIsLanguageExpanded(false);
+                              }}
+                              className={`w-full flex items-center justify-between gap-3 rounded-xl px-4 py-3 text-xs font-semibold transition-all cursor-pointer ${
+                                language === "en"
+                                  ? "bg-sky-500/15 text-sky-400 border border-sky-400/20 shadow-[0_0_15px_-5px_rgba(56,189,248,0.2)]"
+                                  : "text-muted-foreground hover:bg-white/5 hover:text-foreground border border-transparent"
+                              }`}
+                            >
+                              <span>English (Inglês)</span>
+                              {language === "en" && <Check className="h-4 w-4 text-sky-400" />}
+                            </button>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                </div>
+
+                {/* 2. Opção de Tema (Claro / Escuro atual) */}
+                <div 
+                  style={{
+                    background: "linear-gradient(135deg, rgba(11, 25, 44, 0.88) 0%, rgba(15, 34, 60, 0.75) 50%, rgba(11, 25, 44, 0.9) 100%)",
+                  }}
+                  className="liquid-glass-card rounded-2xl border border-white/10 backdrop-blur-2xl shadow-xl overflow-hidden"
+                >
+                  <div className="p-5">
+                    <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+                      <SunMoon className="h-4 w-4 text-sky-400" />
+                      {t("theme_title")}
+                    </h3>
+                    <p className="text-xs text-muted-foreground mt-1.5">
+                      {t("theme_sub")}
+                    </p>
+                  </div>
+                  
+                  <div className="bg-white/5 border-t border-white/5 flex flex-col">
+                    <button
+                      type="button"
+                      onClick={() => setIsThemeExpanded(!isThemeExpanded)}
+                      className="w-full flex items-center justify-between px-5 py-3 text-xs font-bold text-foreground hover:bg-white/10 transition-all cursor-pointer group"
+                    >
+                      <div className="flex items-center gap-2.5">
+                        {currentTheme === "dark" ? (
+                          <Moon className="h-4 w-4 text-sky-400" />
+                        ) : (
+                          <Sun className="h-4 w-4 text-amber-400" />
+                        )}
+                        <span className="uppercase tracking-wider opacity-90">
+                          {currentTheme === "dark" ? t("theme_dark") : t("theme_light")}
+                        </span>
+                      </div>
+                      <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform duration-300 ${isThemeExpanded ? 'rotate-180' : ''}`} />
+                    </button>
+
+                    <AnimatePresence>
+                      {isThemeExpanded && (
+                        <motion.div
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: "auto", opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.25, ease: "easeInOut" }}
+                          className="overflow-hidden border-t border-white/5 bg-black/10"
+                        >
+                          <div className="p-2 space-y-1">
+                            <button
+                              type="button"
+                              onClick={() => handleThemeChange("dark")}
+                              className={`w-full flex items-center justify-between gap-3 rounded-xl px-4 py-3 text-xs font-semibold transition-all cursor-pointer ${
+                                currentTheme === "dark"
+                                  ? "bg-sky-500/15 text-sky-400 border border-sky-400/20 shadow-[0_0_15px_-5px_rgba(56,189,248,0.2)]"
+                                  : "text-muted-foreground hover:bg-white/5 hover:text-foreground border border-transparent"
+                              }`}
+                            >
+                              <div className="flex items-center gap-2.5">
+                                <Moon className="h-4 w-4 text-sky-400" />
+                                <span>{t("theme_dark")}</span>
+                              </div>
+                              {currentTheme === "dark" && <Check className="h-4 w-4 text-sky-400" />}
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => handleThemeChange("light")}
+                              className={`w-full flex items-center justify-between gap-3 rounded-xl px-4 py-3 text-xs font-semibold transition-all cursor-pointer ${
+                                currentTheme === "light"
+                                  ? "bg-sky-500/15 text-sky-400 border border-sky-400/20 shadow-[0_0_15px_-5px_rgba(56,189,248,0.2)]"
+                                  : "text-muted-foreground hover:bg-white/5 hover:text-foreground border border-transparent"
+                              }`}
+                            >
+                              <div className="flex items-center gap-2.5">
+                                <Sun className="h-4 w-4 text-amber-400" />
+                                <span>{t("theme_light")}</span>
+                              </div>
+                              {currentTheme === "light" && <Check className="h-4 w-4 text-sky-400" />}
+                            </button>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+
+            {/* TAB 3: SEGURANÇA */}
+            {activeSettingsTab === "seguranca" && (
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="space-y-5 max-w-2xl"
+              >
+                {authCtx.user?.sub && (
+                  <TwoFactorSettingsCard
+                    userId={authCtx.user.sub}
+                    userEmail={authCtx.user.email}
+                    is2FAEnabled={twoFactorEnabled}
+                    onStatusChange={(enabled) => setTwoFactorEnabled(enabled)}
+                  />
+                )}
+
+                {authCtx.user?.sub && (
+                  <BiometricSettingsCard
+                    userId={authCtx.user.sub}
+                    userEmail={authCtx.user.email}
+                    userName={authCtx.user.name}
+                    onStatusChange={(enabled) => setHasEnrolledBiometrics(enabled)}
+                  />
+                )}
+
+                {authCtx.user?.sub && (
+                  <LoginBiometricSettingsCard
+                    userId={authCtx.user.sub}
+                    userEmail={authCtx.user.email}
+                    userName={authCtx.user.name}
+                  />
+                )}
+
+                {authCtx.user?.sub && (
+                  <PasswordLeakCheckCard
+                    userId={authCtx.user.sub}
+                    userEmail={authCtx.user.email}
+                  />
+                )}
+              </motion.div>
+            )}
+
+            {/* TAB 4: NOTIFICAÇÕES */}
+            {activeSettingsTab === "notificacoes" && (
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="space-y-4 max-w-2xl"
+              >
+                <div 
+                  style={{
+                    background: "linear-gradient(135deg, rgba(11, 25, 44, 0.88) 0%, rgba(15, 34, 60, 0.75) 50%, rgba(11, 25, 44, 0.9) 100%)",
+                  }}
+                  className="liquid-glass-card rounded-2xl border border-white/10 backdrop-blur-2xl shadow-xl overflow-hidden"
+                >
+                  <div className="p-5">
+                    <h3 className="text-sm font-bold text-foreground flex items-center gap-2 font-serif">
+                      <Bell className="h-4 w-4 text-sky-400" />
+                      {t("notifications_title")}
+                    </h3>
+                    <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
+                      {notificationsEnabled ? t("notifications_desc_active") : t("notifications_desc_inactive")}
+                    </p>
+                  </div>
+                  
+                  <div className="bg-white/5 px-5 py-2.5 border-t border-white/5 flex items-center justify-end">
+                    <div className="flex items-center gap-3">
+                      {notificationsEnabled && (
+                        <button
+                          type="button"
+                          onClick={handleTestNotification}
+                          className="rounded-lg bg-sky-500/10 border border-sky-400/20 px-3 py-1 text-[10px] font-bold text-sky-400 hover:bg-sky-500/20 transition-all active:scale-95"
+                        >
+                          {t("test_now")}
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={toggleNotifications}
+                        className={`relative h-5 w-9 rounded-full transition-all duration-300 ease-in-out cursor-pointer ${
+                          notificationsEnabled ? "bg-sky-500 shadow-[0_0_12px_-3px_rgba(56,189,248,0.4)]" : "bg-white/10 border border-white/10"
+                        } flex items-center px-1 shrink-0 active:scale-95`}
+                      >
+                        <div
+                          className={`h-3 w-3 rounded-full bg-white shadow-sm transition-all duration-300 ease-in-out ${
+                            notificationsEnabled ? "translate-x-4" : "translate-x-0"
+                          }`}
+                        />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+
+            {/* TAB 5: RECURSOS */}
+            {activeSettingsTab === "recursos" && (
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="space-y-5 max-w-2xl"
+              >
+                {/* 1. Modo Foco (Disponível para TODAS as contas) */}
+                <FocusModeCard />
+
+                {/* 2. Modo Apresentação (Disponível para TODAS as contas) */}
+                <div 
+                  style={{
+                    background: "linear-gradient(135deg, rgba(11, 25, 44, 0.88) 0%, rgba(15, 34, 60, 0.75) 50%, rgba(11, 25, 44, 0.9) 100%)",
+                  }}
+                  className="liquid-glass-card rounded-2xl border border-white/10 backdrop-blur-2xl shadow-xl overflow-hidden"
+                >
+                  <div className="p-5">
+                    <h3 className="text-sm font-bold text-foreground flex items-center gap-2 font-serif">
+                      <Presentation className="h-4 w-4 text-sky-400" />
+                      {t("present_mode") || "Modo Apresentação"}
+                    </h3>
+                    <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
+                      {language === "en"
+                        ? "Enable or disable verse presentation mode."
+                        : "Permite ativar ou desativar o apresentar versiculos."}
+                    </p>
+                  </div>
+                  
+                  <div className="bg-white/5 px-5 py-2.5 border-t border-white/5 flex items-center justify-end">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPresentationModeEnabled(!presentationModeEnabled);
+                      }}
+                      className={`relative h-5 w-9 rounded-full transition-all duration-300 ease-in-out cursor-pointer ${
+                        presentationModeEnabled ? "bg-sky-500 shadow-[0_0_12px_-3px_rgba(56,189,248,0.4)]" : "bg-white/10 border border-white/10"
+                      } flex items-center px-1 shrink-0 active:scale-95`}
+                      aria-label="Alternar Modo Apresentar"
+                    >
+                      <div
+                        className={`h-3 w-3 rounded-full bg-white shadow-sm transition-all duration-300 ease-in-out ${
+                          presentationModeEnabled ? "translate-x-4" : "translate-x-0"
+                        }`}
+                      />
+                    </button>
+                  </div>
+                </div>
+
+                {/* 3. Mapas Bíblicos (Exclusivo para Contas Beta) */}
+                <BetaGate>
+                  <div 
+                    style={{
+                      background: "linear-gradient(135deg, rgba(11, 25, 44, 0.88) 0%, rgba(15, 34, 60, 0.75) 50%, rgba(11, 25, 44, 0.9) 100%)",
+                    }}
+                    className="liquid-glass-card rounded-2xl border border-white/10 backdrop-blur-2xl shadow-xl overflow-hidden"
+                  >
+                    <div className="p-5">
+                      <h3 className="text-sm font-bold text-foreground flex items-center gap-2 font-serif">
+                        <MapPin className="h-4 w-4 text-sky-400" />
+                        {language === "en" ? "Biblical Maps" : "Mapas Bíblicos"}
+                      </h3>
+                      <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
+                        {language === "en"
+                          ? "Enable or disable biblical maps navigation."
+                          : "Permite ligar ou desligar a navegação de mapas bíblicos."}
+                      </p>
+                    </div>
+                    
+                    <div className="bg-white/5 px-5 py-2.5 border-t border-white/5 flex items-center justify-end">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setBiblicalMapsEnabled(!biblicalMapsEnabled);
+                        }}
+                        className={`relative h-5 w-9 rounded-full transition-all duration-300 ease-in-out cursor-pointer ${
+                          biblicalMapsEnabled ? "bg-sky-500 shadow-[0_0_12px_-3px_rgba(56,189,248,0.4)]" : "bg-white/10 border border-white/10"
+                        } flex items-center px-1 shrink-0 active:scale-95`}
+                        aria-label="Alternar Mapas Bíblicos"
+                      >
+                        <div
+                          className={`h-3 w-3 rounded-full bg-white shadow-sm transition-all duration-300 ease-in-out ${
+                            biblicalMapsEnabled ? "translate-x-4" : "translate-x-0"
+                          }`}
+                        />
+                      </button>
+                    </div>
+                  </div>
+                </BetaGate>
+              </motion.div>
+            )}
+          </main>
+
+          {/* Floating Bottom Action Dock (Mobile Only - Floats above bottom navigation bar) */}
+          <div className="md:hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-[60] select-none">
+            <button
+              type="button"
+              onClick={() => setIsMenuPickerOpen(true)}
+              className="flex items-center gap-3 px-4 py-2.5 rounded-full bg-[#0b192c]/95 border border-sky-400/40 backdrop-blur-2xl shadow-[0_8px_32px_rgba(0,0,0,0.8)] hover:border-sky-400 active:scale-95 transition-all cursor-pointer group"
+            >
+              <div className="flex items-center gap-2">
+                <currentTab.icon className="h-4 w-4 text-sky-400 shrink-0" />
+                <span className="text-xs font-bold text-white tracking-wide">{currentTab.label}</span>
               </div>
-            </>
-          ) : showForgotPassword ? (
+              <div className="h-4 w-px bg-white/20" />
+              <Menu className="h-5 w-5 text-sky-400 group-hover:scale-110 transition-transform shrink-0" />
+            </button>
+          </div>
+
+          {/* Modal / Sheet Window to select setting category */}
+          {typeof document !== "undefined" &&
+            createPortal(
+              <AnimatePresence>
+                {isMenuPickerOpen && (
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md select-none"
+                    onClick={() => setIsMenuPickerOpen(false)}
+                  >
+                    <motion.div
+                      initial={{ scale: 0.92, opacity: 0, y: 20 }}
+                      animate={{ scale: 1, opacity: 1, y: 0 }}
+                      exit={{ scale: 0.92, opacity: 0, y: 20 }}
+                      transition={{ type: "spring", damping: 25, stiffness: 300 }}
+                      className="relative max-w-sm sm:max-w-md w-full overflow-hidden rounded-[2rem] border border-white/10 bg-[#0b192c] p-6 sm:p-7 shadow-2xl backdrop-blur-2xl"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <div className="flex items-center justify-between pb-4 mb-4 border-b border-white/10">
+                        <div className="flex items-center gap-2.5">
+                          <Settings className="h-5 w-5 text-sky-400" />
+                          <h3 className="text-base sm:text-lg font-bold text-foreground font-serif">
+                            {language === "en" ? "Select Setting" : "Selecionar Opção"}
+                          </h3>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setIsMenuPickerOpen(false)}
+                          className="rounded-full p-2 text-muted-foreground hover:text-foreground hover:bg-white/10 transition-colors cursor-pointer"
+                        >
+                          <X className="h-5 w-5" />
+                        </button>
+                      </div>
+
+                      <div className="space-y-2">
+                        {settingsTabs.map((tab) => {
+                          const Icon = tab.icon;
+                          const isActive = activeSettingsTab === tab.id;
+                          return (
+                            <button
+                              key={tab.id}
+                              type="button"
+                              onClick={() => {
+                                setActiveSettingsTab(tab.id as any);
+                                setIsMenuPickerOpen(false);
+                              }}
+                              className={`w-full flex items-center justify-start gap-3.5 rounded-2xl px-5 py-3.5 sm:py-4 text-sm font-semibold transition-all cursor-pointer ${
+                                isActive
+                                  ? "bg-sky-500/15 text-sky-400 border border-sky-400/30 shadow-[0_0_20px_-3px_rgba(56,189,248,0.25)]"
+                                  : "text-muted-foreground hover:bg-white/5 hover:text-foreground border border-transparent"
+                              }`}
+                            >
+                              <Icon className={`h-5 w-5 shrink-0 ${isActive ? "text-sky-400" : ""}`} />
+                              <span>{tab.label}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </motion.div>
+                  </motion.div>
+                )}
+              </AnimatePresence>,
+              document.body
+            )}
+        </div>
+      ) : (
+        <section className="container mx-auto px-4 py-8 relative z-10 max-w-md">
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+            {showForgotPassword ? (
             <div className="glass-card rounded-2xl p-6 border border-white/10 shadow-2xl backdrop-blur-xl space-y-4">
               <div className="text-center">
                 <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-accent/15 border border-accent/30 text-accent shadow-lg shadow-accent/10">
@@ -1623,18 +2279,21 @@ const AccountPage = () => {
                 Voltar ao login
               </button>
               
-              <div className="flex justify-center overflow-hidden min-h-[65px] w-[300px] mx-auto mt-4 relative">
+              <div className="flex justify-center overflow-hidden min-h-[65px] w-full max-w-[300px] mx-auto mt-4 relative">
                 <Turnstile 
                   ref={turnstileRef}
-                  siteKey={import.meta.env.VITE_CLOUDFLARE_SITE_KEY || "1x00000000000000000000AA"} 
+                  siteKey={getTurnstileSiteKey()} 
                   onSuccess={(token) => setTurnstileToken(token)}
                   onExpire={() => {
                     setTurnstileToken("");
                     turnstileRef.current?.reset();
                   }}
                   onError={() => {
-                    console.warn("Turnstile widget failed to load or domain is not authorized. Permitindo bypass local.");
-                    setTurnstileToken("bypass");
+                    if (isLocalOrPreviewEnv()) {
+                      setTurnstileToken("bypass");
+                    } else {
+                      setTurnstileToken("");
+                    }
                   }}
                   options={{ theme: "auto" }}
                 />
@@ -1642,7 +2301,12 @@ const AccountPage = () => {
             </div>
           ) : (
             <>
-              <div className="glass-card rounded-2xl p-6 border border-white/10 shadow-2xl backdrop-blur-xl space-y-4">
+              <div 
+                style={{
+                  background: "linear-gradient(135deg, rgba(11, 25, 44, 0.85) 0%, rgba(15, 34, 60, 0.7) 50%, rgba(11, 25, 44, 0.88) 100%)",
+                }}
+                className="liquid-glass-card rounded-3xl p-6 sm:p-8 !border-white/10 hover:!border-sky-400/45 backdrop-blur-2xl !shadow-[0_4px_20px_-2px_rgba(0,0,0,0.4),0_12px_36px_rgba(0,0,0,0.5),inset_0_1px_1.5px_0_rgba(255,255,255,0.2),inset_0_-1px_1px_0_rgba(0,0,0,0.25)] hover:!shadow-[0_8px_30px_-3px_rgba(0,0,0,0.5),0_0_20px_-2px_rgba(56,189,248,0.25),inset_0_1px_2px_0_rgba(255,255,255,0.3)] transition-all duration-300 space-y-4"
+              >
               <div className="text-center">
                 <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-accent/15 border border-accent/30 text-accent shadow-lg shadow-accent/10">
                   <LogIn className="h-7 w-7 text-accent" />
@@ -1668,10 +2332,10 @@ const AccountPage = () => {
                       }} 
                       placeholder="Seu nome completo" 
                       required
-                      className="w-full rounded-xl border border-white/10 bg-secondary/30 px-4 py-3.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-accent focus:bg-secondary/50 focus:outline-none focus:ring-1 focus:ring-accent transition-all backdrop-blur-md" 
+                      className="w-full rounded-xl border border-sky-500/20 bg-[#0f1d30]/60 px-4 py-3.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-sky-400 focus:bg-[#0f1d30]/90 focus:outline-none focus:ring-1 focus:ring-sky-400/50 transition-all backdrop-blur-xl shadow-inner" 
                     />
                     <div className="relative flex items-center">
-                      <span className="absolute left-4 text-sm font-bold text-accent font-mono">@</span>
+                      <span className="absolute left-4 z-10 text-sm font-bold text-sky-400 font-mono pointer-events-none select-none">@</span>
                       <input 
                         type="text" 
                         name="signUpUsername" 
@@ -1681,16 +2345,16 @@ const AccountPage = () => {
                         required
                         minLength={3}
                         maxLength={30}
-                        className="w-full rounded-xl border border-white/10 bg-secondary/30 pl-9 pr-4 py-3.5 text-sm font-mono text-foreground placeholder:text-muted-foreground focus:border-accent focus:bg-secondary/50 focus:outline-none focus:ring-1 focus:ring-accent transition-all backdrop-blur-md" 
+                        className="w-full rounded-xl border border-sky-500/20 bg-[#0f1d30]/60 pl-9 pr-4 py-3.5 text-sm font-mono text-foreground placeholder:text-muted-foreground focus:border-sky-400 focus:bg-[#0f1d30]/90 focus:outline-none focus:ring-1 focus:ring-sky-400/50 transition-all backdrop-blur-xl shadow-inner" 
                       />
                     </div>
                   </>
                 )}
                 <input type="email" name="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="E-mail" required
-                  className="w-full rounded-xl border border-white/10 bg-secondary/30 px-4 py-3.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-accent focus:bg-secondary/50 focus:outline-none focus:ring-1 focus:ring-accent transition-all backdrop-blur-md" />
+                  className="w-full rounded-xl border border-sky-500/20 bg-[#0f1d30]/60 px-4 py-3.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-sky-400 focus:bg-[#0f1d30]/90 focus:outline-none focus:ring-1 focus:ring-sky-400/50 transition-all backdrop-blur-xl shadow-inner" />
                 <div className="relative">
                   <input type={showPassword ? 'text' : 'password'} name="password" autoComplete={isSignUp ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Senha" required minLength={6}
-                    className="w-full rounded-xl border border-white/10 bg-secondary/30 pl-4 pr-10 py-3.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-accent focus:bg-secondary/50 focus:outline-none focus:ring-1 focus:ring-accent transition-all backdrop-blur-md" />
+                    className="w-full rounded-xl border border-sky-500/20 bg-[#0f1d30]/60 pl-4 pr-10 py-3.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-sky-400 focus:bg-[#0f1d30]/90 focus:outline-none focus:ring-1 focus:ring-sky-400/50 transition-all backdrop-blur-xl shadow-inner" />
                   <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors">
                     {showPassword ? <Eye className="h-5 w-5" /> : <EyeOff className="h-5 w-5" />}
                   </button>
@@ -1718,7 +2382,7 @@ const AccountPage = () => {
                 })()}
 
                 <button type="submit" disabled={authLoading || !turnstileToken || (isSignUp && zxcvbn(password).score < 3)}
-                  className="w-full rounded-xl bg-accent py-3.5 text-sm font-bold text-accent-foreground shadow-lg shadow-accent/20 hover:shadow-accent/35 transition-all disabled:opacity-50 disabled:cursor-not-allowed liquid-btn">
+                  className="w-full rounded-xl bg-gradient-to-r from-sky-500 to-accent py-3.5 text-sm font-bold text-white shadow-lg shadow-sky-500/25 hover:brightness-110 active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer liquid-btn">
                   {authLoading ? "Carregando..." : isSignUp ? "Criar Conta" : "Entrar"}
                 </button>
 
@@ -1727,25 +2391,28 @@ const AccountPage = () => {
                     setShowForgotPassword(true);
                     setTurnstileToken("");
                     turnstileRef.current?.reset();
-                  }} className="w-full text-center text-xs font-semibold text-accent hover:underline transition-colors">
+                  }} className="w-full text-center text-xs font-semibold text-sky-400 hover:underline transition-colors">
                     Esqueci minha senha
                   </button>
                 )}
 
-                <div className="flex justify-center overflow-hidden min-h-[65px] w-[300px] mx-auto mt-3 relative">
+                <div className="flex justify-center items-center min-h-[65px] mx-auto mt-3">
                   <Turnstile 
                     ref={turnstileRef}
-                    siteKey={import.meta.env.VITE_CLOUDFLARE_SITE_KEY || "1x00000000000000000000AA"} 
+                    siteKey={getTurnstileSiteKey()} 
                     onSuccess={(token) => setTurnstileToken(token)}
                     onExpire={() => {
                       setTurnstileToken("");
                       turnstileRef.current?.reset();
                     }}
                     onError={() => {
-                      console.warn("Turnstile widget failed to load or domain is not authorized. Permitindo bypass local.");
-                      setTurnstileToken("bypass");
+                      if (isLocalOrPreviewEnv()) {
+                        setTurnstileToken("bypass");
+                      } else {
+                        setTurnstileToken("");
+                      }
                     }}
-                    options={{ theme: "auto" }}
+                    options={{ theme: "dark" }}
                   />
                 </div>
               </form>
@@ -1756,8 +2423,8 @@ const AccountPage = () => {
                 <div className="h-px flex-1 bg-white/10" />
               </div>
 
-              <div className="space-y-2">
-                <button onClick={handleGoogleLogin} disabled={authLoading}
+              <div className="space-y-2.5">
+                <button onClick={handleGoogleLogin} disabled={authLoading || passkeyLoading}
                   className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-white/10 bg-secondary/30 hover:bg-secondary/50 py-3.5 text-sm font-semibold text-foreground transition-all backdrop-blur-md shadow-md disabled:opacity-50 disabled:cursor-not-allowed liquid-btn">
                   <svg className="h-4 w-4" viewBox="0 0 24 24">
                     <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/>
@@ -1767,6 +2434,28 @@ const AccountPage = () => {
                   </svg>
                   Continuar com Google
                 </button>
+
+                {!isSignUp && passkeyAvailable && (
+                  <button
+                    type="button"
+                    onClick={handlePasskeyLogin}
+                    disabled={authLoading || passkeyLoading}
+                    className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-white/10 bg-secondary/30 hover:bg-secondary/50 py-3.5 text-sm font-semibold text-foreground transition-all backdrop-blur-md shadow-md disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer liquid-btn"
+                  >
+                    {biometricInfo.type === "fingerprint" ? (
+                      <Fingerprint className="h-4 w-4 text-accent shrink-0" />
+                    ) : (
+                      <BiometricFaceIcon className="h-4 w-4 text-accent shrink-0" />
+                    )}
+                    {passkeyLoading
+                      ? language === "en"
+                        ? "Verifying biometrics..."
+                        : "Verificando biometria..."
+                      : language === "en"
+                        ? "Continue with Biometrics"
+                        : "Continuar com Biometria"}
+                  </button>
+                )}
               </div>
 
               <p className="mt-4 text-center text-xs text-muted-foreground">
@@ -1785,12 +2474,13 @@ const AccountPage = () => {
 
           <div className="mt-8 pb-4 text-center">
             <p className="text-xs text-muted-foreground font-sans font-medium tracking-wide">
-              Biblia Online — Versão {appVersion || "2.5.2"}
+              Biblia Online — Versão 3.0.0
             </p>
           </div>
 
         </motion.div>
       </section>
+      )}
 
       {/* Modal de Confirmação de Exclusão de Conta e Saída renderizados via Portal no body */}
       {typeof document !== "undefined" &&
@@ -1834,41 +2524,49 @@ const AccountPage = () => {
                     
                     <h3 className="font-serif text-xl font-bold text-foreground mb-3">{t("delete_modal_title")}</h3>
                     
-                    <div className="mb-6 w-full text-left space-y-2.5 rounded-2xl border border-white/10 bg-secondary/30 backdrop-blur-md p-4 text-xs sm:text-sm text-foreground/90 shadow-md">
-                      <div className="flex items-start gap-2.5">
-                        <div className="h-1.5 w-1.5 rounded-full bg-accent mt-2 shrink-0" />
-                        <p className="leading-relaxed">
-                          <strong className="text-accent font-bold">{language === "en" ? "Permanent deletion:" : "Exclusão permanente:"}</strong>{" "}
-                          {language === "en"
-                            ? "All your account data, history, and preferences will be erased immediately."
-                            : "Todos os seus dados, histórico e preferências serão apagados permanentemente."}
-                        </p>
-                      </div>
-                      <div className="flex items-start gap-2.5">
-                        <div className="h-1.5 w-1.5 rounded-full bg-accent/80 mt-2 shrink-0" />
-                        <p className="leading-relaxed">
-                          <strong className="text-accent/90 font-bold">{language === "en" ? "30-day waiting period:" : "Aguarde 30 dias:"}</strong>{" "}
-                          {language === "en"
-                            ? "You must wait 30 days before creating a new account using this same email address."
-                            : "Você precisará aguardar 30 dias para poder criar uma nova conta com este mesmo e-mail."}
-                        </p>
-                      </div>
+                    <div className="mb-5 w-full text-left rounded-2xl border border-white/10 bg-secondary/30 backdrop-blur-md p-4 text-xs sm:text-sm text-foreground/90 shadow-md">
+                      <p className="leading-relaxed">
+                        {language === "en" 
+                          ? "Permanently delete your account and your data. This action is irreversible, you will be able to create an account with this email in 30 days."
+                          : "Exclua permanentemente sua conta e seus dados. Essa ação é irreversível, você poderá criar uma conta com esse email daqui 30 dias"}
+                      </p>
                     </div>
+
+                    {twoFactorEnabled && (
+                      <div className="mb-5 w-full space-y-1.5 text-left">
+                        <label className="text-[11px] font-semibold text-muted-foreground block text-center">
+                          {language === "en"
+                            ? "Enter your 2FA code to confirm deletion"
+                            : "Informe o código 2FA para confirmar a exclusão"}
+                        </label>
+                        <input
+                          type="text"
+                          maxLength={12}
+                          value={deleteTwoFactorCode}
+                          onChange={(e) => setDeleteTwoFactorCode(e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 12))}
+                          placeholder="000000"
+                          className="w-full text-center text-base font-mono tracking-[0.25em] font-bold rounded-xl border border-white/10 bg-secondary/40 py-2.5 px-3 text-foreground placeholder:text-muted-foreground/30 focus:border-destructive focus:outline-none focus:ring-2 focus:ring-destructive/30 transition-all"
+                        />
+                      </div>
+                    )}
 
                     {/* Botões de Ação */}
                     <div className="flex w-full flex-col gap-2.5">
                       <button
                         type="button"
                         onClick={() => handleDeleteData()}
-                        disabled={deleting}
+                        disabled={deleting || (twoFactorEnabled && deleteTwoFactorCode.trim().length < 6)}
                         className="flex w-full items-center justify-center gap-2 rounded-xl bg-destructive hover:bg-destructive/90 text-destructive-foreground py-3.5 text-sm font-bold transition-all shadow-lg shadow-destructive/25 active:scale-[0.98] disabled:opacity-50 liquid-btn"
                       >
                         <Trash2 className="h-4 w-4 shrink-0" />
-                        <span>{deleting ? (language === "en" ? "Deleting..." : "Apagando...") : t("delete_modal_confirm")}</span>
+                        <span>{deleting ? (language === "en" ? "Deleting..." : "Apagando...") : (language === "en" ? "Delete my data" : "Apagar meus dados")}</span>
                       </button>
                       <button
                         type="button"
-                        onClick={() => setShowDeleteModal(false)}
+                        onClick={() => {
+                          setDeleteTwoFactorCode("");
+                          setShowDeleteModal(false);
+                        }}
                         disabled={deleting}
                         className="flex w-full items-center justify-center gap-2 rounded-xl bg-secondary/50 hover:bg-secondary/80 active:scale-[0.98] text-foreground py-3.5 text-sm font-semibold transition-all border border-white/10 backdrop-blur-md"
                       >
@@ -1952,10 +2650,43 @@ const AccountPage = () => {
       <MandatoryPwnedPasswordModal
         isOpen={showPwnedModal}
         pwnedCount={pwnedLeakCount}
-        userEmail={email}
-        onSuccess={() => {
+        userEmail={pendingTwoFactorEmail || email}
+        userId={pendingTwoFactorUserId || undefined}
+        currentPassword={password}
+        onSignOut={async () => {
           setShowPwnedModal(false);
-          toast({ title: "Login realizado com sucesso!" });
+          setPendingTwoFactorUserId(null);
+          setPendingTwoFactorEmail("");
+          sessionStorage.removeItem("auth_pending_verification");
+          await supabase.auth.signOut().catch(() => {});
+        }}
+        onSuccess={async () => {
+          setShowPwnedModal(false);
+          setPassword("");
+          const { data: { session } } = await supabase.auth.getSession();
+          if (session?.user) {
+            const tfaCheck = await checkTwoFactorRequiredStrict(session.user.id);
+            if (tfaCheck.error) {
+              sessionStorage.removeItem("auth_pending_verification");
+              await supabase.auth.signOut().catch(() => {});
+              toast({
+                title: "Verificação de Segurança",
+                description: tfaCheck.error,
+                variant: "destructive",
+              });
+              return;
+            }
+            if (tfaCheck.required) {
+              setPendingTwoFactorUserId(session.user.id);
+              setPendingTwoFactorEmail(session.user.email || email);
+              setShowTwoFactorModal(true);
+              return;
+            }
+            sessionStorage.removeItem("auth_pending_verification");
+            authCtx.login(mapSupabaseUser(session.user));
+          } else {
+            sessionStorage.removeItem("auth_pending_verification");
+          }
           navigate("/");
         }}
       />
@@ -1965,16 +2696,22 @@ const AccountPage = () => {
         <TwoFactorLoginModal
           userId={pendingTwoFactorUserId}
           userEmail={pendingTwoFactorEmail}
-          onSuccess={() => {
+          onSuccess={async () => {
             setShowTwoFactorModal(false);
             setPendingTwoFactorUserId(null);
             setPendingTwoFactorEmail("");
+            sessionStorage.removeItem("auth_pending_verification");
+            const { data: { session } } = await supabase.auth.getSession();
+            if (session?.user) {
+              authCtx.login(mapSupabaseUser(session.user));
+            }
             navigate("/");
           }}
           onCancel={async () => {
             setShowTwoFactorModal(false);
             setPendingTwoFactorUserId(null);
             setPendingTwoFactorEmail("");
+            sessionStorage.removeItem("auth_pending_verification");
             // Faz logout preventivo caso o usuário cancele o desafio 2FA
             await supabase.auth.signOut().catch(() => {});
           }}

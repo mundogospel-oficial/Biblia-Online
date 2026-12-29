@@ -1,11 +1,25 @@
-// OneSignal Service Worker SDK integration (v16)
-try {
-  importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js");
-} catch (e) {
-  console.warn('[SW] OneSignal SDK import skipped or offline:', e);
-}
+// Native Web Push (VAPID) + Offline-First Service Worker (sem SDK externo)
+const CACHE_NAME = 'biblia-online-v2.8.1';
+const MAX_SCHEDULE_DELAY_MS = 7 * 24 * 60 * 60 * 1000;
 
-const CACHE_NAME = 'biblia-online-v2.7.2';
+const sanitizeSameOriginUrl = (rawUrl) => {
+  if (typeof rawUrl !== 'string') return '/';
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return '/';
+  // Permite apenas caminhos relativos internos seguros (bloqueia //evil.com, javascript:, data:, https://externo)
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) {
+    return trimmed;
+  }
+  try {
+    const parsed = new URL(trimmed, self.location.origin);
+    if (parsed.origin === self.location.origin) {
+      return parsed.pathname + parsed.search + parsed.hash;
+    }
+  } catch {
+    // fallback seguro
+  }
+  return '/';
+};
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -13,6 +27,10 @@ const STATIC_ASSETS = [
   '/manifest.v2.json',
   '/manifest.webmanifest',
   '/data/biblia-livre.json',
+  '/data/almeida-arc-1911.json',
+  '/data/kjv.json',
+  '/data/web.json',
+  '/data/bbe.json',
   '/browserconfig.xml',
   '/safari-pinned-tab.svg',
   '/favicon.ico',
@@ -56,7 +74,7 @@ const STATIC_ASSETS = [
   '/placeholder.svg'
 ];
 
-const BIBLE_DATA_URL = 'https://raw.githubusercontent.com/eversondeveloper/bibialivrejson/main/biblialivrecorrecao1.json';
+// Bíblia Livre 100% local em /data/biblia-livre.json (sem fallback externo)
 
 // Curated verses for 100% offline background notifications when the app is closed
 const OFFLINE_DAILY_VERSES = [
@@ -106,9 +124,52 @@ const getOfflineVerseForCurrentTime = () => {
   return { verse, isEvening };
 };
 
+const FOCUS_STATE_CACHE = 'biblia-focus-state';
+const FOCUS_STATE_KEY = '/__focus_mode_state__';
+let swFocusExpiresAt = 0;
+
+const setSwFocusMode = async (active, expiresAt) => {
+  swFocusExpiresAt = active && expiresAt ? Number(expiresAt) : 0;
+  try {
+    const cache = await caches.open(FOCUS_STATE_CACHE);
+    await cache.put(
+      FOCUS_STATE_KEY,
+      new Response(JSON.stringify({ active: Boolean(active), expiresAt: swFocusExpiresAt }), {
+        headers: { 'Content-Type': 'application/json' }
+      })
+    );
+  } catch (err) {
+    console.warn('[SW] Não foi possível salvar estado do Modo Foco:', err);
+  }
+};
+
+const isSwFocusModeActive = async () => {
+  const now = Date.now();
+  if (swFocusExpiresAt > now) return true;
+  try {
+    const cache = await caches.open(FOCUS_STATE_CACHE);
+    const res = await cache.match(FOCUS_STATE_KEY);
+    if (!res) return false;
+    const data = await res.json();
+    if (data && data.active && data.expiresAt && Number(data.expiresAt) > now) {
+      swFocusExpiresAt = Number(data.expiresAt);
+      return true;
+    }
+  } catch {
+    // ignora
+  }
+  swFocusExpiresAt = 0;
+  return false;
+};
+
 // Message event registered at initial evaluation
 self.addEventListener('message', (event) => {
   if (!event.data) return;
+
+  if (event.data.action === 'setFocusMode') {
+    setSwFocusMode(Boolean(event.data.active), Number(event.data.expiresAt || 0));
+    return;
+  }
 
   if (event.data.action === 'skipWaiting') {
     self.skipWaiting();
@@ -123,10 +184,17 @@ self.addEventListener('message', (event) => {
   // Permite testar notificação em segundo plano com delay
   if (event.data.action === 'scheduleNotification') {
     const { delayMs, title, body, tag } = event.data;
-    const timeout = Math.max(1000, delayMs || 5000);
+    const rawDelay = Number(delayMs);
+    const timeout = Number.isFinite(rawDelay)
+      ? Math.min(Math.max(1000, rawDelay), MAX_SCHEDULE_DELAY_MS)
+      : 5000;
+    const isManualTest = String(tag || '').includes('test');
 
     setTimeout(async () => {
       try {
+        if (!isManualTest && (await isSwFocusModeActive())) {
+          return;
+        }
         await self.registration.showNotification(title || 'Bíblia Online', {
           body: body || 'Notificação em segundo plano entregue com sucesso.',
           icon: '/icons/logo2.png',
@@ -147,20 +215,23 @@ self.addEventListener('message', (event) => {
 
   // Disparo manual imediato de versículo pelo Service Worker
   if (event.data.action === 'triggerDailyVerse') {
-    const { verse, isEvening } = getOfflineVerseForCurrentTime();
-    const title = isEvening 
-      ? `Versículo da Noite - ${verse.reference}`
-      : `Versículo do Dia - ${verse.reference}`;
-    
-    self.registration.showNotification(title, {
-      body: verse.text,
-      icon: '/icons/logo2.png',
-      badge: '/apple-touch-icon.png',
-      tag: `biblia-daily-${isEvening ? 'evening' : 'morning'}-${Date.now()}`,
-      renotify: true,
-      vibrate: [200, 100, 200],
-      data: { url: '/', verse }
-    }).catch((err) => console.warn('[SW] Erro ao disparar versículo:', err));
+    (async () => {
+      if (await isSwFocusModeActive()) return;
+      const { verse, isEvening } = getOfflineVerseForCurrentTime();
+      const title = isEvening 
+        ? `Versículo da Noite - ${verse.reference}`
+        : `Versículo do Dia - ${verse.reference}`;
+      
+      self.registration.showNotification(title, {
+        body: verse.text,
+        icon: '/icons/logo2.png',
+        badge: '/apple-touch-icon.png',
+        tag: `biblia-daily-${isEvening ? 'evening' : 'morning'}-${Date.now()}`,
+        renotify: true,
+        vibrate: [200, 100, 200],
+        data: { url: '/', verse }
+      }).catch((err) => console.warn('[SW] Erro ao disparar versículo:', err));
+    })();
   }
 });
 
@@ -170,6 +241,9 @@ self.addEventListener('periodicsync', (event) => {
     event.waitUntil(
       (async () => {
         try {
+          if (await isSwFocusModeActive()) {
+            return;
+          }
           const { verse, isEvening } = getOfflineVerseForCurrentTime();
           const title = isEvening 
             ? `Versículo da Noite - ${verse.reference}` 
@@ -192,16 +266,12 @@ self.addEventListener('periodicsync', (event) => {
   }
 });
 
-// Push Event
+// Native Web Push Event (acorda o Service Worker mesmo com o app 100% fechado)
 self.addEventListener('push', (event) => {
   if (!event.data) return;
 
   try {
     const rawData = event.data.text();
-    if (rawData.includes('"custom"') && rawData.includes('"i"')) {
-      return;
-    }
-
     let payload = null;
     try {
       payload = JSON.parse(rawData);
@@ -209,34 +279,78 @@ self.addEventListener('push', (event) => {
       payload = { title: 'Bíblia Online', body: rawData };
     }
 
-    const title = payload.title || 'Bíblia Online';
-    const body = payload.body || payload.text || 'Você tem uma nova mensagem bíblica.';
+    const title = (payload && payload.title) || 'Bíblia Online';
+    const body = (payload && (payload.body || payload.text)) || 'Você tem uma nova mensagem bíblica.';
+    const isManualTest = Boolean(payload && payload.isManualTest);
 
     event.waitUntil(
-      self.registration.showNotification(title, {
-        body,
-        icon: payload.icon || '/icons/logo2.png',
-        badge: '/apple-touch-icon.png',
-        tag: payload.tag || `biblia-push-${Date.now()}`,
-        renotify: true,
-        vibrate: [200, 100, 200],
-        data: { url: payload.url || '/' }
-      })
+      (async () => {
+        if (!isManualTest && (await isSwFocusModeActive())) {
+          return;
+        }
+        await self.registration.showNotification(title, {
+          body,
+          icon: (payload && payload.icon) || '/icons/logo2.png',
+          badge: (payload && payload.badge) || '/apple-touch-icon.png',
+          tag: (payload && payload.tag) || `biblia-push-${Date.now()}`,
+          renotify: true,
+          vibrate: [200, 100, 200],
+          data: {
+            url: sanitizeSameOriginUrl(payload && payload.url),
+            slot: (payload && payload.slot) || 'push',
+          }
+        });
+      })()
     );
   } catch (err) {
     console.warn('[SW] Erro no push handler:', err);
   }
 });
 
+// Renovação automática caso o navegador rotacione as chaves da inscrição push em segundo plano
+self.addEventListener('pushsubscriptionchange', (event) => {
+  event.waitUntil(
+    (async () => {
+      try {
+        const res = await fetch('/api/push/vapid-public-key', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || !data.publicKey) return;
+
+        const padding = '='.repeat((4 - (data.publicKey.length % 4)) % 4);
+        const base64 = (data.publicKey + padding).replace(/-/g, '+').replace(/_/g, '/');
+        const rawKey = atob(base64);
+        const applicationServerKey = new Uint8Array(rawKey.length);
+        for (let i = 0; i < rawKey.length; i++) {
+          applicationServerKey[i] = rawKey.charCodeAt(i);
+        }
+
+        const newSub = await self.registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey,
+        });
+
+        await fetch('/api/push/subscribe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ subscription: newSub.toJSON() }),
+        });
+      } catch (err) {
+        console.warn('[SW] Falha ao renovar inscrição push automaticamente:', err);
+      }
+    })()
+  );
+});
+
 // Notification Click Event
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const targetUrl = (event.notification.data && event.notification.data.url) || '/';
+  const targetUrl = sanitizeSameOriginUrl(event.notification.data && event.notification.data.url);
 
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
       for (const client of clientList) {
-        if (client.url.includes(self.location.origin) && 'focus' in client) {
+        if (client.url.startsWith(self.location.origin) && 'focus' in client) {
           return client.focus();
         }
       }
@@ -261,12 +375,6 @@ self.addEventListener('install', (event) => {
         }
       }
 
-      try {
-        await cache.add(new Request(BIBLE_DATA_URL, { mode: 'cors' }));
-      } catch (err) {
-        console.warn('[SW] Remote Bible fallback cache skipped:', err);
-      }
-
       return self.skipWaiting();
     })
   );
@@ -278,7 +386,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((cacheNames) => {
       return Promise.all(
         cacheNames.map((cacheName) => {
-          if (cacheName !== CACHE_NAME && cacheName !== 'biblia-offline-data') {
+          if (cacheName !== CACHE_NAME && cacheName !== 'biblia-offline-data' && cacheName !== FOCUS_STATE_CACHE) {
             console.log('[SW] Cleaning up old cache:', cacheName);
             return caches.delete(cacheName);
           }
@@ -295,14 +403,13 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
 
   // Bypass cross-origin APIs (Supabase, external avatars, Google)
-  if (url.origin !== self.location.origin && event.request.url !== BIBLE_DATA_URL) {
+  if (url.origin !== self.location.origin) {
     return;
   }
 
-  // Skip AI endpoints and dev server requests
+  // Skip API endpoints and dev server requests
   if (
-    url.pathname.startsWith('/api/ai') ||
-    url.pathname.startsWith('/api/generate-image') ||
+    url.pathname.startsWith('/api/') ||
     url.pathname.startsWith('/socket.io') ||
     url.pathname.startsWith('/@') ||
     url.pathname.startsWith('/src/') ||
@@ -315,19 +422,26 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 1. Bible database: Instant cache first with network fallback
-  if (url.pathname.includes('biblia-livre.json') || event.request.url === BIBLE_DATA_URL) {
+  // 1. Bible databases: exclusivamente arquivos locais em /data/*.json (ARC 1911, Bíblia Livre, KJV, WEB, BBE)
+  const localBibleFiles = [
+    '/data/biblia-livre.json',
+    '/data/almeida-arc-1911.json',
+    '/data/kjv.json',
+    '/data/web.json',
+    '/data/bbe.json',
+  ];
+  const matchedLocalBiblePath = localBibleFiles.find((p) => url.pathname.endsWith(p));
+  if (matchedLocalBiblePath) {
+    const localDataPath = matchedLocalBiblePath;
     event.respondWith(
       (async () => {
         const cached = (await caches.match(event.request, { ignoreSearch: true })) ||
-                       (await caches.match('/data/biblia-livre.json', { ignoreSearch: true })) ||
-                       (await caches.match(BIBLE_DATA_URL, { ignoreSearch: true }));
+                       (await caches.match(localDataPath, { ignoreSearch: true }));
         if (cached) return cached;
 
         try {
           const offlineCache = await caches.open('biblia-offline-data');
-          const altMatch = (await offlineCache.match('/data/biblia-livre.json', { ignoreSearch: true })) ||
-                           (await offlineCache.match(BIBLE_DATA_URL, { ignoreSearch: true }));
+          const altMatch = await offlineCache.match(localDataPath, { ignoreSearch: true });
           if (altMatch) return altMatch;
         } catch {}
 
@@ -385,6 +499,7 @@ self.addEventListener('fetch', (event) => {
         return new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain' } });
       })()
     );
+    return;
   }
 
   // 3. Static assets (JS, CSS, images, icons, fonts)

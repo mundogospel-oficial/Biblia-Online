@@ -1,3 +1,8 @@
+import { devotionalsEn } from "./devotionalsDataEn";
+import { devotionalsExtraPt1 } from "./devotionalsExtraPt1";
+import { devotionalsExtraPt2 } from "./devotionalsExtraPt2";
+import { devotionalsExtraPt3 } from "./devotionalsExtraPt3";
+
 export interface Devotional {
   id: number;
   title: string;
@@ -259,12 +264,12 @@ export const devotionals: Devotional[] = [
   },
   {
     id: 28,
-    title: "Segurança debaixo das Asas Divinas",
+    title: "Segurança à Sombra do Onipotente",
     verse: "Aquele que habita no esconderijo do Altíssimo, à sombra do Onipotente descansará.",
     reference: "Salmos 91:1",
     category: "Paz",
     meditation: "Há um lugar espiritual de proteção e paz profunda chamado 'esconderijo do Altíssimo'. É um abrigo seguro onde as tempestades da vida não podem nos atingir no espírito. Habitar ali exige intimidade diária através da oração e da adoração sincera.",
-    prayer: "Pai Amado, escolho habitar no teu esconderijo hoje. Encontro meu descanso seguro e minha paz profunda à sombra das tuas asas protetoras. Amém."
+    prayer: "Pai Amado, escolho habitar no teu esconderijo hoje. Encontro meu descanso seguro e minha paz profunda à sombra da tua presença protetora. Amém."
   },
   {
     id: 29,
@@ -384,7 +389,7 @@ export const devotionals: Devotional[] = [
     verse: "Em tudo dai graças, porque esta é a vontade de Deus em Cristo Jesus para convosco.",
     reference: "1 Tessalonicenses 5:18",
     category: "Gratidão",
-    meditation: "Dar graças em tudo não significa agradecer pelo mal em si, mas sim manter uma atitude de gratidão a Deus *apesar* das circunstâncias ruins. É saber que Ele é soberano e pode transformar qualquer situação adversa em bênção e crescimento espiritual.",
+    meditation: "Dar graças em tudo não significa agradecer pelo mal em si, mas sim manter uma atitude de gratidão a Deus apesar das circunstâncias ruins. É saber que Ele é soberano e pode transformar qualquer situação adversa em bênção e crescimento espiritual.",
     prayer: "Deus soberano, mesmo diante dos desafios de hoje, escolho te dar graças porque sei que estás no controle de cada detalhe da minha vida. Amém."
   },
   {
@@ -417,7 +422,7 @@ export const devotionals: Devotional[] = [
   {
     id: 45,
     title: "A Gratidão Guarda o Coração",
-    verse: "E a paz de Deus... guardará os vossos corações... Sejam conhecidas diante de Deus as vossas petições... com ações de graças.",
+    verse: "Não estejais inquietos por coisa alguma; antes, as vossas petições sejam em tudo conhecidas diante de Deus pela oração e súplica, com ação de graças. E a paz de Deus, que excede todo o entendimento, guardará os vossos corações.",
     reference: "Filipenses 4:6-7",
     category: "Gratidão",
     meditation: "Agradecer antes mesmo de ver a resposta de uma oração é um dos maiores exercícios de fé que existem. Mostra que confiamos no caráter de Deus de forma incondicional, sabendo que Ele responderá de acordo com Sua perfeita vontade.",
@@ -600,7 +605,7 @@ export const devotionals: Devotional[] = [
   },
   {
     id: 65,
-    title: "O Senhor Sustenta o Teu Fardo",
+    title: "Entregando o Teu Caminho ao Senhor",
     verse: "Entrega o teu caminho ao Senhor, confia nele, e o mais ele fará.",
     reference: "Salmos 37:5",
     category: "Ansiedade",
@@ -697,7 +702,7 @@ export const devotionals: Devotional[] = [
     reference: "Salmos 30:5",
     category: "Esperança",
     meditation: "As noites de dor e lágrimas são inevitáveis na jornada humana, mas elas possuem um limite de tempo determinado por Deus. A escuridão não vai durar para sempre; o sol da justiça de Deus vai nascer novamente e trazer alegria de volta ao seu coração.",
-    prayer: "Senhor, console o meu coração nas noites de choro e dor. Renova a minha esperança na promessa de que a alegria virá com a nova manhã. Amém."
+    prayer: "Senhor, consola o meu coração nas noites de choro e dor. Renova a minha esperança na promessa de que a alegria virá com a nova manhã. Amém."
   },
   {
     id: 76,
@@ -729,7 +734,7 @@ export const devotionals: Devotional[] = [
   {
     id: 79,
     title: "Espero na Tua Palavra",
-    verse: "A minha alma anseia pelo Senhor, mais do que os guardas pela manhã... Eu espero na sua palavra.",
+    verse: "Aguardo ao Senhor; a minha alma o aguarda, e espero na sua palavra. A minha alma anseia pelo Senhor, mais do que os guardas pela manhã.",
     reference: "Salmos 130:5-6",
     category: "Esperança",
     meditation: "Os guardas noturnos esperam com certeza a chegada da luz do amanhecer porque sabem que o sol sempre nasce. Com essa mesma certeza absoluta devemos aguardar o agir de Deus em nossas vidas, ancorados fielmente nas promessas inerrantes da Sua Palavra.",
@@ -889,7 +894,7 @@ export const devotionals: Devotional[] = [
     verse: "O Senhor guardará a tua entrada e a tua saída, desde agora e para sempre.",
     reference: "Salmos 121:8",
     category: "Proteção",
-    meditation: "Esse salmo nos lembra que nossa segurança real não provém de muros altos ou exércitos humanos, mas Daquele que fez o céu e a terra e que nunca cochila ou dorme. Ele vigia nossos caminhos e nos garante proteção eterna e incondicional.",
+    meditation: "Esse salmo nos lembra que nossa segurança real não provém de muros altos ou exércitos humanos, mas Daquele que fez o céu e a terra e que nunca cochila ou dorme. Ele vigia nossos caminhos e nos concede cuidado constante e fiel.",
     prayer: "Deus eterno, vigia a minha saída de casa hoje e abençoa o meu retorno seguro no fim do dia. Minha segurança total está depositada em Ti. Amém."
   },
   {
@@ -917,7 +922,7 @@ export const devotionals: Devotional[] = [
     reference: "Efésios 1:13",
     category: "Proteção",
     meditation: "O selo antigamente indicava propriedade e proteção absoluta do rei sobre um objeto. Nós fomos selados espiritualmente com o Espírito Santo de Deus. Pertencemos ao Rei dos reis e nenhuma força das trevas tem autorização para violar essa maravilhosa propriedade divina.",
-    prayer: "Espírito Santo de Deus, obrigado pelo privilégio de ser selado e pertencer para sempre ao meu Pai Celestial. Sinto-me plenamente seguro e guardado. Amém."
+    prayer: "Espírito Santo de Deus, obrigado pelo privilégio de ser selado e pertencer ao meu Pai Celestial pela fé em Cristo. Sinto-me plenamente seguro e guardado. Amém."
   },
   {
     id: 100,
@@ -925,8 +930,8 @@ export const devotionals: Devotional[] = [
     verse: "Porque tu, ó Senhor, és o meu refúgio! O Altíssimo fizeste a tua habitação. Nenhum mal te sucederá, nem praga alguma chegará à tua tenda.",
     reference: "Salmos 91:9-10",
     category: "Proteção",
-    meditation: "Fazer de Deus a nossa habitação diária significa gastar tempo em oração e viver debaixo dos Seus princípios. Quando nossa vida está oculta em Cristo com Deus, as flechas da destruição perdem o alvo e nossa tenda é resguardada sob a benção do céu.",
-    prayer: "Deus Onipotente, faço de Ti a minha habitação segura hoje. Declaro que o mal e as pragas da destruição não têm autoridade para tocar no meu lar. Amém."
+    meditation: "Fazer de Deus a nossa habitação diária significa gastar tempo em oração e viver debaixo dos Seus princípios. Quando nossa vida está oculta com Cristo em Deus, descansamos sob a bênção e a soberana proteção do céu.",
+    prayer: "Deus Onipotente, faço de Ti a minha habitação segura hoje. Guarda o meu lar e a minha família sob a tua soberana proteção e livra-nos de todo mal. Amém."
   },
   {
     id: 101,
@@ -935,7 +940,7 @@ export const devotionals: Devotional[] = [
     reference: "Jó 42:2",
     category: "Propósito",
     meditation: "Depois de passar por um longo processo de lutas, Jó reconheceu a soberania inigualável e indomável de Deus. Quando Deus determina realizar algo na vida de um de Seus servos, não há circunstância terrena ou poder infernal que possa barrar o Seu agir.",
-    prayer: "Senhor Soberano, eu me submeto aos teus pensamentos e planos inabaláveis para mim hoje. Cumpra em minha história toda a tua perfeita vontade. Amém."
+    prayer: "Senhor Soberano, eu me submeto aos teus pensamentos e planos inabaláveis para mim hoje. Cumpre em minha história toda a tua perfeita vontade. Amém."
   },
   {
     id: 102,
@@ -944,7 +949,7 @@ export const devotionals: Devotional[] = [
     reference: "Jó 14:7",
     category: "Esperança",
     meditation: "Mesmo que você sinta que foi cortado pelas circunstâncias difíceis ou que perdeu suas folhas, saiba que no seu espírito há uma raiz viva alimentada pela Palavra de Deus. Ao cheiro das águas do mover do Espírito Santo, você vai brotar e florescer novamente.",
-    prayer: "Espírito Santo de Deus, derrama a tua chuva de refrigério sobre as minhas raízes hoje. Faça-me brotar, florescer e dar frutos abundantes novamente. Amém."
+    prayer: "Espírito Santo de Deus, derrama a tua chuva de refrigério sobre as minhas raízes hoje. Faze-me brotar, florescer e dar frutos abundantes novamente. Amém."
   },
   {
     id: 103,
@@ -952,8 +957,8 @@ export const devotionals: Devotional[] = [
     verse: "As minhas ovelhas ouvem a minha voz, e eu conheço-as, e elas me seguem... e ninguém as arrebatará da minha mão.",
     reference: "João 10:27-28",
     category: "Proteção",
-    meditation: "A nossa segurança eterna não depende da nossa própria capacidade de se segurar em Deus, mas da força inigualável da mão do Bom Pastor que nos segura com firmeza inabalável. Escute a Sua voz suave hoje através das Escrituras e siga Seus passos.",
-    prayer: "Jesus, meu Bom Pastor, obrigado por me segurar firme em tuas mãos protetoras de onde ninguém pode me arrebatar. Escolho te ouvir e seguir. Amém."
+    meditation: "A nossa segurança não depende apenas da nossa frágil capacidade de nos segurarmos em Deus, mas da fidelidade poderosa da mão do Bom Pastor, que guarda com firmeza inabalável as ovelhas que ouvem a Sua voz e O seguem. Escute a Sua voz suave hoje através das Escrituras e siga Seus passos.",
+    prayer: "Jesus, meu Bom Pastor, obrigado por me segurar firme em tuas mãos protetoras de onde ninguém pode me arrebatar. Escolho te ouvir e seguir fielmente. Amém."
   },
   {
     id: 104,
@@ -972,10 +977,930 @@ export const devotionals: Devotional[] = [
     category: "Propósito",
     meditation: "Podemos respirar aliviados hoje sabendo que a responsabilidade final de cumprir o plano de Deus para nossas vidas repousa na fidelidade e no poder do próprio Senhor. A Sua misericórdia inesgotável garante que Ele não abandonará o trabalho de Suas mãos.",
     prayer: "Deus eterno, obrigado por teu compromisso amoroso em cumprir o teu propósito em mim. Entrego-me inteiramente em tuas mãos criadoras e fiéis. Amém."
-  }
-];
+  },
+  // FÉ (106-115)
+  {
+    id: 106,
+    title: "Fé para Vencer os Gigantes",
+    verse: "Tu vens a mim com espada, e com lança, e com escudo; porém eu venho a ti em nome do Senhor dos Exércitos.",
+    reference: "1 Samuel 17:45",
+    category: "Fé",
+    meditation: "Os gigantes das nossas vidas parecem assustadores quando medidos pela nossa força humana. Davi não olhou para o tamanho de Golias, mas para o tamanho de Deus. A fé focaliza no Onipotente, tornando qualquer obstáculo pequeno diante do Seu nome glorioso.",
+    prayer: "Senhor dos Exércitos, fortalece minha fé para enfrentar os desafios do meu dia. Reconheço pela fé que a vitória vem de Ti e não das minhas próprias forças. Amém."
+  },
+  {
+    id: 107,
+    title: "A Promessa Inabalável",
+    verse: "Deus não é homem, para que minta; nem filho do homem, para que se arrependa.",
+    reference: "Números 23:19",
+    category: "Fé",
+    meditation: "Homens podem falhar e promessas terrenas podem se quebrar, mas a Palavra de Deus permanece para sempre. Quando Deus faz uma promessa, o tempo e as circunstâncias não podem anulá-la. Descanse no caráter imutável do Criador.",
+    prayer: "Deus fiel, obrigado porque a tua palavra é sim e amém. Firma meu coração nas tuas promessas eternas e afasta de mim toda dúvida. Amém."
+  },
+  {
+    id: 108,
+    title: "Crer sem Ter Visto",
+    verse: "Porque me viste, Tomé, creste; bem-aventurados os que não viram e creram.",
+    reference: "João 20:29",
+    category: "Fé",
+    meditation: "A verdadeira fé não exige provas visíveis antes de confiar. Ela crê primeiro no amor e na Palavra de Deus, e como fruto, experimenta os milagres. Bendita é a alma que confia em Cristo no escuro, pois verá a Sua luz brilhar radiante.",
+    prayer: "Jesus amado, ensina-me a confiar em Ti mesmo quando meus olhos físicos não veem o caminho. Tu és a minha luz e minha certeza. Amém."
+  },
+  {
+    id: 109,
+    title: "Fé que Purifica o Coração",
+    verse: "E nenhuma diferença fez entre nós e eles, purificando os seus corações pela fé.",
+    reference: "Atos 15:9",
+    category: "Fé",
+    meditation: "A fé não altera apenas nosso futuro eterno, ela transforma nossa vida presente. Quando a fé em Jesus se estabelece em nós, o Espírito Santo limpa o coração de amarguras, discórdias e incertezas, trazendo a pureza da graça.",
+    prayer: "Senhor Deus, purifica meu coração através do poder da fé em Jesus Cristo. Que meus pensamentos e intenções reflitam a tua santidade. Amém."
+  },
+  {
+    id: 110,
+    title: "Permanecendo Inabalável",
+    verse: "Portanto, meus amados irmãos, sede firmes e constantes, sempre abundantes na obra do Senhor.",
+    reference: "1 Coríntios 15:58",
+    category: "Fé",
+    meditation: "A perseverança é o selo da fé autêntica. Quando os ventos do desânimo soprarem, continue firme na oração e na prática do bem. Nenhum trabalho oferecido a Deus com fé sincera será em vão no Senhor.",
+    prayer: "Pai celeste, renova minhas forças para que eu permaneça constante e firme no teu serviço, sabendo que meu trabalho no Senhor não é em vão. Amém."
+  },
+  {
+    id: 111,
+    title: "Luz para o Meu Caminho",
+    verse: "Lâmpada para os meus pés é tua palavra, e luz para o meu caminho.",
+    reference: "Salmos 119:105",
+    category: "Fé",
+    meditation: "A Palavra de Deus não ilumina a milha inteira de uma vez, mas ilumina o próximo passo que precisamos dar com fé. Caminhe passo a passo na revelação das Escrituras e veja o caminho da bênção se abrir diante de você.",
+    prayer: "Senhor, guia meus passos diários através da tua Palavra sagrada. Que ela seja a bússola que orienta minhas decisões e meu falar. Amém."
+  },
+  {
+    id: 112,
+    title: "Restaurando a Confiança",
+    verse: "Não rejeiteis, pois, a vossa confiança, que tem grande e glorioso galardão.",
+    reference: "Hebreus 10:35",
+    category: "Fé",
+    meditation: "Nos momentos em que a espera se prolonga, o inimigo tenta nos convencer a abandonar a fé. Mas a Bíblia nos exorta a manter a confiança bem alta, pois há uma grande e eterna recompensa guardada para aqueles que perseveram.",
+    prayer: "Pai de amor, preserva em mim uma confiança inabalável. Não permitas que o cansaço roube a minha certeza de que Tu és fiel. Amém."
+  },
+  {
+    id: 113,
+    title: "O Autor da Vida",
+    verse: "Porque nele vivemos, e nos movemos, e existimos.",
+    reference: "Atos 17:28",
+    category: "Fé",
+    meditation: "Cada respiração que damos é um presente divino. Quando compreendemos que nossa própria existência está imersa na presença de Deus, compreendemos que nunca estamos sozinhos ou desamparados no universo.",
+    prayer: "Senhor Deus, em Ti encontro a razão do meu viver. Que toda a minha vida seja uma oferta contínua de louvor e gratidão a Ti. Amém."
+  },
+  {
+    id: 114,
+    title: "A Vitória que Vence o Mundo",
+    verse: "Porque todo o que é nascido de Deus vence o mundo; e esta é a vitória que vence o mundo, a nossa fé.",
+    reference: "1 João 5:4",
+    category: "Fé",
+    meditation: "O mundo tenta nos impressionar com suas pressões e tentações, mas aquele que nasceu de novo possui um poder superior: a fé em Cristo. Essa fé nos eleva acima dos padrões corrompidos e nos concede a vitória moral e espiritual.",
+    prayer: "Jesus vitorioso, concede-me a graça de viver como vencedor sobre as pressões do mundo através da fé sincera no teu nome. Amém."
+  },
+  {
+    id: 115,
+    title: "A Espera que Fortalece",
+    verse: "Espera no Senhor, anima-te, e ele fortalecerá o teu coração; espera, pois, no Senhor.",
+    reference: "Salmos 27:14",
+    category: "Fé",
+    meditation: "Saber esperar no Senhor não é passividade, mas uma atitude ativa de fé e rendição. Enquanto esperamos, Deus trabalha em nosso caráter, amadurece nossas emoções e prepara a bênção perfeita no tempo certo.",
+    prayer: "Senhor, fortalece o meu coração enquanto aguardo o teu agir. Ensina-me a descansar na perfeição do teu tempo. Amém."
+  },
 
-import { devotionalsEn } from "./devotionalsDataEn";
+  // AMOR (116-125)
+  {
+    id: 116,
+    title: "Amor Incondicional",
+    verse: "Nisto se manifestou o amor de Deus para conosco: que Deus enviou seu Filho unigênito ao mundo, para que por ele vivamos.",
+    reference: "1 João 4:9",
+    category: "Amor",
+    meditation: "O amor de Deus não é medido por nossos méritos, mas por Sua imensa graça. Ele não esperou que fôssemos perfeitos para nos amar; enviou Seu Filho Jesus para nos resgatar e nos dar nova vida abundante.",
+    prayer: "Pai celestial, obrigado pelo amor supremo demonstrado na cruz. Ensina-me a amar o meu próximo com essa mesma graça incondicional. Amém."
+  },
+  {
+    id: 117,
+    title: "O Vínculo da Perfeição",
+    verse: "E, sobre tudo isto, revesti-vos de amor, que é o vínculo da perfeição.",
+    reference: "Colossenses 3:14",
+    category: "Amor",
+    meditation: "Todas as virtudes cristãs ganham valor e beleza quando unidas pelo amor. O amor atua como o elo que mantém a igreja, os lares e os relacionamentos em harmonia, superando as divergências com compaixão.",
+    prayer: "Senhor Jesus, reveste-me do teu amor hoje. Que minhas palavras e atitudes reflitam o vínculo gracioso do teu reino. Amém."
+  },
+  {
+    id: 118,
+    title: "Amor que Lança Fora o Medo",
+    verse: "No amor não há medo, antes o perfeito amor lança fora o medo.",
+    reference: "1 João 4:18",
+    category: "Amor",
+    meditation: "O medo paralisa porque antecipa a rejeição ou o castigo. Mas quando nos sentimos verdadeiramente amados por Deus, a segurança do Seu abraço dissolve todo o receio e nos enche de paz constante.",
+    prayer: "Pai amado, enche meu ser com o teu perfeito amor. Que a certeza da tua aceitação dissipe todo medo do meu coração. Amém."
+  },
+  {
+    id: 119,
+    title: "Amor em Ações e Verdade",
+    verse: "Meus filhinhos, não amemos de palavra, nem de língua, mas por obra e em verdade.",
+    reference: "1 João 3:18",
+    category: "Amor",
+    meditation: "As palavras de afeto são belas, mas o amor real se demonstra na prática: um gesto de ajuda, uma escuta atenta, um ato de perdão. O evangelho nos desafia a ser canais ativos do carinho de Deus.",
+    prayer: "Senhor, transforma meus sentimentos em ações concretas de bondade e compaixão por quem precisa ao meu redor. Amém."
+  },
+  {
+    id: 120,
+    title: "Permanecendo no Amor de Cristo",
+    verse: "Como o Pai me amou, também eu vos amei a vós; permanecei no meu amor.",
+    reference: "João 15:9",
+    category: "Amor",
+    meditation: "Permanecer no amor de Cristo significa fazer da Sua presença a nossa morada habitual. Quando permanecemos n’Ele, nossas fontes espirituais nunca secam e produzimos frutos duradouros.",
+    prayer: "Jesus querido, quero morar e permanecer no teu amor todos os dias. Que nada deste mundo consiga me afastar de Ti. Amém."
+  },
+  {
+    id: 121,
+    title: "Amar ao Próximo como a Si Mesmo",
+    verse: "Amarás o teu próximo como a ti mesmo.",
+    reference: "Mateus 22:39",
+    category: "Amor",
+    meditation: "A regra de ouro do reino de Deus coloca o cuidado com os outros no mesmo nível do cuidado próprio. Quando olhamos para as necessidades alheias com empatia, cumprimos o segundo grande mandamento.",
+    prayer: "Deus de bondade, dá-me um coração sensível para enxergar e acolher as dores e alegrias do meu próximo. Amém."
+  },
+  {
+    id: 122,
+    title: "A Paciência do Amor",
+    verse: "O amor é paciente, o amor é bondoso.",
+    reference: "1 Coríntios 13:4",
+    category: "Amor",
+    meditation: "A paciência é uma das faces mais belas do amor. Ela nos ensina a suportar as imperfeições alheias, a esperar o tempo de maturidade dos outros e a responder com doçura às ofensas.",
+    prayer: "Espírito Santo, cultiva em mim o fruto da paciência e da bondade para com todas as pessoas da minha convivência. Amém."
+  },
+  {
+    id: 123,
+    title: "Nada nos Separará do Amor de Deus",
+    verse: "Porque estou certo de que, nem a morte, nem a vida... nos poderá separar do amor de Deus, que está em Cristo Jesus.",
+    reference: "Romanos 8:38-39",
+    category: "Amor",
+    meditation: "Não há crise, dor, perseguição ou momento de solidão capaz de cortar o vínculo indestrutível do amor de Deus por você. Em Cristo, você está seguro sob a graça e o amor fiel do Pai.",
+    prayer: "Senhor meu Deus, louvo o teu nome porque teu amor por mim é invencível e eterno. Descanso feliz em teus braços. Amém."
+  },
+  {
+    id: 124,
+    title: "Perdoando por Amor",
+    verse: "Antes sede uns para com os outros benignos, misericordiosos, perdoando-vos uns aos outros, como também Deus vos perdoou em Cristo.",
+    reference: "Efésios 4:32",
+    category: "Amor",
+    meditation: "O perdão é a expressão máxima do amor em um mundo imperfeito. Quando perdoamos, libertamos o outro e curamos a nós mesmos, imitando o perdão generoso que recebemos na cruz.",
+    prayer: "Pai clemente, ajuda-me a perdoar de coração a quem me ofendeu, assim como fui perdoado por Ti em Cristo Jesus. Amém."
+  },
+  {
+    id: 125,
+    title: "O Maior dos Dons",
+    verse: "Agora, pois, permanecem a fé, a esperança e o amor, estes três, mas o maior destes é o amor.",
+    reference: "1 Coríntios 13:13",
+    category: "Amor",
+    meditation: "A fé e a esperança nos guiam na jornada terrena, mas o amor durará por toda a eternidade. Quando amamos verdadeiramente, estamos experimentando um pedaço do céu aqui na terra.",
+    prayer: "Senhor Deus, faz do amor a marca registrada da minha caminhada e a essência de tudo o que eu fizer. Amém."
+  },
+
+  // PAZ (126-135)
+  {
+    id: 126,
+    title: "A Paz que Excede Todo Entendimento",
+    verse: "E a paz de Deus, que excede todo o entendimento, guardará os vossos corações e os vossos pensamentos em Cristo Jesus.",
+    reference: "Filipenses 4:7",
+    category: "Paz",
+    meditation: "A paz do mundo depende de tudo estar dando certo ao redor. A paz de Deus habita no interior mesmo durante o furacão. É uma serenidade sobrenatural que guarda as emoções e a mente contra o pânico.",
+    prayer: "Príncipe da Paz, guarda meu coração com a tua paz inexplicável hoje. Que meu espírito permaneça tranquilo em Ti. Amém."
+  },
+  {
+    id: 127,
+    title: "Deixando a Minha Paz",
+    verse: "Deixo-vos a paz, a minha paz vos dou; não vo-la dou como o mundo a dá. Não se turbe o vosso coração, nem se atemorize.",
+    reference: "João 14:27",
+    category: "Paz",
+    meditation: "Jesus nos deixou Seu próprio legado de paz antes de ir para a cruz. Essa paz é a garantia de que o Reino de Deus está no controle e nada pode abalar o destino reservado para os Seus filhos.",
+    prayer: "Jesus amado, recebo de mãos abertas a tua paz pura. Afasta do meu coração qualquer perturbação ou sobressalto. Amém."
+  },
+  {
+    id: 128,
+    title: "Habitando em Segurança",
+    verse: "Em paz também me deitarei e dormirei, porque só tu, Senhor, me fazes habitar em segurança.",
+    reference: "Salmos 4:8",
+    category: "Paz",
+    meditation: "Dormir com a mente tranquila é uma dádiva divina. Quando entregamos as preocupações do dia nas mãos do Pai, podemos deitar a cabeça no travesseiro com a certeza de que Ele vela por nosso sono.",
+    prayer: "Senhor, entrego os cuidados da minha noite em tuas mãos. Concede-me um sono reparador e cheio da tua santa paz. Amém."
+  },
+  {
+    id: 129,
+    title: "Guardado em Perfeita Paz",
+    verse: "Tu conservarás em paz aquele cuja mente está firme em ti; porque ele confia em ti.",
+    reference: "Isaías 26:3",
+    category: "Paz",
+    meditation: "A mente que se fixa nas notícias ruins e nos problemas fica agitada como o mar. Mas a mente que se fixa em Deus e em Seus atributos imutáveis permanece ancorada em perfeita tranquilidade.",
+    prayer: "Deus eterno, ajuda-me a manter meu pensamento fixado em Ti. Que a tua fidelidade seja o ancoradouro da minha alma. Amém."
+  },
+  {
+    id: 130,
+    title: "Promotores da Paz",
+    verse: "Bem-aventurados os pacificadores, porque eles serão chamados filhos de Deus.",
+    reference: "Mateus 5:9",
+    category: "Paz",
+    meditation: "Ser um pacificador significa espalhar calma onde há discórdia e reconciliação onde há brigas. Os filhos de Deus carregam a marca da paz e transformam ambientes tensos em lugares de bênção.",
+    prayer: "Pai celestial, faz de mim um instrumento da tua paz. Onde houver ódio ou brigas, que eu leve o teu amor e concórdia. Amém."
+  },
+  {
+    id: 131,
+    title: "O Senhor é o Meu Pastor",
+    verse: "O Senhor é o meu pastor, nada me faltará. Deitar-me faz em verdes pastos, guia-me suavemente a águas tranquilas.",
+    reference: "Salmos 23:1-2",
+    category: "Paz",
+    meditation: "O Bom Pastor sabe exatamente onde estão as águas puras e as pastagens verdes para a alma cansada. Permita que Jesus guie seu ritmo de vida para lugares de descanso e restauração espiritual.",
+    prayer: "Jesus, meu Pastor, renova minhas forças e guia-me às águas puras da tua presença. Descanso no teu cuidado amoroso. Amém."
+  },
+  {
+    id: 132,
+    title: "Calmaria no Meio da Tempestade",
+    verse: "E ele, despertando, repreendeu o vento, e disse ao mar: Cessa, cala-te. E o vento se aquietou, e houve grande bonança.",
+    reference: "Marcos 4:39",
+    category: "Paz",
+    meditation: "Os discípulos achavam que afundariam, mas a voz do Mestre sobrepôs-se ao barulho das ondas. A mesma voz que acalmou o Mar da Galileia continua ordenando paz ao seu coração agitado.",
+    prayer: "Senhor Jesus, fala 'paz' sobre as tempestades das minhas emoções. Eu creio na tua autoridade sobre todo vento contrário. Amém."
+  },
+  {
+    id: 133,
+    title: "A Aliança de Paz",
+    verse: "Porque as montanhas se retirarão, e os outeiros serão abalados; porém a minha benignidade não se retirará de ti, e a aliança da minha paz não mudará.",
+    reference: "Isaías 54:10",
+    category: "Paz",
+    meditation: "Tudo neste mundo pode mudar e oscilar, mas a aliança de paz firmada por Deus com Seus escolhidos permanece eterna. Deus não volta atrás em Sua aliança de amor e proteção.",
+    prayer: "Deus compassivo, obrigado pela tua aliança inquebrável de paz. Tua bondade para comigo é mais firme que as montanhas. Amém."
+  },
+  {
+    id: 134,
+    title: "Paz no Relacionamento com Deus",
+    verse: "Tendo sido, pois, justificados pela fé, temos paz com Deus, por nosso Senhor Jesus Cristo.",
+    reference: "Romanos 5:1",
+    category: "Paz",
+    meditation: "A maior de todas as pazes é a reconciliação com o Criador. Através do sacrifício de Jesus, a barreira do pecado foi destruída e agora temos livre acesso à presença do Pai com alegria e sem culpa.",
+    prayer: "Pai celestial, louvo-te pela salvação em Jesus e pela paz profunda de saber que sou teu filho amado pela tua graça. Amém."
+  },
+  {
+    id: 135,
+    title: "Buscando a Paz com Todos",
+    verse: "Segui a paz com todos, e a santificação, sem a qual ninguém verá o Senhor.",
+    reference: "Hebreus 12:14",
+    category: "Paz",
+    meditation: "A paz interior se reflete nos relacionamentos interpessoais. Procurar viver em paz com o próximo e manter uma vida santificada limpa os nossos olhos espirituais para ver a glória de Deus.",
+    prayer: "Senhor Deus, capacita-me a conviver em harmonia com todos ao meu redor e guarda-me no teu caminho de santidade. Amém."
+  },
+
+  // FORÇA (136-145)
+  {
+    id: 136,
+    title: "Força que se Renova",
+    verse: "Mas os que esperam no Senhor renovarão as forças, subirão com asas como águias; correrão, e não se cansarão.",
+    reference: "Isaías 40:31",
+    category: "Força",
+    meditation: "A força humana tem limites claros e até os mais jovens se cansam. Mas quando nos conectamos à fonte inesgotável do Senhor, Ele nos concede forças sobrenaturais para voar alto e vencer o cansaço.",
+    prayer: "Senhor Deus, renova minhas energias físicas, mentais e espirituais hoje. Faz-me voar alto como a águia em tua presença. Amém."
+  },
+  {
+    id: 137,
+    title: "O Senhor é a Minha Força",
+    verse: "O Senhor é a minha força, e o meu escudo; nele confiou o meu coração, e fui socorrido.",
+    reference: "Salmos 28:7",
+    category: "Força",
+    meditation: "Quando nos sentimos fracos e incapazes, é o momento em que a força de Deus mais se manifesta. Reconhecer nossa fragilidade e recorrer a Deus nos transforma em guerreiros invencíveis.",
+    prayer: "Deus da minha salvação, Tu és a minha fortaleza. Em Ti confio inteiramente e me alegro no teu socorro bem presente. Amém."
+  },
+  {
+    id: 138,
+    title: "Tudo Posso em Cristo",
+    verse: "Posso todas as coisas em Cristo que me fortalece.",
+    reference: "Filipenses 4:13",
+    category: "Força",
+    meditation: "Essa afirmação de Paulo não significa ter um superpoder para desejos egoístas, mas a capacidade dada por Cristo para suportar qualquer fase, enfrentando escassez ou fartura com alegria interior.",
+    prayer: "Jesus, fortalece-me para superar os momentos difíceis e permanecer fiel e grato em qualquer situação da vida. Amém."
+  },
+  {
+    id: 139,
+    title: "Fortalecidos no Poder do Senhor",
+    verse: "No demais, irmãos meus, fortalecei-vos no Senhor e na força do seu poder.",
+    reference: "Efésios 6:10",
+    category: "Força",
+    meditation: "A nossa batalha diária não é contra carne e sangue, mas no reino espiritual. Por isso, não adianta confiar em armas humanas. Vista a armadura de Deus e fortaleça-se na autoridade de Cristo.",
+    prayer: "Senhor soberano, visto a tua armadura espiritual hoje e confio na vitória que vem de Ti pelo poder do Espírito Santo. Amém."
+  },
+  {
+    id: 140,
+    title: "Coragem diante do Desconhecido",
+    verse: "Não to mandei eu? Sê forte e corajoso; não temas, nem te espantes; porque o Senhor teu Deus é contigo, por onde quer que andares.",
+    reference: "Josué 1:9",
+    category: "Força",
+    meditation: "Diante de um novo ciclo ou desafio gigante, o medo tenta nos paralisar. A ordem de Deus para Josué vale para nós: seja forte! A razão da nossa coragem não é nossa capacidade, mas a presença constante de Deus conosco.",
+    prayer: "Pai celestial, recebo pela fé a tua promessa de companhia e proteção. Caminho com coragem e ousadia no teu nome. Amém."
+  },
+  {
+    id: 141,
+    title: "Força para os Cansados",
+    verse: "Dá força ao cansado, e multiplica as forças ao que não tem nenhum vigor.",
+    reference: "Isaías 40:29",
+    category: "Força",
+    meditation: "Se você se sente exausto hoje pelas demandas da vida, saiba que Deus é especialista em multiplicar forças onde não resta mais vigor. Apresente o seu cansaço ao Senhor em oração.",
+    prayer: "Senhor misericordioso, derrama a tua energia restauradora sobre a minha alma cansada. Renova-me por completo. Amém."
+  },
+  {
+    id: 142,
+    title: "O Poder Aperfeiçoado na Fraqueza",
+    verse: "A minha graça te basta, porque o meu poder se aperfeiçoa na fraqueza.",
+    reference: "2 Coríntios 12:9",
+    category: "Força",
+    meditation: "As nossas fraquezas e limitações não são barreiras para Deus; são o palco perfeito para a exibição da Sua glória. Quando admitimos que precisamos de ajuda, a graça de Deus se derrama em abundância.",
+    prayer: "Jesus amado, a tua graça me basta. Entrego minhas limitações em tuas mãos para que o teu poder se manifeste em mim. Amém."
+  },
+  {
+    id: 143,
+    title: "Inabalável como o Monte Sião",
+    verse: "Os que confiam no Senhor serão como o monte Sião, que não se abala, mas permanece para sempre.",
+    reference: "Salmos 125:1",
+    category: "Força",
+    meditation: "A confiança firme no Senhor nos concede estabilidade emocional e espiritual. As tempestades externas podem sacudir a superfície, mas a nossa estrutura continua arraigada na Rocha da Salvação.",
+    prayer: "Deus eterno, firma meus pés e meu coração em Ti. Que a minha fé seja inabalável perante as surpresas da vida. Amém."
+  },
+  {
+    id: 144,
+    title: "Coragem para Enfrentar o Dia",
+    verse: "Deus é o nosso refúgio e fortaleza, socorro bem presente na angústia.",
+    reference: "Salmos 46:1",
+    category: "Força",
+    meditation: "A presença de Deus não é distante ou atrasada; Ele é socorro bem presente. Em cada aflição, o Criador do universo está ao seu lado para sustentar seus passos e lhe dar bom ânimo.",
+    prayer: "Senhor meu refúgio, obrigado porque nunca estou desamparado. Em cada aflição, sinto a tua presença consoladora e forte. Amém."
+  },
+  {
+    id: 145,
+    title: "Oração que Vence a Ansiedade",
+    verse: "Não estejais inquietos por coisa alguma; antes, as vossas petições sejam em tudo conhecidas diante de Deus pela oração e súplica, com ação de graças.",
+    reference: "Filipenses 4:6",
+    category: "Força",
+    meditation: "A oração é a força mais preciosa dada ao cristão diante das pressões. Ajoelhar-se diante de Deus entregando cada preocupação com gratidão é o segredo para colocar-se de pé com firmeza e paz diante de qualquer desafio.",
+    prayer: "Pai de poder, ensina-me a vencer a ansiedade em oração. Que o tempo a sós contigo seja a fonte principal da minha força diária. Amém."
+  },
+
+  // GRATIDÃO (146-155)
+  {
+    id: 146,
+    title: "Orando com Ações de Graças",
+    verse: "Em tudo dai graças, porque esta é a vontade de Deus em Cristo Jesus para convosco.",
+    reference: "1 Tessalonicenses 5:18",
+    category: "Gratidão",
+    meditation: "Dar graças em tudo não significa agradecer pelo mal ou pela dor, mas reconhecer que Deus está no controle de todas as coisas e transformará o mal em bem. A gratidão abre os olhos para ver as bênçãos ocultas.",
+    prayer: "Senhor, entrego-te meu louvor e gratidão por tudo. Sei que a tua mão cuida de mim em todas as circunstâncias. Amém."
+  },
+  {
+    id: 147,
+    title: "Bendize, ó Minha Alma, ao Senhor",
+    verse: "Bendize, ó minha alma, ao Senhor, e não te esqueças de nenhum de seus benefícios.",
+    reference: "Salmos 103:2",
+    category: "Gratidão",
+    meditation: "A nossa memória tende a registrar os problemas e esquecer as inúmeras bênçãos diárias. Exercite a gratidão intencional: lembre-se do perdão, da cura, do sustento e do livramento que Deus já lhe concedeu.",
+    prayer: "Pai celestial, perdoa a minha falta de memória espiritual. Hoje eu expresso meu louvor e recordo tuas imensas bondades. Amém."
+  },
+  {
+    id: 148,
+    title: "Um Coração Agradecido",
+    verse: "Entrai pelas portas dele com louvor, e em seus átrios com hinos; louvai-o, e bendizei o seu nome.",
+    reference: "Salmos 100:4",
+    category: "Gratidão",
+    meditation: "A gratidão é a chave que abre os portões da intimidade com Deus. Quando nos aproximamos d’Ele com um coração grato, experimentamos a alegria transbordante da Sua presença incomparável.",
+    prayer: "Deus de glória, entro em tua presença com cantos de alegria e profunda gratidão por quem Tu és em minha vida. Amém."
+  },
+  {
+    id: 149,
+    title: "A Fonte de Todas as Dádivas",
+    verse: "Toda a boa dádiva e todo o dom perfeito vem do alto, descendo do Pai das luzes.",
+    reference: "Tiago 1:17",
+    category: "Gratidão",
+    meditation: "Cada raio de sol, cada refeição à mesa, a saúde, a família e a paz do espírito são presentes amorosos do Pai Celestial. Reconhecer a origem das bênçãos nos mantém humildes e gratos.",
+    prayer: "Pai das luzes, obrigado por cada dádiva generosa e perfeita que enche minha vida. Tu és o doador supremo. Amém."
+  },
+  {
+    id: 150,
+    title: "Sacrifício de Louvor",
+    verse: "Ofereçamos sempre por ele a Deus sacrifício de louvor, isto é, o fruto dos lábios que confessam o seu nome.",
+    reference: "Hebreus 13:15",
+    category: "Gratidão",
+    meditation: "Muitas vezes o louvor mais precioso é aquele oferecido em dias difíceis, quando o coração está triste. Agradecer a Deus em meio às lágrimas é um sacrifício suave que move o coração do Pai.",
+    prayer: "Senhor, mesmo quando o dia é difícil, eu decido te louvar e agradecer. Tu és digno de todo louvor em qualquer tempo. Amém."
+  },
+  {
+    id: 151,
+    title: "Transbordando em Ações de Graças",
+    verse: "Arraigados e edificados nele, e confirmados na fé... crescendo em ação de graças.",
+    reference: "Colossenses 2:7",
+    category: "Gratidão",
+    meditation: "À medida que amadurecemos na fé, a marca da nossa maturidade é o aumento da gratidão. Um cristão enraizado em Cristo reclama menos e agradece muito mais por tudo.",
+    prayer: "Jesus amado, faz-me crescer em maturidade e gratidão diária. Que minha vida transborde o teu louvor. Amém."
+  },
+  {
+    id: 152,
+    title: "O Cântico Novo no Coração",
+    verse: "E pôs um novo cântico na minha boca, um hino ao nosso Deus.",
+    reference: "Salmos 40:3",
+    category: "Gratidão",
+    meditation: "Quando Deus nos retira de um poço de lama e ansiedade, Ele coloca nos nossos lábios uma nova canção de libertação. Compartilhe o testemunho do que Deus fez por você com alegria.",
+    prayer: "Senhor meu Libertador, obrigado por me tirar da escuridão. Coloca na minha boca um cântico novo de vitória. Amém."
+  },
+  {
+    id: 153,
+    title: "Celebrando a Bondade Divina",
+    verse: "Grandes coisas fez o Senhor por nós, pelas quais estamos alegres.",
+    reference: "Salmos 126:3",
+    category: "Gratidão",
+    meditation: "Olhar para trás e ver os livramentos e as portas abertas por Deus enche o coração de riso e celebração. Deus fez, faz e continuará fazendo maravilhas em favor daqueles que o amam.",
+    prayer: "Deus de milagres, celebro hoje com alegria as grandes coisas que fizeste em minha história. Toda glória a Ti! Amém."
+  },
+  {
+    id: 154,
+    title: "Vivendo para a Glória de Deus",
+    verse: "Quer comais quer bebais, ou façais outra qualquer coisa, fazei tudo para a glória de Deus.",
+    reference: "1 Coríntios 10:31",
+    category: "Gratidão",
+    meditation: "Até as tarefas cotidianas mais simples do nosso dia podem se tornar um ato sagrado de louvor e gratidão quando feitas com amor e dedicadas do coração ao Criador.",
+    prayer: "Senhor, dedico cada tarefa e momento do meu dia para a tua glória. Seja glorificado na minha simplicidade. Amém."
+  },
+  {
+    id: 155,
+    title: "A Gratidão Transforma Ambientes",
+    verse: "A palavra de Cristo habite em vós abundantemente... cantando ao Senhor com gratidão no vosso coração.",
+    reference: "Colossenses 3:16",
+    category: "Gratidão",
+    meditation: "A atitude de gratidão contagia as pessoas ao redor, dissipando a murmuração e trazendo o ambiente celestial para dentro dos lares e locais de trabalho. Seja um semeador de gratidão.",
+    prayer: "Espírito Santo, enche meu lar e meu ambiente de trabalho com hinos de gratidão e alegria divina. Amém."
+  },
+
+  // SABEDORIA (156-165)
+  {
+    id: 156,
+    title: "O Princípio da Sabedoria",
+    verse: "O temor do Senhor é o princípio da sabedoria, e o conhecimento do Santo é a prudência.",
+    reference: "Provérbios 9:10",
+    category: "Sabedoria",
+    meditation: "A verdadeira sabedoria não começa nas universidades ou nos livros humanos, mas no respeito reverente a Deus. Reconhecer a santidade do Criador alinha nossa mente com a verdade eterna.",
+    prayer: "Senhor Deus, ensina-me a temer e respeitar a tua palavra em cada decisão. Concede-me a sabedoria que vem do alto. Amém."
+  },
+  {
+    id: 157,
+    title: "Pedindo Sabedoria a Deus",
+    verse: "E, se algum de vós tem falta de sabedoria, peça-a a Deus, que a todos dá liberalmente, e não o lança em rosto.",
+    reference: "Tiago 1:5",
+    category: "Sabedoria",
+    meditation: "Deus não cobra nem ridiculariza a nossa ignorância; Ele se alegra em derramar sabedoria abundante sobre quem pede com humildade e fé. Quando não souber o que fazer, ore antes de agir.",
+    prayer: "Pai de luzes, peço-te sabedoria para lidar com os dilemas do meu dia. Guia meu entendimento com a tua verdade. Amém."
+  },
+  {
+    id: 158,
+    title: "Palavras de Vida e Cura",
+    verse: "Há alguns cujas palavras são como pontas de espada, mas a língua dos sábios é saúde.",
+    reference: "Provérbios 12:18",
+    category: "Sabedoria",
+    meditation: "O uso das nossas palavras revela a medida da nossa sabedoria. Palavras precipitadas ferem como espadas, mas a fala sábia traz cura, consolo, edificação e esperança aos ouvintes.",
+    prayer: "Senhor, guarda a minha língua e os meus lábios. Que minhas palavras sejam fonte de vida, cura e restauração. Amém."
+  },
+  {
+    id: 159,
+    title: "Caminhando com os Sábios",
+    verse: "O que anda com os sábios ficará sábio, mas o companheiro dos tolos será destruído.",
+    reference: "Provérbios 13:20",
+    category: "Sabedoria",
+    meditation: "As nossas companhias exercem uma enorme influência em nosso caráter e escolhas. Busque andar com pessoas que temem a Deus, que amam a verdade e que incentivam seu crescimento espiritual.",
+    prayer: "Pai celeste, concede-me discernimento para escolher amizades sábias e abençoadas que me aproximem de Ti. Amém."
+  },
+  {
+    id: 160,
+    title: "A Mansidão da Sabedoria",
+    verse: "Mas a sabedoria que do alto vem é, primeiramente pura, depois pacífica, moderada, tratável, cheia de misericórdia.",
+    reference: "Tiago 3:17",
+    category: "Sabedoria",
+    meditation: "A sabedoria do céu não é arrogante ou agressiva. Ela é marcada pela mansidão, pela pureza e pela capacidade de tratar as pessoas com misericórdia e moderação constante.",
+    prayer: "Senhor Jesus, enche-me da tua sabedoria pura e humilde. Que eu seja tratável e misericordioso para com todos. Amém."
+  },
+  {
+    id: 161,
+    title: "Contando os Nossos Dias",
+    verse: "Ensina-nos a contar os nossos dias, de tal maneira que alcancemos corações sábios.",
+    reference: "Salmos 90:12",
+    category: "Sabedoria",
+    meditation: "O tempo nesta terra é curto e precioso. A verdadeira sabedoria consiste em priorizar aquilo que é eterno: a salvação, o amor à família, a comunhão com Deus e o investimento em vidas humanas.",
+    prayer: "Senhor Deus, ensina-me a valorizar cada dia como um presente precioso e a investir meu tempo no que é eterno. Amém."
+  },
+  {
+    id: 162,
+    title: "Guardando o Coração",
+    verse: "Sobre tudo o que se deve guardar, guarda o teu coração, porque dele procedem as fontes da vida.",
+    reference: "Provérbios 4:23",
+    category: "Sabedoria",
+    meditation: "O coração é o centro da vontade e das emoções. Proteger o coração de amarguras, ressentimentos e contaminações morais é o ato mais inteligente para preservar a pureza espiritual da vida.",
+    prayer: "Pai amado, guarda o meu coração contra as sementes do mal e da amargura. Mantém minhas fontes interiores puras. Amém."
+  },
+  {
+    id: 163,
+    title: "O Prudente Constrói sobre a Rocha",
+    verse: "Todo aquele que ouve estas minhas palavras e as pratica é como um homem prudente.",
+    reference: "Mateus 7:24",
+    category: "Sabedoria",
+    meditation: "Saber a teoria bíblica sem praticar não produz sabedoria. O prudente é aquele que escuta a voz de Jesus e aplica imediatamente no seu trabalho, lar e vida pessoal.",
+    prayer: "Senhor Jesus, concede-me a graça de ser um praticante prudente da tua palavra, edificado na Rocha. Amém."
+  },
+  {
+    id: 164,
+    title: "A Resposta Branda",
+    verse: "A resposta branda desvia o furor, mas a palavra dura suscita a ira.",
+    reference: "Provérbios 15:1",
+    category: "Sabedoria",
+    meditation: "Apagar o fogo de uma discussão requer a sabedoria da serenidade. Uma resposta mansa e cheia de autocontrole neutraliza o conflito e preserva a paz nos relacionamentos.",
+    prayer: "Senhor, dá-me autocontrole e serenidade no falar. Que a minha resposta branda seja um instrumento de paz. Amém."
+  },
+  {
+    id: 165,
+    title: "Conselhos de Sabedoria",
+    verse: "Onde não há conselho os projetos saem vãos, mas na multidão de conselheiros há firmeza.",
+    reference: "Provérbios 15:22",
+    category: "Sabedoria",
+    meditation: "A autossuficiência e o orgulho levam a erros custosos. O sábio reconhece que precisa aprender e busca o conselho prudente de irmãos espirituais experientes antes de grandes decisões.",
+    prayer: "Pai celestial, livra-me da soberba de achar que sei tudo. Ensina-me a ouvir conselhos sábios e tementes a Ti. Amém."
+  },
+
+  // ANSIEDADE (166-175)
+  {
+    id: 166,
+    title: "Lançando as Ansiedades sobre Ele",
+    verse: "Lançando sobre ele toda a vossa ansiedade, porque ele tem cuidado de vós.",
+    reference: "1 Pedro 5:7",
+    category: "Ansiedade",
+    meditation: "A ansiedade surge quando tentamos carregar um fardo de preocupações que não nos cabe sustentar. Entregue os seus amanhãs nas mãos de Deus, pois Ele cuida de você com amor infinito.",
+    prayer: "Pai amado, entrego em tuas mãos todas as minhas ansiedades e medos do futuro. Descanso no teu cuidado perfeito. Amém."
+  },
+  {
+    id: 167,
+    title: "Não Andeis Ansiosos",
+    verse: "Não andeis ansiosos por coisa alguma; antes as vossas petições sejam em tudo conhecidas diante de Deus pela oração.",
+    reference: "Filipenses 4:6",
+    category: "Ansiedade",
+    meditation: "O remédio divino contra a ansiedade é a oração confiante acompanhada de gratidão. Sempre que um pensamento de pavor tentar invadir sua mente, transforme esse pensamento em uma petição de fé a Deus.",
+    prayer: "Senhor, troco minhas preocupações por orações de fé. Entrego-te minhas causas e recebo a tua paz celestial. Amém."
+  },
+  {
+    id: 168,
+    title: "Basta a Cada Dia o Seu Mal",
+    verse: "Não vos inquieteis, pois, pelo dia de amanhã, porque o dia de amanhã cuidará de si mesmo.",
+    reference: "Mateus 6:34",
+    category: "Ansiedade",
+    meditation: "Viver antecipando as dores do futuro esgota as energias do presente. Deus nos concede a graça necessária para o dia de hoje. Viva um dia de cada vez debaixo da provisão diária do Senhor.",
+    prayer: "Pai celestial, ajuda-me a viver o dia de hoje com gratidão e confiança, sem me desgastar com as incertezas do amanhã. Amém."
+  },
+  {
+    id: 169,
+    title: "Olhai para as Aves do Céu",
+    verse: "Olhai para as aves do céu... o vosso Pai celestial as alimenta. Não valeis vós muito mais do que elas?",
+    reference: "Mateus 6:26",
+    category: "Ansiedade",
+    meditation: "Se o Criador cuida com tanto carinho de pequenos passarinhos que não semeiam nem colhem, quanto mais cuidará de você, Seu filho amado, comprado com o sangue precioso de Jesus!",
+    prayer: "Senhor Deus, obrigado por teu imenso amor e cuidado. Sei que tenho um valor incalculável para Ti e não serei desamparado. Amém."
+  },
+  {
+    id: 170,
+    title: "O Pavor Noturno Desfeito",
+    verse: "Não terás medo do pavor noturno, nem da seta que voa de dia.",
+    reference: "Salmos 91:5",
+    category: "Ansiedade",
+    meditation: "Os ataques de ansiedade costumam se intensificar no silêncio da noite. Medite na verdade do Salmo 91 sobre a sua mente: você está abrigado sob o cuidado do Altíssimo e guardado de todo pavor.",
+    prayer: "Deus meu refúgio, entrego minha mente à tua proteção durante o dia e a noite. Afasta de mim todo pavor no nome de Jesus. Amém."
+  },
+  {
+    id: 171,
+    title: "Descarregando o Fardo",
+    verse: "Vinde a mim, todos os que estais cansados e oprimidos, e eu vos aliviarei.",
+    reference: "Mateus 11:28",
+    category: "Ansiedade",
+    meditation: "Jesus faz um convite pessoal para quem está sobrecarregado pelas emoções e exigências da vida. Chegar até Ele significa trocar o peso insuportável pela leveza do Seu suave jugo.",
+    prayer: "Jesus amado, venho a Ti trazer a minha alma cansada. Acolho o teu alívio, a tua paz e o teu suave descanso. Amém."
+  },
+  {
+    id: 172,
+    title: "Em Meio à Multidão de Solicitudes",
+    verse: "Na multidão dos meus pensamentos dentro de mim, as tuas consolações recreiam a minha alma.",
+    reference: "Salmos 94:19",
+    category: "Ansiedade",
+    meditation: "Quando a mente se transforma em um turbilhão de pensamentos confusos, as consolações da Palavra de Deus vêm como uma brisa suave, trazendo alento, direção e refresco para o espírito.",
+    prayer: "Senhor, no meio dos pensamentos agitados que tentam me confundir, que o teu Espírito traga consolação e ordem ao meu ser. Amém."
+  },
+  {
+    id: 173,
+    title: "A Boa Palavra que Alegra o Coração",
+    verse: "A ansiedade no coração do homem o abate, mas a boa palavra o alegra.",
+    reference: "Provérbios 12:25",
+    category: "Ansiedade",
+    meditation: "A ansiedade é um fardo pesado que entristece a alma, mas uma palavra de fé, esperança e encorajamento tem o poder de reerguer o ânimo e devolver a alegria de viver.",
+    prayer: "Senhor, enche-me com a tua boa Palavra hoje. Usa-me também para levar palavras de vida e alegria a quem está abatido. Amém."
+  },
+  {
+    id: 174,
+    title: "Firmeza e Tranquilidade",
+    verse: "Não temerá maus relatos; o seu coração está firme, confiando no Senhor.",
+    reference: "Salmos 112:7",
+    category: "Ansiedade",
+    meditation: "O cristão cujo coração está ancorado em Deus não entra em pavor diante de más notícias. Ele sabe que, independente da notícia, Deus continua no trono reinando com sabedoria.",
+    prayer: "Pai celestial, firma o meu coração em Ti. Que nenhum boato ou má notícia abale a minha confiança na tua soberania. Amém."
+  },
+  {
+    id: 175,
+    title: "O Braço Forte de Deus",
+    verse: "Não temas, porque eu sou contigo; não te assombres, porque eu sou o teu Deus; eu te fortaleço, e te ajudo, e te sustento com a destra da minha justiça.",
+    reference: "Isaías 41:10",
+    category: "Ansiedade",
+    meditation: "Nesta promessa Deus nos dá cinco garantias: Ele é conosco, Ele é nosso Deus, Ele nos fortalece, Ele nos ajuda e Ele nos sustenta com Sua mão vitoriosa. Você não precisa temer!",
+    prayer: "Senhor Deus, recebo pela fé esta promessa. Sei que estás comigo e que a tua mão direita vitoriosa me sustenta em tudo. Amém."
+  },
+
+  // ESPERANÇA (176-185)
+  {
+    id: 176,
+    title: "A Âncora da Alma",
+    verse: "A qual temos como âncora da alma, segura e firme, e que penetra até ao interior do véu.",
+    reference: "Hebreus 6:19",
+    category: "Esperança",
+    meditation: "A esperança cristã não é um mero desejo otimista, mas uma âncora espiritual presa na presença inabalável de Deus. Quando as ondas da vida balançarem o seu barco, a âncora manterá você seguro.",
+    prayer: "Senhor Jesus, minha esperança está ancorada na tua fidelidade eterna. Que minha alma permaneça firme e segura em Ti. Amém."
+  },
+  {
+    id: 177,
+    title: "Renovando a Esperança",
+    verse: "Quero trazer à memória o que me pode dar esperança.",
+    reference: "Lamentações 3:21",
+    category: "Esperança",
+    meditation: "O profeta Jeremias estava cercado de ruínas, mas decidiu intencionalmente focar sua mente na misericórdia de Deus. Traga à memória as vitórias passadas e alimente sua esperança no Senhor.",
+    prayer: "Pai misericordioso, decido lembrar das tuas fiéis misericórdias que se renovam a cada manhã. A minha esperança está em Ti. Amém."
+  },
+  {
+    id: 178,
+    title: "A Misericórdia Renovada a Cada Manhã",
+    verse: "As misericórdias do Senhor são a causa de não sermos consumidos... renovam-se cada manhã; grande é a tua fidelidade.",
+    reference: "Lamentações 3:22-23",
+    category: "Esperança",
+    meditation: "A cada alvorecer, Deus disponibiliza um estoque inteiramente novo de compaixão e graça para o nosso dia. O ontem passou com seus erros e dores; hoje é um novo dia de recomeço com Deus.",
+    prayer: "Deus fiel, agradeço pelas tuas misericórdias que se renovam neste novo dia. Recebo a tua graça para recomeçar com esperança. Amém."
+  },
+  {
+    id: 179,
+    title: "O Deus de Toda a Esperança",
+    verse: "Ora o Deus de esperança vos encha de todo o gozo e paz em crença, para que abundeis em esperança pelo poder do Espírito Santo.",
+    reference: "Romanos 15:13",
+    category: "Esperança",
+    meditation: "Deus é a própria fonte da esperança. Quando somos cheios do Seu Espírito, a esperança não apenas habita em nós, mas transborda para consolar e encorajar outras pessoas ao nosso redor.",
+    prayer: "Deus da esperança, enche-me com a tua alegria e paz no crer. Que o teu Espírito faça transbordar esperança em meu ser. Amém."
+  },
+  {
+    id: 180,
+    title: "Esperança que Não Decepciona",
+    verse: "E a esperança não traz confusão, porquanto o amor de Deus está derramado em nossos corações pelo Espírito Santo.",
+    reference: "Romanos 5:5",
+    category: "Esperança",
+    meditation: "A esperança no Senhor nunca termina em vergonha ou decepção. O cumprimento das promessas divinas virá no tempo certo e superará todas as nossas expectativas humanas.",
+    prayer: "Senhor, confio que a esperança em Ti jamais me decepcionará. Derrama o teu amor em meu coração hoje. Amém."
+  },
+  {
+    id: 181,
+    title: "Luz na Escuridão",
+    verse: "O povo que andava em trevas viu uma grande luz, e sobre os que habitavam na região da sombra da morte resplandeceu a luz.",
+    reference: "Isaías 9:2",
+    category: "Esperança",
+    meditation: "Por mais densas que pareçam as trevas ao seu redor, a luz de Cristo é infinitamente mais poderosa. O nascimento e a presença de Jesus trazem o amanhecer da esperança às situações mais sombrias.",
+    prayer: "Jesus, Luz do Mundo, resplandece sobre qualquer área escura da minha vida. Traze o alvorecer da tua vitória. Amém."
+  },
+  {
+    id: 182,
+    title: "Aguardando Mais que os Guardas pela Manhã",
+    verse: "A minha alma espera pelo Senhor, mais do que os guardas pelo romper da manhã.",
+    reference: "Salmos 130:6",
+    category: "Esperança",
+    meditation: "O guarda da noite tem a certeza absoluta de que a manhã vai chegar. Da mesma forma, podemos aguardar o agir de Deus com a certeza inabalável de que a Sua luz surgirá em nosso favor.",
+    prayer: "Senhor, minha alma aguarda ansiosa e confiante pela tua intervenção. Sei que a tua luz raiará no meu caminho. Amém."
+  },
+  {
+    id: 183,
+    title: "A Glória Futura",
+    verse: "Porque para mim tenho por certo que as aflições deste tempo presente não são para comparar com a glória que em nós há de ser revelada.",
+    reference: "Romanos 8:18",
+    category: "Esperança",
+    meditation: "Todas as dores e sofrimentos do tempo presente são temporários e leves quando comparados com o peso eterno de glória e felicidade que Deus preparou para os Seus salvos na eternidade.",
+    prayer: "Pai eterno, ajuda-me a manter os olhos no meu destino celestial. Que a glória futura me dê forças para superar os desafios de hoje. Amém."
+  },
+  {
+    id: 184,
+    title: "Ressuscitados para uma Viva Esperança",
+    verse: "Nos gerou de novo para uma viva esperança, pela ressurreição de Jesus Cristo dentre os mortos.",
+    reference: "1 Pedro 1:3",
+    category: "Esperança",
+    meditation: "A ressurreição de Cristo garantiu que a morte e o fracasso não têm a última palavra. Em Jesus temos uma viva esperança que supera os túmulos das impossibilidades terrenas.",
+    prayer: "Jesus ressuscitado, louvo-te porque estás vivo e operante! Tua vitória me concede uma viva esperança para todos os dias. Amém."
+  },
+  {
+    id: 185,
+    title: "Regozijando-se na Esperança",
+    verse: "Alegrai-vos na esperança, sede pacientes na tribulação, perseverai na oração.",
+    reference: "Romanos 12:12",
+    category: "Esperança",
+    meditation: "Este versículo resume a atitude do cristão vitorioso: alegria por causa da esperança futura, paciência durante as lutas presentes e constante perseverança na vida de oração.",
+    prayer: "Senhor, concede-me alegria na esperança, paciência nas lutas e uma vida de oração fervorosa e constante. Amém."
+  },
+
+  // ORAÇÃO (186-195)
+  {
+    id: 186,
+    title: "O Poder da Oração do Justo",
+    verse: "A oração feita por um justo pode muito em seus efeitos.",
+    reference: "Tiago 5:16",
+    category: "Oração",
+    meditation: "Nunca subestime o poder de uma oração sincera feita por um coração alinhado com Deus. A oração da fé move a mão Onipotente e desata bênçãos espirituais sobre famílias e nações.",
+    prayer: "Pai celestial, ensina-me a orar com fervor e alinhamento com a tua vontade. Que minhas orações produzam frutos poderosos. Amém."
+  },
+  {
+    id: 187,
+    title: "Clama a Mim e Responder-te-ei",
+    verse: "Clama a mim, e responder-te-ei, e anunciar-te-ei coisas grandes e firmes que não sabes.",
+    reference: "Jeremias 33:3",
+    category: "Oração",
+    meditation: "Deus tem respostas, direção e grandes obras conforme a Sua Palavra para revelar àqueles que O buscam de todo o coração. O clamor em oração é o convite para conhecer os tesouros profundos da sabedoria divina.",
+    prayer: "Senhor Deus, eu clamo a Ti hoje. Revela-me a tua vontade e mostra-me os caminhos grandes e firmes que preparaste. Amém."
+  },
+  {
+    id: 188,
+    title: "Buscai o Senhor Enquanto se Pode Achar",
+    verse: "Buscai ao Senhor enquanto se pode achar, invocai-o enquanto está perto.",
+    reference: "Isaías 55:6",
+    category: "Oração",
+    meditation: "O tempo de buscar a Deus é hoje. Aproveite a oportunidade da graça para se aproximar do Pai em oração, pois Ele está sempre perto dos que O invocam em verdade.",
+    prayer: "Senhor, busco a tua face neste momento. Quero viver em constante comunhão contigo, aproveitando o tempo da tua graça. Amém."
+  },
+  {
+    id: 189,
+    title: "Pedindo, Buscando e Batendo",
+    verse: "Pedi, e dar-se-vos-á; buscai, e encontrareis; batei, e abrir-se-vos-á.",
+    reference: "Mateus 7:7",
+    category: "Oração",
+    meditation: "Jesus enfatizou a perseverança na oração através de três ações contínuas: pedir, buscar e bater. A persistência amorosa na oração demonstra a profundidade da nossa fé e confiança no Pai.",
+    prayer: "Pai amado, continuo pedindo, buscando e batendo na tua porta. Confio na tua bondade para responder no tempo perfeito. Amém."
+  },
+  {
+    id: 190,
+    title: "Orando Sem Cessar",
+    verse: "Orai sem cessar.",
+    reference: "1 Tessalonicenses 5:17",
+    category: "Oração",
+    meditation: "Orar sem cessar não significa ficar de joelhos o dia todo, mas cultivar uma atitude contínua de conversa interna com Deus em meio às atividades, decisões e pensamentos do cotidiano.",
+    prayer: "Senhor, faz da minha mente um altar contínuo de oração e comunhão contigo ao longo de todo o meu dia. Amém."
+  },
+  {
+    id: 191,
+    title: "A Intercessão do Espírito Santo",
+    verse: "E da mesma maneira também o Espírito ajuda as nossas fraquezas; porque não sabemos o que havemos de pedir... mas o mesmo Espírito intercede por nós.",
+    reference: "Romanos 8:26",
+    category: "Oração",
+    meditation: "Nos momentos de tanta dor em que as palavras falham e nos faltam gemidos articulados, o Espírito Santo assume nossa causa e traduz a angústia em oração perfeita diante do Pai.",
+    prayer: "Espírito Santo de Deus, obrigado por interceder por mim quando faltam palavras em minha boca. Guia minhas orações. Amém."
+  },
+  {
+    id: 192,
+    title: "Entrando no Quarto Secreto",
+    verse: "Mas tu, quando orares, entra no teu quarto e, fechando a tua porta, ora a teu Pai que está em secreto; e teu Pai, que vê em secreto, te recompensará.",
+    reference: "Mateus 6:6",
+    category: "Oração",
+    meditation: "O lugar secreto de oração é onde a alma é desnudada diante do Pai sem máscaras nem religiosidade. É na intimidade com Deus que recebemos autoridade, paz e recompensa pública.",
+    prayer: "Pai celestial, amo estar no lugar secreto contigo. Que o meu momento a sós no teu altar seja a minha maior prioridade. Amém."
+  },
+  {
+    id: 193,
+    title: "Orando no Espírito",
+    verse: "Orando em todo o tempo com toda a oração e súplica no Espírito.",
+    reference: "Efésios 6:18",
+    category: "Oração",
+    meditation: "Orar no Espírito significa ser guiado pelo Espírito Santo sobre o que e como orar, em vez de repetir palavras mecânicas. É uma oração viva, fervorosa e conectada ao coração de Deus.",
+    prayer: "Espírito Santo, inspira minhas orações e alinha meus pedidos aos desejos do Reino de Deus. Amém."
+  },
+  {
+    id: 194,
+    title: "Oração de Agradecimento e Louvor",
+    verse: "Perseverai em oração, velando nela com ação de graças.",
+    reference: "Colossenses 4:2",
+    category: "Oração",
+    meditation: "Uma vida de oração equilibrada une os pedidos de ajuda à celebração e gratidão pelas bênçãos já recebidas. Agradecer na oração fortalece a certeza da resposta divina.",
+    prayer: "Senhor Deus, persevero em oração com o coração repleto de agradecimento por tudo o que já fizeste e ainda farás. Amém."
+  },
+  {
+    id: 195,
+    title: "O Trono da Graça",
+    verse: "Cheguemos, pois, com confiança ao trono da graça, para que possamos alcançar misericórdia e achar graça.",
+    reference: "Hebreus 4:16",
+    category: "Oração",
+    meditation: "Não nos aproximamos de Deus como mendigos assustados, mas como filhos amados convidados a se assentarem diante do Trono da Graça para receber misericórdia e socorro oportuno.",
+    prayer: "Pai amado, aproximo-me do teu trono da graça com ousadia e fé em Jesus. Obrigado pelo teu acolhimento amoroso. Amém."
+  },
+
+  // PROPÓSITO E PROTEÇÃO (196-205)
+  {
+    id: 196,
+    title: "Criados para Boas Obras",
+    verse: "Porque somos feitura sua, criados em Cristo Jesus para as boas obras, as quais Deus preparou para que andássemos nelas.",
+    reference: "Efésios 2:10",
+    category: "Propósito",
+    meditation: "Você é uma obra de arte exclusiva de Deus, desenhada com amor e dotada de talentos específicos para cumprir boas obras preparadas desde a eternidade. Caminhe no seu propósito divino com alegria.",
+    prayer: "Senhor meu Criador, obrigado por me desenhar com um propósito lindo. Usa meus talentos para abençoar vidas e glorificar teu nome. Amém."
+  },
+  {
+    id: 197,
+    title: "Chamados Segundo o Seu Propósito",
+    verse: "E sabemos que todas as coisas contribuem juntamente para o bem daqueles que amam a Deus, daqueles que são chamados segundo o seu propósito.",
+    reference: "Romanos 8:28",
+    category: "Propósito",
+    meditation: "Até mesmo os erros do passado, os desvios e as dores são tecidos pela sabedoria de Deus para produzir o seu bem final e o cumprimento do Seu propósito eterno em sua vida.",
+    prayer: "Deus soberano, confio que Tu usas todas as fases da minha vida para o meu bem e para o teu propósito eterno. Amém."
+  },
+  {
+    id: 198,
+    title: "Sal e Luz do Mundo",
+    verse: "Vós sois o sal da terra... Vós sois a luz do mundo; não se pode esconder uma cidade edificada sobre um monte.",
+    reference: "Mateus 5:13-14",
+    category: "Propósito",
+    meditation: "O seu propósito diário onde quer que esteja é dar sabor com o amor de Cristo e iluminar a escuridão com a verdade e a integridade do Evangelho. Seja luz nos seus relacionamentos.",
+    prayer: "Jesus amado, faz-me ser sal que preserva o bem e luz que ilumina a vida das pessoas ao meu redor hoje. Amém."
+  },
+  {
+    id: 199,
+    title: "A Vontade Boa, Agradável e Perfeita",
+    verse: "Para que experimenteis qual seja a boa, agradável, e perfeita vontade de Deus.",
+    reference: "Romanos 12:2",
+    category: "Propósito",
+    meditation: "Quando renovamos nossa mente através da Palavra e recusamos os moldes errados do mundo, descobrimos por experiência própria que os planos de Deus são infinitamente melhores que os nossos.",
+    prayer: "Pai celestial, entrego-me inteiramente à tua boa, agradável e perfeita vontade para minha vida. Amém."
+  },
+  {
+    id: 200,
+    title: "Anjos Protetores ao Redor",
+    verse: "Porque aos seus anjos dará ordem a teu respeito, para te guardarem em todos os teus caminhos.",
+    reference: "Salmos 91:11",
+    category: "Proteção",
+    meditation: "Existem exércitos celestiais invisíveis destacados por Deus para guardar Seus filhos nas viagens, nas ruas e nos afazeres diários. Caminhe em paz sabendo da escolta divina ao seu redor.",
+    prayer: "Senhor dos Exércitos, agradeço pelo envio dos teus anjos para guardar a mim e à minha família em todos os caminhos. Amém."
+  },
+  {
+    id: 201,
+    title: "O Escondedouro do Altíssimo",
+    verse: "Aquele que habita no esconderijo do Altíssimo, à sombra do Onipotente descansará.",
+    reference: "Salmos 91:1",
+    category: "Proteção",
+    meditation: "O esconderijo do Altíssimo é a presença de Deus cultivada em oração e obediência. Estar debaixo da sombra do Todo-Poderoso é a maior garantia de segurança física, emocional e espiritual.",
+    prayer: "Deus Onipotente, escolho habitar no teu esconderijo e descansar seguro debaixo da tua sombra protetora. Amém."
+  },
+  {
+    id: 202,
+    title: "Guardando a Tua Saída e a Tua Entrada",
+    verse: "O Senhor guardará a tua saída e a tua entrada, desde agora e para sempre.",
+    reference: "Salmos 121:8",
+    category: "Proteção",
+    meditation: "Ao sair de casa pela manhã ou ao retornar ao lar no fim do dia, a bênção de Deus o acompanha. Ele guarda seus passos no trânsito, no trabalho e na convivência familiar.",
+    prayer: "Senhor meu Guarda, abençoa a minha saída e a minha entrada hoje. Guarda meus passos de todo o mal. Amém."
+  },
+  {
+    id: 203,
+    title: "A Armadura Inviolável",
+    verse: "O Guarda de Israel não tosquenejará nem dormirá.",
+    reference: "Salmos 121:4",
+    category: "Proteção",
+    meditation: "Os guardas humanos se cansam e dormem, mas o Guarda da sua alma nunca pisca ou se descuida. Deus vela por você 24 horas por dia com atenção ininterrupta e amor perene.",
+    prayer: "Senhor Deus de Israel, louvo-te porque nunca dormes e velas continuamente por minha vida e meus entes queridos. Amém."
+  },
+  {
+    id: 204,
+    title: "A Luta Pertence ao Senhor",
+    verse: "Da parte do Senhor vem a salvação; sobre o teu povo seja a tua bênção.",
+    reference: "Salmos 3:8",
+    category: "Proteção",
+    meditation: "Diante de oposições ou incompreensões, lembre-se de que a salvação e a vitória pertencem a Deus. Ele defende a causa dos Seus servos e abençoa com honra os que n’Ele confiam.",
+    prayer: "Senhor meu Libertador, confio que de Ti vem a minha salvação e vitória. Derrama a tua bênção sobre mim e meu lar. Amém."
+  },
+  {
+    id: 205,
+    title: "A Fiel Torre Forte",
+    verse: "Torre forte é o nome do Senhor; para ela corre o justo, e está em alto refúgio.",
+    reference: "Provérbios 18:10",
+    category: "Proteção",
+    meditation: "Antigamente, a torre forte da cidade era o lugar mais seguro durante uma invasão. O Nome de Jesus é a nossa torre forte e inabalável: corra para Ele em oração e encontre proteção absoluta.",
+    prayer: "Senhor Jesus, Nome que está sobre todo nome, Tu és a minha torre forte. Corro para Ti e encontro refúgio e paz eterna. Amém."
+  },
+  ...devotionalsExtraPt1,
+  ...devotionalsExtraPt2,
+  ...devotionalsExtraPt3
+];
 
 export const getLocalizedDevotionals = (language: string = "pt"): Devotional[] => {
   if (language === "en") {

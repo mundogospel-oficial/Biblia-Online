@@ -17,14 +17,30 @@
     -khtml-user-select: none !important;
     -moz-user-select: none !important;
     -ms-user-select: none !important;
-    user-select: none !important;
     -webkit-user-drag: none !important;
+  }
+
+  /* Impedir seleção feia de texto no placeholder quando o campo estiver vazio */
+  ::placeholder {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+    pointer-events: none !important;
+  }
+
+  textarea:placeholder-shown::selection,
+  input:placeholder-shown::selection,
+  textarea:placeholder-shown::-moz-selection,
+  input:placeholder-shown::-moz-selection {
+    background: transparent !important;
+    color: transparent !important;
   }
 }
 
 @layer base {
   :root {
-    --background: 215 40% 8%;
+    --background: 215 38% 12%;
     --foreground: 210 25% 93%;
 
     --card: 215 35% 12%;
@@ -78,7 +94,7 @@
   }
 
   .dark {
-    --background: 215 40% 8%;
+    --background: 215 38% 12%;
     --foreground: 210 25% 93%;
     --card: 215 35% 12%;
     --card-foreground: 210 25% 93%;
@@ -99,24 +115,688 @@
     --ring: 200 85% 55%;
 
   }
+
+  html.theme-light {
+    --background: 215 25% 88%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+    --primary: 200 95% 42%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 215 20% 86%;
+    --secondary-foreground: 222 47% 11%;
+    --muted: 215 16% 84%;
+    --muted-foreground: 215 16% 40%;
+    --accent: 200 95% 42%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 215 20% 75%;
+    --input: 215 20% 75%;
+    --ring: 200 95% 42%;
+    color-scheme: light;
+  }
+
+  /* ==========================================================================
+     PALETA MODO CLARO REFINADA: BRANCO, CINZA E AZUL
+     - Fundo da página (Canvas): Cinza ardósia elegante (#cbd5e1 a #e2e8f0)
+     - Cartões, painéis e cabeçalho: Branco puro com relevo suave e bordas cinza
+     - Ações, destaques, abas ativas e foco: Azul vibrante (#0284c7)
+     ========================================================================== */
+
+  /* 1. Fundo Geral: Cinza ardósia moderno e suave (nunca branco ofuscante) */
+  html.theme-light body {
+    background: radial-gradient(ellipse 120% 80% at 50% 0%, #cbd5e1 0%, #d8e1ec 45%, #e2e8f0 100%) fixed !important;
+    color: #0f172a !important;
+  }
+
+  /* 2. Cartões e Painéis: Branco puro (#ffffff) com borda cinza e sombra suave */
+  html.theme-light .liquid-glass-card,
+  html.theme-light .glass-card,
+  html.theme-light [style*="rgba(11, 25, 44"] {
+    background: #ffffff !important;
+    backdrop-filter: blur(20px) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
+    border: 1px solid rgba(148, 163, 184, 0.45) !important;
+    box-shadow:
+      0 4px 18px -2px rgba(15, 23, 42, 0.08),
+      0 10px 28px -4px rgba(15, 23, 42, 0.05),
+      inset 0 1px 1.5px 0 rgba(255, 255, 255, 1) !important;
+  }
+
+  html.theme-light .liquid-glass-card:hover,
+  html.theme-light .glass-card:hover,
+  html.theme-light [style*="rgba(11, 25, 44"]:hover {
+    border-color: rgba(2, 132, 199, 0.6) !important;
+    box-shadow:
+      0 8px 26px -2px rgba(15, 23, 42, 0.12),
+      0 0 18px -2px rgba(2, 132, 199, 0.25),
+      inset 0 1px 2px 0 rgba(255, 255, 255, 1) !important;
+  }
+
+  /* Cartões da grade de livros: sem backdrop-filter para renderização instantânea no scroll mobile */
+  html.theme-light .book-grid-card {
+    background: #ffffff !important;
+    border: 1px solid rgba(148, 163, 184, 0.45) !important;
+    box-shadow:
+      0 4px 16px -2px rgba(15, 23, 42, 0.07),
+      inset 0 1px 1px 0 rgba(255, 255, 255, 1) !important;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    html.theme-light .book-grid-card:hover {
+      border-color: rgba(2, 132, 199, 0.6) !important;
+      box-shadow:
+        0 8px 22px -2px rgba(15, 23, 42, 0.12),
+        0 0 16px -2px rgba(2, 132, 199, 0.22),
+        inset 0 1px 1.5px 0 rgba(255, 255, 255, 1) !important;
+    }
+  }
+
+  /* 3. Cabeçalho e Barra Superior: Branco límpido com borda cinza */
+  html.theme-light .liquid-glass-reader-header,
+  html.theme-light header.liquid-glass-reader-header,
+  html.theme-light header {
+    background: rgba(255, 255, 255, 0.96) !important;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.45) !important;
+    box-shadow:
+      0 2px 12px -1px rgba(15, 23, 42, 0.06),
+      inset 0 1px 1px 0 rgba(255, 255, 255, 1) !important;
+  }
+
+  /* 4. Menu Lateral / Sidebar em Ajustes: Cinza neutro elegante */
+  html.theme-light aside {
+    background: #e2e8f0 !important;
+    border-right: 1px solid rgba(148, 163, 184, 0.5) !important;
+  }
+
+  /* 5. Pílulas e Seletores no Modo Claro: Base Cinza com Ativo Azul */
+  html.theme-light .liquid-glass-pill {
+    background: #e2e8f0 !important;
+    border: 1px solid rgba(148, 163, 184, 0.5) !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06) !important;
+  }
+
+  html.theme-light .liquid-glass-pill:hover {
+    border-color: rgba(2, 132, 199, 0.5) !important;
+  }
+
+  html.theme-light .liquid-glass-pill-active {
+    background: #0284c7 !important;
+    border: 1px solid #0284c7 !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 14px -1px rgba(2, 132, 199, 0.4) !important;
+  }
+
+  /* 6. Cores de Texto de Alto Contraste */
+  html.theme-light .text-foreground {
+    color: #0f172a !important;
+  }
+  html.theme-light .text-card-foreground {
+    color: #1e293b !important;
+  }
+  html.theme-light .text-muted-foreground,
+  html.theme-light .text-muted-foreground\/90,
+  html.theme-light .text-muted-foreground\/80 {
+    color: #475569 !important;
+  }
+  html.theme-light .text-zinc-200,
+  html.theme-light .text-zinc-300,
+  html.theme-light .text-zinc-300\/90,
+  html.theme-light .text-slate-200,
+  html.theme-light .text-slate-300 {
+    color: #334155 !important;
+  }
+  html.theme-light .text-accent {
+    color: #0284c7 !important;
+  }
+  html.theme-light .text-sky-400,
+  html.theme-light .text-sky-500 {
+    color: #0284c7 !important;
+  }
+  html.theme-light .text-sky-200,
+  html.theme-light .text-sky-200\/90,
+  html.theme-light .text-sky-300 {
+    color: #0369a1 !important;
+  }
+  html.theme-light .hover\:text-sky-300:hover,
+  html.theme-light .hover\:text-sky-400:hover {
+    color: #0284c7 !important;
+  }
+  html.theme-light blockquote {
+    color: #1e293b !important;
+  }
+
+  /* 7. Botões Primários e Destaques em Azul */
+  html.theme-light .bg-accent,
+  html.theme-light .bg-primary {
+    background-color: #0284c7 !important;
+    color: #ffffff !important;
+  }
+  html.theme-light .bg-accent:hover,
+  html.theme-light .bg-primary:hover {
+    background-color: #0369a1 !important;
+  }
+  html.theme-light .text-accent-foreground,
+  html.theme-light .text-primary-foreground {
+    color: #ffffff !important;
+  }
+
+  /* 8. Selos Conta Beta / Conta Normal e Badges BETA (Alto Contraste Branco, Cinza e Azul) */
+  html.theme-light #user-role-badge-beta,
+  html.theme-light #user-role-badge-normal {
+    background: linear-gradient(135deg, #ffffff 0%, #e0f2fe 100%) !important;
+    border: 1.5px solid #0284c7 !important;
+    box-shadow: 0 2px 10px rgba(2, 132, 199, 0.18) !important;
+  }
+  html.theme-light #user-role-badge-beta svg,
+  html.theme-light #user-role-badge-normal svg {
+    color: #0284c7 !important;
+  }
+  html.theme-light #user-role-badge-beta span,
+  html.theme-light #user-role-badge-normal span {
+    color: #0369a1 !important;
+  }
+
+  html.theme-light .beta-tab-badge-inactive {
+    background-color: #0284c7 !important;
+    color: #ffffff !important;
+    border-color: #0369a1 !important;
+    box-shadow: 0 1px 4px rgba(2, 132, 199, 0.25) !important;
+  }
+  html.theme-light .beta-tab-badge-active {
+    background-color: #ffffff !important;
+    color: #0284c7 !important;
+    border-color: #ffffff !important;
+  }
+  html.theme-light #biblical-maps-badge-beta {
+    background: #e0f2fe !important;
+    color: #0369a1 !important;
+    border: 1px solid #0284c7 !important;
+    box-shadow: 0 2px 8px rgba(2, 132, 199, 0.15) !important;
+  }
+  html.theme-light #biblical-maps-badge-beta svg {
+    color: #0284c7 !important;
+  }
+
+  /* 9. Ajustes de Bordas e Divisórias no Modo Claro */
+  html.theme-light .border-white\/10,
+  html.theme-light .border-white\/15,
+  html.theme-light .border-white\/20 {
+    border-color: rgba(148, 163, 184, 0.45) !important;
+  }
+  html.theme-light .border-white\/5 {
+    border-color: rgba(148, 163, 184, 0.3) !important;
+  }
+  html.theme-light .border-border\/30,
+  html.theme-light .border-border\/40,
+  html.theme-light .border-border\/50 {
+    border-color: rgba(148, 163, 184, 0.45) !important;
+  }
+
+  /* 10. Elementos Secundários, Sugestões Rápidas, Pílulas de Dimensão (1080x1080) e Caixas RGB/HEX */
+  html.theme-light .bg-white\/5,
+  html.theme-light .bg-white\/\[0\.03\] {
+    background-color: #f1f5f9 !important;
+  }
+  html.theme-light .bg-white\/10 {
+    background-color: #e2e8f0 !important;
+  }
+  html.theme-light .hover\:bg-white\/5:hover {
+    background-color: #e2e8f0 !important;
+  }
+  html.theme-light .hover\:bg-white\/10:hover {
+    background-color: #cbd5e1 !important;
+  }
+  html.theme-light .bg-black\/10,
+  html.theme-light .bg-black\/20 {
+    background-color: #f1f5f9 !important;
+  }
+
+  html.theme-light .bg-\[\#0d1b2a\]\/60,
+  html.theme-light .bg-\[\#0d1b2a\]\/70,
+  html.theme-light .bg-\[\#0d1b2a\]\/80,
+  html.theme-light .bg-\[\#0d1b2a\]\/90,
+  html.theme-light .bg-\[\#0f1d30\]\/60,
+  html.theme-light .bg-\[\#0f1d30\]\/90,
+  html.theme-light .bg-\[\#1e293b\]\/85,
+  html.theme-light .bg-\[\#121c30\],
+  html.theme-light .bg-\[\#131f37\] {
+    background-color: #e2e8f0 !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06) !important;
+  }
+
+  html.theme-light .hover\:bg-\[\#13253a\]:hover,
+  html.theme-light .hover\:bg-\[\#14263d\]:hover,
+  html.theme-light .hover\:bg-sky-500\/20:hover {
+    background-color: #e0f2fe !important;
+    border-color: #0284c7 !important;
+    color: #0369a1 !important;
+  }
+
+  html.theme-light .bg-sky-500\/20,
+  html.theme-light .bg-sky-500\/25 {
+    background-color: #e0f2fe !important;
+    border-color: #0284c7 !important;
+    color: #0369a1 !important;
+  }
+
+  /* 11. Notificações Toast, Modais, Menus Dropdown e Painéis de IA no Modo Claro */
+  html.theme-light .bg-\[\#0F172A\]\/95,
+  html.theme-light .bg-\[\#0f172a\],
+  html.theme-light .bg-\[\#0f172a\]\/85,
+  html.theme-light .bg-\[\#0f172a\]\/80,
+  html.theme-light .bg-\[\#0f172a\]\/75,
+  html.theme-light .bg-\[\#0f172a\]\/70,
+  html.theme-light .bg-\[\#0b192c\]\/95,
+  html.theme-light .bg-\[\#1c1d22\],
+  html.theme-light .bg-\[\#1c1d22\]\/98,
+  html.theme-light .bg-\[\#1c1d22\]\/95,
+  html.theme-light .bg-\[\#1c1d22\]\/90,
+  html.theme-light .bg-\[\#0a1120\],
+  html.theme-light .bg-\[\#0a1120\]\/95,
+  html.theme-light .bg-\[\#0d1527\] {
+    background-color: #ffffff !important;
+    border-color: rgba(148, 163, 184, 0.55) !important;
+    color: #0f172a !important;
+    box-shadow:
+      0 10px 30px -4px rgba(15, 23, 42, 0.14),
+      0 4px 12px -2px rgba(15, 23, 42, 0.08) !important;
+  }
+
+  html.theme-light .bg-\[\#1A0C12\]\/95 {
+    background-color: #fff1f2 !important;
+    border-color: #fecdd3 !important;
+    color: #881337 !important;
+    box-shadow: 0 10px 30px -4px rgba(225, 29, 72, 0.15) !important;
+  }
+
+  /* 12. Campos de Formulário e Inputs (Preservando inputs transparentes dentro de wrappers RGB/HEX) */
+  html.theme-light input:not(.bg-transparent),
+  html.theme-light textarea:not(.bg-transparent),
+  html.theme-light select,
+  html.theme-light .liquid-glass-input {
+    background-color: #ffffff !important;
+    border-color: rgba(148, 163, 184, 0.55) !important;
+    color: #0f172a !important;
+  }
+  html.theme-light input.bg-transparent,
+  html.theme-light textarea.bg-transparent {
+    background-color: transparent !important;
+    border-color: transparent !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+  }
+  html.theme-light input::placeholder,
+  html.theme-light textarea::placeholder {
+    color: #64748b !important;
+  }
+  html.theme-light input:not(.bg-transparent):focus,
+  html.theme-light textarea:not(.bg-transparent):focus,
+  html.theme-light .liquid-glass-input:focus,
+  html.theme-light .liquid-glass-input:focus-within {
+    border-color: #0284c7 !important;
+    box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.25) !important;
+  }
+
+  /* 13. Barra Móvel Inferior Fixa: Branco puro com borda cinza */
+  html.theme-light .bg-\[\#0b192c\]\/90,
+  html.theme-light .bg-\[\#0b192c\] {
+    background-color: rgba(255, 255, 255, 0.96) !important;
+    border-color: rgba(148, 163, 184, 0.45) !important;
+  }
+  html.theme-light nav.fixed.bottom-0 {
+    background: rgba(255, 255, 255, 0.96) !important;
+    border-top: 1px solid rgba(148, 163, 184, 0.45) !important;
+    border-bottom: none !important;
+    box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.05) !important;
+  }
+
+  /* 14. Luzes Difusas de Fundo no Modo Claro */
+  html.theme-light .pointer-events-none > div[style*="radial-gradient"] {
+    opacity: 0.45 !important;
+  }
+
+  /* 15. Mapas Bíblicos no Modo Claro: Cores mais claras, elegantes e harmoniosas (Azul celeste suave e Dourado/Amarelo claro pastel) */
+  html.theme-light .map-marker-selected,
+  html.theme-light .custom-biblical-marker .map-marker-selected {
+    background-color: #fef08a !important; /* Amarelo pastel suave e claro */
+    color: #854d0e !important;
+    box-shadow: 0 0 0 4px rgba(254, 240, 138, 0.6), 0 8px 20px -2px rgba(234, 179, 8, 0.35) !important;
+  }
+
+  html.theme-light .map-marker-default,
+  html.theme-light .custom-biblical-marker .map-marker-default {
+    background-color: #38bdf8 !important; /* Azul celeste claro e vivo */
+    color: #ffffff !important;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.95), 0 4px 12px rgba(2, 132, 199, 0.25) !important;
+  }
+
+  html.theme-light .map-marker-default:hover {
+    background-color: #0ea5e9 !important;
+  }
+
+  html.theme-light .map-marker-label {
+    background-color: rgba(255, 255, 255, 0.95) !important;
+    color: #0f172a !important;
+    border: 1px solid rgba(148, 163, 184, 0.4) !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1) !important;
+  }
+
+  html.theme-light .map-control-bar {
+    background-color: rgba(255, 255, 255, 0.92) !important;
+    border-color: rgba(148, 163, 184, 0.35) !important;
+    box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.08) !important;
+  }
+
+  html.theme-light .map-control-btn-active {
+    background-color: #fef08a !important; /* Amarelo bem mais claro */
+    color: #713f12 !important;
+    box-shadow: 0 2px 6px rgba(234, 179, 8, 0.2) !important;
+  }
+
+  html.theme-light .map-control-btn-inactive {
+    color: #475569 !important;
+  }
+
+  html.theme-light .map-control-btn-inactive:hover {
+    color: #0f172a !important;
+    background-color: rgba(241, 245, 249, 0.8) !important;
+  }
+
+  html.theme-light .map-action-btn {
+    background-color: rgba(255, 255, 255, 0.92) !important;
+    border-color: rgba(148, 163, 184, 0.35) !important;
+    color: #334155 !important;
+    box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.08) !important;
+  }
+
+  html.theme-light .map-action-btn:hover {
+    background-color: #f8fafc !important;
+    color: #0284c7 !important;
+  }
+
+  html.theme-light .map-accent-icon {
+    color: #ca8a04 !important; /* Amarelo/Dourado suave em vez de âmbar escuro */
+  }
+
+  html.theme-light .map-stepper-text {
+    color: #a16207 !important;
+  }
+
+  html.theme-light .map-stepper-subtext {
+    color: #334155 !important;
+  }
+
+  /* Barra de rolagem suave e sutil no Modo Claro para controles de mapa e pílulas */
+  html.theme-light .themed-scrollbar,
+  html.theme-light .visible-scrollbar {
+    scrollbar-color: rgba(148, 163, 184, 0.6) rgba(226, 232, 240, 0.4) !important;
+  }
+
+  html.theme-light .themed-scrollbar::-webkit-scrollbar-track,
+  html.theme-light .visible-scrollbar::-webkit-scrollbar-track {
+    background: rgba(226, 232, 240, 0.5) !important;
+  }
+
+  html.theme-light .themed-scrollbar::-webkit-scrollbar-thumb,
+  html.theme-light .visible-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.65) !important;
+  }
+
+  html.theme-light .themed-scrollbar::-webkit-scrollbar-thumb:hover,
+  html.theme-light .visible-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #0284c7 !important;
+  }
+
+  /* Menu de Configurações da IA (Desktop Popover e Mobile Drawer) no Modo Claro */
+  html.theme-light .ai-settings-popover {
+    background-color: rgba(255, 255, 255, 0.98) !important;
+    border-color: rgba(203, 213, 225, 0.85) !important;
+    box-shadow: 0 16px 40px -6px rgba(15, 23, 42, 0.15), 0 4px 12px -2px rgba(15, 23, 42, 0.08) !important;
+    color: #1e293b !important;
+  }
+
+  html.theme-light .ai-settings-menu-item {
+    color: #334155 !important;
+  }
+
+  html.theme-light .ai-settings-menu-item:hover {
+    background-color: rgba(241, 245, 249, 0.95) !important;
+    color: #0284c7 !important;
+  }
+
+  html.theme-light .ai-settings-menu-item:active {
+    background-color: rgba(226, 232, 240, 0.95) !important;
+  }
+
+  html.theme-light .ai-settings-menu-icon {
+    color: #64748b !important;
+  }
+
+  html.theme-light .ai-settings-menu-item:hover .ai-settings-menu-icon {
+    color: #0284c7 !important;
+  }
+
+  html.theme-light .ai-settings-menu-divider {
+    background-color: rgba(226, 232, 240, 0.95) !important;
+  }
+
+  /* Mobile Drawer no Modo Claro */
+  html.theme-light .ai-settings-drawer-mobile {
+    background-color: rgba(255, 255, 255, 0.98) !important;
+    border-top-color: rgba(203, 213, 225, 0.85) !important;
+    box-shadow: 0 -10px 40px rgba(15, 23, 42, 0.15) !important;
+    color: #1e293b !important;
+  }
+
+  html.theme-light .ai-settings-drawer-handle {
+    background-color: rgba(203, 213, 225, 0.9) !important;
+  }
+  html.theme-light .ai-settings-drawer-handle:hover {
+    background-color: rgba(148, 163, 184, 0.9) !important;
+  }
+
+  html.theme-light .ai-settings-drawer-title {
+    color: #0f172a !important;
+  }
+  html.theme-light .ai-settings-drawer-subtitle {
+    color: #64748b !important;
+  }
+  html.theme-light .ai-settings-drawer-closebtn {
+    color: #64748b !important;
+  }
+  html.theme-light .ai-settings-drawer-closebtn:hover {
+    color: #0f172a !important;
+    background-color: rgba(241, 245, 249, 0.9) !important;
+  }
+
+  html.theme-light .ai-settings-drawer-usercard {
+    background-color: rgba(248, 250, 252, 0.9) !important;
+    border-color: rgba(226, 232, 240, 0.9) !important;
+  }
+  html.theme-light .ai-settings-drawer-username {
+    color: #0f172a !important;
+  }
+  html.theme-light .ai-settings-drawer-useremail {
+    color: #64748b !important;
+  }
+  html.theme-light .ai-settings-drawer-managebtn {
+    background-color: #ffffff !important;
+    color: #334155 !important;
+    border-color: rgba(203, 213, 225, 0.9) !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+  }
+  html.theme-light .ai-settings-drawer-managebtn:hover {
+    background-color: #f1f5f9 !important;
+    color: #0284c7 !important;
+  }
+
+  html.theme-light .ai-settings-mobile-item:hover {
+    background-color: rgba(241, 245, 249, 0.9) !important;
+  }
+  html.theme-light .ai-settings-mobile-item:active {
+    background-color: rgba(226, 232, 240, 0.95) !important;
+  }
+  html.theme-light .ai-settings-mobile-icon {
+    color: #64748b !important;
+  }
+  html.theme-light .ai-settings-mobile-item:hover .ai-settings-mobile-icon {
+    color: #0284c7 !important;
+  }
+  html.theme-light .ai-settings-mobile-title {
+    color: #0f172a !important;
+  }
+  html.theme-light .ai-settings-mobile-item:hover .ai-settings-mobile-title {
+    color: #0284c7 !important;
+  }
+  html.theme-light .ai-settings-mobile-desc {
+    color: #64748b !important;
+  }
+  html.theme-light .ai-settings-mobile-chevron {
+    color: #94a3b8 !important;
+  }
+  html.theme-light .ai-settings-drawer-divider {
+    background-color: rgba(226, 232, 240, 0.95) !important;
+  }
+
+  /* Menu Dropdown de Seletor de Modo da IA (IA Simples / IA Complexa) no Modo Claro */
+  html.theme-light .ai-mode-dropdown-menu {
+    background-color: rgba(255, 255, 255, 0.98) !important;
+    border-color: rgba(203, 213, 225, 0.85) !important;
+    box-shadow: 0 16px 40px -6px rgba(15, 23, 42, 0.15), 0 4px 12px -2px rgba(15, 23, 42, 0.08) !important;
+    color: #1e293b !important;
+  }
+
+  html.theme-light .ai-mode-option-selected {
+    background-color: #e2e8f0 !important; /* Fundo cinza/azul claro suave e distinto */
+    border: 1px solid rgba(148, 163, 184, 0.5) !important;
+  }
+
+  html.theme-light .ai-mode-option-selected .ai-mode-option-title,
+  html.theme-light .ai-mode-option-title {
+    color: #0f172a !important; /* Título em grafite/slate bem escuro de altíssimo contraste */
+  }
+
+  html.theme-light .ai-mode-option-selected .ai-mode-option-desc,
+  html.theme-light .ai-mode-option-desc {
+    color: #475569 !important; /* Subtítulo em cinza escuro legível */
+  }
+
+  html.theme-light .ai-mode-option:hover {
+    background-color: rgba(241, 245, 249, 0.95) !important;
+  }
+
+  /* Botões de Ação de Mensagens (Like, Dislike, Refazer, Editar, Copiar) no Modo Claro */
+  html.theme-light .msg-action-btn-inactive {
+    color: #475569 !important;
+  }
+  html.theme-light .msg-action-btn-inactive:hover {
+    color: #0f172a !important;
+    background-color: rgba(226, 232, 240, 0.85) !important;
+  }
+
+  html.theme-light .msg-action-btn-active {
+    background-color: #e2e8f0 !important; /* Pílula cinza suave e limpa no modo claro para ambos */
+    border: 1px solid rgba(148, 163, 184, 0.55) !important;
+    color: #0f172a !important; /* Ícone em grafite/slate escuro */
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08) !important;
+  }
+  html.theme-light .msg-action-btn-active svg {
+    color: #0f172a !important;
+    fill: transparent !important;
+  }
+
+  /* Estilização do Card de Modo Foco no Modo Claro */
+  html.theme-light .focus-mode-card {
+    background: #ffffff !important;
+    border-color: rgba(203, 213, 225, 0.85) !important;
+    box-shadow: 0 10px 30px -4px rgba(15, 23, 42, 0.08) !important;
+  }
+
+  html.theme-light .focus-mode-countdown-badge {
+    background-color: #e0f2fe !important;
+    border-color: #0284c7 !important;
+    color: #0284c7 !important;
+    box-shadow: 0 2px 10px rgba(2, 132, 199, 0.2) !important;
+  }
+  html.theme-light .focus-mode-countdown-badge span {
+    color: #0284c7 !important;
+  }
 }
 
 html, body, #root {
   height: 100%;
+  max-width: 100vw !important;
+  overflow-x: hidden !important;
+  touch-action: pan-y !important;
   overscroll-behavior: none !important;
   overscroll-behavior-y: none !important;
   overscroll-behavior-x: none !important;
 }
 
-/* Global default: hide scrollbars everywhere for a clean native app feel */
-*, *::before, *::after {
-  scrollbar-width: none !important;
-  -ms-overflow-style: none !important;
+/* Global default: hide scrollbars everywhere for a clean native app feel, except explicit .visible-scrollbar and .themed-scrollbar */
+*:not(.visible-scrollbar):not(.visible-scrollbar *):not(.themed-scrollbar):not(.themed-scrollbar *) {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
-*::-webkit-scrollbar {
-  display: none !important;
-  width: 0 !important;
-  height: 0 !important;
+*:not(.visible-scrollbar):not(.visible-scrollbar *):not(.themed-scrollbar):not(.themed-scrollbar *)::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* Explicit smooth scrollbar */
+.visible-scrollbar,
+.themed-scrollbar {
+  scrollbar-width: thin !important;
+  scrollbar-color: hsl(var(--accent) / 0.75) hsl(var(--secondary) / 0.5) !important;
+  -ms-overflow-style: auto !important;
+  scroll-behavior: smooth !important;
+}
+.visible-scrollbar::-webkit-scrollbar,
+.themed-scrollbar::-webkit-scrollbar {
+  display: block !important;
+  height: 6px !important;
+  width: 6px !important;
+}
+.visible-scrollbar::-webkit-scrollbar-track,
+.themed-scrollbar::-webkit-scrollbar-track {
+  background: hsl(var(--secondary) / 0.45) !important;
+  border-radius: 9999px !important;
+}
+.visible-scrollbar::-webkit-scrollbar-thumb,
+.themed-scrollbar::-webkit-scrollbar-thumb {
+  background: hsl(var(--accent) / 0.75) !important;
+  border-radius: 9999px !important;
+}
+.visible-scrollbar::-webkit-scrollbar-thumb:hover,
+.themed-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--accent) / 1) !important;
+}
+
+/* Scroll navigation chevrons for smooth pill bar scrolling */
+.map-scroll-nav-btn {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  backdrop-filter: blur(8px);
+}
+.map-scroll-nav-btn:active {
+  transform: scale(0.92);
+}
+
+html.theme-light .map-scroll-nav-btn {
+  background-color: rgba(255, 255, 255, 0.95) !important;
+  color: #334155 !important;
+  border-color: rgba(148, 163, 184, 0.45) !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12) !important;
+}
+html.theme-light .map-scroll-nav-btn:hover {
+  background-color: #fef08a !important;
+  color: #713f12 !important;
 }
 
 html, body {
@@ -133,12 +813,28 @@ body::-webkit-scrollbar {
 }
 
 html, body {
+  scrollbar-gutter: stable;
   scroll-behavior: smooth;
-  overflow-y: auto !important;
+  overflow-y: scroll !important;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
   -ms-overflow-style: none !important;
   scrollbar-width: none !important;
+  background: radial-gradient(ellipse 120% 80% at 50% 0%, #152b47 0%, #0d1e33 50%, #091524 100%) fixed !important;
+}
+
+/* Remove completamente qualquer borda ou contorno branco padrão do navegador ao clicar/focar em botões */
+button, [role="button"], input, textarea, select {
+  -webkit-tap-highlight-color: transparent !important;
+  outline: none !important;
+}
+
+button:focus, button:focus-visible, 
+[role="button"]:focus, [role="button"]:focus-visible,
+input:focus, input:focus-visible,
+textarea:focus, textarea:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
 }
 
 /* Proteção contra cópia e arrasto de logos */
@@ -202,6 +898,18 @@ body::-webkit-scrollbar,
   touch-action: pan-x pan-y;
 }
 
+/* Espaçamento elegante e seguro entre a caixa de perguntas da IA e a barra de navegação inferior mobile */
+.ai-chat-bottom-spacing {
+  margin-bottom: 64px;
+  margin-bottom: calc(56px + env(safe-area-inset-bottom, 0px) + 8px);
+}
+
+@media (min-width: 768px) {
+  .ai-chat-bottom-spacing {
+    margin-bottom: 0px;
+  }
+}
+
 @layer utilities {
   .font-serif {
     font-family: var(--font-serif);
@@ -226,25 +934,30 @@ body::-webkit-scrollbar,
     background: linear-gradient(
       135deg,
       hsl(var(--card) / 0.78),
-      hsl(var(--accent) / 0.08),
+      hsl(var(--accent) / 0.06),
       hsl(var(--card) / 0.82)
     );
-    backdrop-filter: blur(24px) saturate(1.8);
-    -webkit-backdrop-filter: blur(24px) saturate(1.8);
+    backdrop-filter: blur(12px) saturate(1.3);
+    -webkit-backdrop-filter: blur(12px) saturate(1.3);
     border: 1px solid hsl(var(--accent) / 0.16);
     box-shadow:
-      0 8px 32px hsl(var(--accent) / 0.06),
-      inset 0 1px 0 hsl(210 100% 95% / 0.12),
-      inset 0 -1px 0 hsl(var(--primary) / 0.04);
-    transition: box-shadow 0.3s ease, border-color 0.3s ease;
+      0 2px 12px hsl(var(--accent) / 0.04),
+      inset 0 1px 0 hsl(210 100% 95% / 0.1);
+    transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
   }
 
-  .glass-card:hover {
-    border-color: hsl(var(--accent) / 0.28);
-    box-shadow:
-      0 12px 40px hsl(var(--accent) / 0.12),
-      inset 0 1px 0 hsl(210 100% 95% / 0.16),
-      inset 0 -1px 0 hsl(var(--primary) / 0.06);
+  @media (hover: hover) and (pointer: fine) {
+    .glass-card:hover {
+      border-color: hsl(var(--accent) / 0.35);
+      box-shadow:
+        0 4px 16px hsl(var(--accent) / 0.08),
+        inset 0 1px 0 hsl(210 100% 95% / 0.12);
+    }
+  }
+
+  .glass-card:active {
+    border-color: hsl(var(--accent) / 0.5) !important;
+    transform: none !important;
   }
 
   /* Liquid Glass UI Effects */
@@ -272,32 +985,45 @@ body::-webkit-scrollbar,
       0 4px 16px -2px hsl(var(--accent) / 0.2);
   }
 
+  .liquid-glass-header {
+    position: relative;
+    background: linear-gradient(
+      135deg,
+      rgba(11, 25, 44, 0.94) 0%,
+      rgba(15, 34, 60, 0.86) 50%,
+      rgba(11, 25, 44, 0.96) 100%
+    );
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow:
+      0 4px 20px -2px rgba(0, 0, 0, 0.4),
+      0 12px 36px rgba(0, 0, 0, 0.5),
+      inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.18),
+      inset 0 -1px 1px 0 rgba(0, 0, 0, 0.25);
+  }
+
   .liquid-glass-pill {
     position: relative;
     background: linear-gradient(
       135deg,
-      hsl(var(--secondary) / 0.75) 0%,
-      hsl(var(--background) / 0.65) 100%
+      rgba(15, 31, 53, 0.88) 0%,
+      rgba(11, 23, 40, 0.84) 100%
     );
     backdrop-filter: blur(16px) saturate(180%);
     -webkit-backdrop-filter: blur(16px) saturate(180%);
-    border: 1px solid hsl(var(--border) / 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     box-shadow:
-      0 2px 8px -1px rgba(0, 0, 0, 0.12),
-      inset 0 1px 1px 0 rgba(255, 255, 255, 0.12),
-      inset 0 -1px 1px 0 rgba(0, 0, 0, 0.15);
+      0 2px 8px -1px rgba(0, 0, 0, 0.2),
+      inset 0 1px 1px 0 rgba(255, 255, 255, 0.15),
+      inset 0 -1px 1px 0 rgba(0, 0, 0, 0.2);
     transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   }
   .liquid-glass-pill:hover {
-    background: linear-gradient(
-      135deg,
-      hsl(var(--secondary) / 0.88) 0%,
-      hsl(var(--background) / 0.75) 100%
-    );
-    border-color: hsl(var(--accent) / 0.35);
+    border-color: rgba(56, 189, 248, 0.45);
     box-shadow:
-      0 4px 12px -1px rgba(0, 0, 0, 0.2),
-      inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.22);
+      0 4px 12px -1px rgba(0, 0, 0, 0.25),
+      inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.25);
   }
 
   .liquid-glass-pill-active {
@@ -322,32 +1048,329 @@ body::-webkit-scrollbar,
     position: relative;
     background: linear-gradient(
       135deg,
-      hsl(var(--card) / 0.8) 0%,
-      hsl(var(--secondary) / 0.6) 50%,
-      hsl(var(--background) / 0.82) 100%
+      rgba(11, 25, 44, 0.92) 0%,
+      rgba(15, 34, 60, 0.82) 50%,
+      rgba(11, 25, 44, 0.94) 100%
     );
     backdrop-filter: blur(20px) saturate(180%);
     -webkit-backdrop-filter: blur(20px) saturate(180%);
-    border: 1px solid hsl(var(--border) / 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     box-shadow:
-      0 4px 16px -2px rgba(0, 0, 0, 0.2),
-      inset 0 1px 1px 0 rgba(255, 255, 255, 0.12),
-      inset 0 -1px 1px 0 rgba(0, 0, 0, 0.18);
+      0 4px 20px -2px rgba(0, 0, 0, 0.4),
+      0 12px 36px rgba(0, 0, 0, 0.5),
+      inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.2),
+      inset 0 -1px 1px 0 rgba(0, 0, 0, 0.25);
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .liquid-glass-card:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+      box-shadow:
+        0 8px 30px -3px rgba(0, 0, 0, 0.5),
+        0 0 20px -2px rgba(56, 189, 248, 0.25),
+        inset 0 1px 2px 0 rgba(255, 255, 255, 0.3);
+    }
+  }
+
+  .liquid-glass-card:not(.highlights-panel-card):active {
+    border-color: rgba(56, 189, 248, 0.5) !important;
+    transform: none !important;
+  }
+
+  .liquid-glass-search-bar {
+    position: relative;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow:
+      0 8px 32px rgba(0, 0, 0, 0.5),
+      0 0 24px rgba(14, 116, 224, 0.12);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  @media (min-width: 640px) {
+    .liquid-glass-search-bar {
+      background: rgba(15, 23, 42, 0.7);
+    }
+  }
+
+  .liquid-glass-search-bar:hover {
+    border-color: rgba(255, 255, 255, 0.18);
+    box-shadow:
+      0 8px 32px rgba(0, 0, 0, 0.55),
+      0 0 26px rgba(14, 116, 224, 0.18);
+  }
+
+  .liquid-glass-search-bar:focus-within {
+    border-color: hsl(var(--accent) / 0.8);
+    box-shadow:
+      0 8px 32px rgba(0, 0, 0, 0.6),
+      0 0 30px rgba(14, 116, 224, 0.25);
+  }
+
+  .liquid-glass-search-popup {
+    background: rgba(15, 23, 42, 0.88);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow:
+      0 12px 36px rgba(0, 0, 0, 0.58),
+      0 0 24px rgba(14, 116, 224, 0.14);
+  }
+
+  @media (min-width: 640px) {
+    .liquid-glass-search-popup {
+      background: rgba(15, 23, 42, 0.82);
+    }
+  }
+
+  html.theme-light .liquid-glass-search-bar {
+    background: rgba(255, 255, 255, 0.92) !important;
+    border: 1px solid rgba(148, 163, 184, 0.45) !important;
+    box-shadow:
+      0 4px 18px -2px rgba(15, 23, 42, 0.08),
+      0 10px 28px -4px rgba(15, 23, 42, 0.05) !important;
+  }
+
+  html.theme-light .liquid-glass-search-bar:hover,
+  html.theme-light .liquid-glass-search-bar:focus-within {
+    border-color: rgba(2, 132, 199, 0.65) !important;
+    box-shadow:
+      0 8px 26px -2px rgba(15, 23, 42, 0.12),
+      0 0 18px -2px rgba(2, 132, 199, 0.22) !important;
+  }
+
+  html.theme-light .liquid-glass-search-popup {
+    background: rgba(255, 255, 255, 0.95) !important;
+    border: 1px solid rgba(148, 163, 184, 0.48) !important;
+    box-shadow:
+      0 14px 36px -4px rgba(15, 23, 42, 0.14),
+      0 6px 18px -2px rgba(15, 23, 42, 0.08) !important;
+  }
+
+  /* Cartões da grade de livros: visual glass idêntico sem backdrop-filter para eliminar atraso de renderização no iOS/mobile */
+  .book-grid-card {
+    position: relative;
+    background: linear-gradient(
+      135deg,
+      rgba(11, 25, 44, 0.92) 0%,
+      rgba(15, 34, 60, 0.84) 50%,
+      rgba(11, 25, 44, 0.94) 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow:
+      0 4px 16px -2px rgba(0, 0, 0, 0.35),
+      inset 0 1px 1px 0 rgba(255, 255, 255, 0.18),
+      inset 0 -1px 1px 0 rgba(0, 0, 0, 0.22);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .book-grid-card:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+      box-shadow:
+        0 8px 26px -3px rgba(0, 0, 0, 0.45),
+        0 0 18px -2px rgba(56, 189, 248, 0.22),
+        inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.28);
+    }
+  }
+
+  .book-grid-card:active {
+    border-color: rgba(56, 189, 248, 0.5);
+  }
+
+  /* Refinamento exclusivo dos blocos de livros na página inicial */
+  .book-index-card {
+    background: linear-gradient(
+      135deg,
+      rgba(11, 25, 44, 0.85) 0%,
+      rgba(15, 34, 60, 0.7) 50%,
+      rgba(11, 25, 44, 0.88) 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow:
+      0 4px 20px -2px rgba(0, 0, 0, 0.4),
+      0 12px 36px rgba(0, 0, 0, 0.5),
+      inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.2),
+      inset 0 -1px 1px 0 rgba(0, 0, 0, 0.25);
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  @media (min-width: 640px) {
+    .book-index-card {
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+    }
+  }
+
+  .book-index-rim {
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.2) 50%,
+      transparent 100%
+    );
+    opacity: 1;
+  }
+
+  .book-index-sheen {
+    background: radial-gradient(
+      115% 95% at 0% 0%,
+      rgba(56, 189, 248, 0.12) 0%,
+      rgba(14, 116, 224, 0.04) 46%,
+      transparent 78%
+    );
+  }
+
+  .book-index-chevron {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: hsl(var(--muted-foreground));
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .book-index-card:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+      box-shadow:
+        0 8px 30px -3px rgba(0, 0, 0, 0.5),
+        0 0 20px -2px rgba(56, 189, 248, 0.25),
+        inset 0 1px 2px 0 rgba(255, 255, 255, 0.3),
+        inset 0 -1px 1px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    .book-index-card:hover .book-index-rim {
+      opacity: 1;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(125, 211, 252, 0.55) 50%,
+        transparent 100%
+      );
+    }
+
+    .book-index-card:hover .book-index-title {
+      color: #7dd3fc;
+    }
+
+    .book-index-card:hover .book-index-chevron {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: rgba(56, 189, 248, 0.34);
+      color: #7dd3fc;
+    }
+  }
+
+  html.theme-light .book-index-card {
+    background: #ffffff !important;
+    border: 1px solid rgba(148, 163, 184, 0.45) !important;
+    box-shadow:
+      0 4px 18px -2px rgba(15, 23, 42, 0.08),
+      0 10px 28px -4px rgba(15, 23, 42, 0.05),
+      inset 0 1px 1.5px 0 rgba(255, 255, 255, 1) !important;
+  }
+
+  html.theme-light .book-index-rim {
+    background: linear-gradient(90deg, transparent 0%, rgba(2, 132, 199, 0.25) 50%, transparent 100%);
+    opacity: 0.45;
+  }
+
+  html.theme-light .book-index-sheen {
+    background: radial-gradient(
+      120% 95% at 0% 0%,
+      rgba(2, 132, 199, 0.09) 0%,
+      rgba(56, 189, 248, 0.03) 45%,
+      transparent 75%
+    );
+  }
+
+  html.theme-light .book-index-chevron {
+    background: #f1f5f9;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    color: #64748b;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    html.theme-light .book-index-card:hover {
+      border-color: rgba(2, 132, 199, 0.6) !important;
+      box-shadow:
+        0 8px 26px -2px rgba(15, 23, 42, 0.12),
+        0 0 18px -2px rgba(2, 132, 199, 0.25),
+        inset 0 1px 2px 0 rgba(255, 255, 255, 1) !important;
+    }
+
+    html.theme-light .book-index-card:hover .book-index-rim {
+      opacity: 1;
+      background: linear-gradient(90deg, transparent 0%, rgba(2, 132, 199, 0.55) 50%, transparent 100%);
+    }
+
+    html.theme-light .book-index-card:hover .book-index-title {
+      color: #0284c7 !important;
+    }
+
+    html.theme-light .book-index-card:hover .book-index-chevron {
+      background: #e0f2fe;
+      border-color: rgba(2, 132, 199, 0.35);
+      color: #0284c7;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .book-index-card,
+    .book-index-card * {
+      transition: none !important;
+      transform: none !important;
+    }
+  }
+
+  /* Evita atraso de rasterização e cartões vazios no iOS Safari durante rolagem rápida em listas */
+  @media (max-width: 767px) and (pointer: coarse) {
+    .liquid-glass-card:not(header):not(nav) {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+  }
+
+  .liquid-glass-reader-header {
+    background: linear-gradient(
+      135deg,
+      rgba(11, 25, 44, 0.94) 0%,
+      rgba(15, 34, 60, 0.82) 50%,
+      rgba(11, 25, 44, 0.95) 100%
+    );
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow:
+      0 4px 20px -2px rgba(0, 0, 0, 0.4),
+      0 12px 36px rgba(0, 0, 0, 0.5),
+      inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.18),
+      inset 0 -1px 1px 0 rgba(0, 0, 0, 0.25);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
     transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .liquid-glass-card:hover {
-    background: linear-gradient(
-      135deg,
-      hsl(var(--card) / 0.88) 0%,
-      hsl(var(--secondary) / 0.7) 50%,
-      hsl(var(--background) / 0.88) 100%
-    );
-    border-color: hsl(var(--accent) / 0.45);
+  @media (hover: hover) and (pointer: fine) {
+    .liquid-glass-reader-header:hover {
+      border-bottom-color: rgba(56, 189, 248, 0.45);
+      box-shadow:
+        0 8px 30px -3px rgba(0, 0, 0, 0.5),
+        0 0 22px -2px rgba(56, 189, 248, 0.25),
+        inset 0 1px 2px 0 rgba(255, 255, 255, 0.3);
+    }
+    nav.liquid-glass-reader-header:hover {
+      border-bottom-color: transparent;
+      border-top-color: rgba(56, 189, 248, 0.45);
+    }
+  }
+
+  nav.liquid-glass-reader-header {
+    border-bottom: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
     box-shadow:
-      0 8px 24px -3px rgba(0, 0, 0, 0.28),
-      0 0 16px -2px hsl(var(--accent) / 0.15),
-      inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.22);
+      0 -4px 20px -2px rgba(0, 0, 0, 0.4),
+      0 -12px 36px rgba(0, 0, 0, 0.45),
+      inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.18),
+      inset 0 -1px 1px 0 rgba(0, 0, 0, 0.25);
   }
 
   .liquid-glass-card-active {
@@ -382,7 +1405,7 @@ body::-webkit-scrollbar,
     border-radius: inherit;
   }
   .liquid-btn:active {
-    transform: scale(0.96);
+    transform: none !important;
   }
   .liquid-btn:active::after {
     opacity: 1;
@@ -454,6 +1477,12 @@ body::-webkit-scrollbar,
       inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.2) !important;
   }
 
+  html.low-ram-android .liquid-glass-search-bar,
+  html.low-ram-android .liquid-glass-search-popup {
+    backdrop-filter: blur(10px) saturate(135%) !important;
+    -webkit-backdrop-filter: blur(10px) saturate(135%) !important;
+  }
+
   /* Suaviza a intensidade de luzes difusas pesadas (blur-3xl) fora da navegação */
   html.low-ram-android :not(header):not(nav):not(header *):not(nav *).blur-3xl {
     filter: blur(36px) !important;
@@ -462,8 +1491,10 @@ body::-webkit-scrollbar,
 
   /* Preserva explicitamente 100% da integridade da barra de navegação */
   html.low-ram-android header.glass-card,
+  html.low-ram-android header.liquid-glass-reader-header,
   html.low-ram-android header .glass-card,
   html.low-ram-android nav.glass-card,
+  html.low-ram-android nav.liquid-glass-reader-header,
   html.low-ram-android nav .glass-card {
     backdrop-filter: blur(24px) saturate(1.8) !important;
     -webkit-backdrop-filter: blur(24px) saturate(1.8) !important;
@@ -556,16 +1587,6 @@ input[type="search"]::-webkit-search-results-decoration {
   -webkit-appearance: none;
   appearance: none;
   display: none !important;
-}
-
-/* Ocultar badge do Lovable */
-[id*="lovable"],
-[class*="lovable-badge"],
-a[href*="lovable.dev"] {
-  display: none !important;
-  opacity: 0 !important;
-  visibility: hidden !important;
-  pointer-events: none !important;
 }
 
 /* ==========================================================================
@@ -674,4 +1695,82 @@ a[href*="lovable.dev"] {
     column-gap: normal !important;
     column-rule: none !important;
   }
+}
+
+/* Animação Liquid Glass + Água + Matriz de Pontos para Geração de Imagens */
+.ai-gen-liquid-glass-card {
+  position: relative;
+  border-radius: 34px;
+  background: radial-gradient(
+    130% 130% at 25% 15%,
+    rgba(56, 140, 230, 0.075) 0%,
+    rgba(8, 20, 42, 0.25) 48%,
+    rgba(3, 8, 18, 0.55) 100%
+  );
+  backdrop-filter: blur(24px) saturate(145%);
+  -webkit-backdrop-filter: blur(24px) saturate(145%);
+  border: 1px solid rgba(148, 206, 255, 0.17);
+  box-shadow:
+    0 38px 95px -24px rgba(1, 5, 14, 0.97),
+    0 0 0 1px rgba(56, 189, 248, 0.06),
+    inset 0 1.5px 1px rgba(186, 230, 253, 0.45),
+    inset 0 -1.5px 2px rgba(56, 189, 248, 0.14),
+    inset 0 0 32px rgba(14, 65, 140, 0.08);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.5s ease;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ai-gen-liquid-glass-card:hover {
+  box-shadow:
+    0 42px 105px -22px rgba(1, 5, 14, 0.99),
+    0 0 0 1px rgba(56, 189, 248, 0.1),
+    inset 0 1.5px 1.5px rgba(186, 230, 253, 0.55),
+    inset 0 -1.5px 2px rgba(56, 189, 248, 0.18),
+    inset 0 0 36px rgba(14, 65, 140, 0.11);
+}
+
+.ai-gen-water-meniscus-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.02) 26%,
+    transparent 52%,
+    rgba(255, 255, 255, 0.035) 82%,
+    rgba(255, 255, 255, 0.11) 100%
+  );
+}
+
+.ai-gen-crystal-inner-rim {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 1px 0 0 rgba(255, 255, 255, 0.2),
+    inset -1px 0 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.ai-gen-glass-specular-spot {
+  position: absolute;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.13) 0%,
+    rgba(255, 255, 255, 0.03) 45%,
+    transparent 72%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 0.3s ease;
 }

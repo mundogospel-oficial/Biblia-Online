@@ -1,4 +1,7 @@
-import { Devotional } from "./devotionalsData";
+import type { Devotional } from "./devotionalsData";
+import { devotionalsExtraEn1 } from "./devotionalsExtraEn1";
+import { devotionalsExtraEn2 } from "./devotionalsExtraEn2";
+import { devotionalsExtraEn3 } from "./devotionalsExtraEn3";
 
 export const devotionalsEn: Devotional[] = [
   // FAITH (1-10)
@@ -918,7 +921,7 @@ export const devotionalsEn: Devotional[] = [
     reference: "Psalm 91:9-10",
     category: "Protection",
     meditation: "Making God your daily home through prayer and obedience keeps destruction away from your household. Your life is hidden with Christ in God.",
-    prayer: "Omnipotent God, I make You my dwelling place today. I declare that evil and plague have no authority over my home and family. Amen."
+    prayer: "Omnipotent God, I make You my dwelling place today. Guard my home and family under Your sovereign protection and deliver us from evil. Amen."
   },
   {
     id: 101,
@@ -944,7 +947,7 @@ export const devotionalsEn: Devotional[] = [
     verse: "'My sheep listen to my voice; I know them, and they follow me... no one will snatch them out of my hand.'",
     reference: "John 10:27-28",
     category: "Protection",
-    meditation: "Our eternal security does not rely on our weak human grip, but on the invincible hand of the Good Shepherd holding us tight. Listen to His voice and follow in peace.",
+    meditation: "Our security rests not in our fragile human grip, but in the faithful hand of the Good Shepherd holding those who hear His voice and follow Him. Listen to His voice and follow in peace.",
     prayer: "Jesus, my Good Shepherd, thank You for holding me firmly in Your hands from where no one can snatch me. I choose to listen and follow You today. Amen."
   },
   {
@@ -964,5 +967,927 @@ export const devotionalsEn: Devotional[] = [
     category: "Purpose",
     meditation: "Take a deep breath knowing that the ultimate author of your destiny is the faithful Lord. His enduring mercy guarantees He will never abandon the work of His hands in you.",
     prayer: "Eternal God, thank You for Your loving commitment to fulfill Your purpose in me. I yield myself completely into Your faithful, creative hands. Amen."
-  }
+  },
+  // FAITH (106-115)
+  {
+    id: 106,
+    title: "Faith to Overcome Giants",
+    verse: "You come against me with sword and spear and javelin, but I come against you in the name of the Lord Almighty.",
+    reference: "1 Samuel 17:45",
+    category: "Faith",
+    meditation: "The giants in our lives look terrifying when measured by our human strength. David did not look at Goliath's height, but at God's grandeur. Faith focuses on the Almighty, shrinking every obstacle before His holy name.",
+    prayer: "Lord Almighty, strengthen my faith to face today's challenges. I trust in faith that victory comes from You and not from my own strength. Amen."
+  },
+  {
+    id: 107,
+    title: "The Unshakable Promise",
+    verse: "God is not human, that he should lie, nor a human being, that he should change his mind.",
+    reference: "Numbers 23:19",
+    category: "Faith",
+    meditation: "People may fail and earthly vows may break, but God's Word stands forever. When God makes a promise, time and circumstances cannot void it. Rest in the unchanging character of your Creator.",
+    prayer: "Faithful God, thank You that Your Word is yes and amen. Anchor my heart in Your eternal promises and remove all doubt. Amen."
+  },
+  {
+    id: 108,
+    title: "Believing Without Seeing",
+    verse: "Because you have seen me, you have believed; blessed are those who have not seen and yet have believed.",
+    reference: "John 20:29",
+    category: "Faith",
+    meditation: "True faith does not demand visible proof before trusting. It believes first in God's love and Word, and as a result, witnesses miracles. Blessed is the soul that trusts Christ in the dark.",
+    prayer: "Beloved Jesus, teach me to trust You even when my physical eyes cannot see the way. You are my light and my certainty. Amen."
+  },
+  {
+    id: 109,
+    title: "Faith That Purifies the Heart",
+    verse: "He made no distinction between us and them, for he purified their hearts by faith.",
+    reference: "Acts 15:9",
+    category: "Faith",
+    meditation: "Faith transforms not only our eternal future, but our present daily life. When faith in Jesus settles within us, the Holy Spirit cleanses our hearts of bitterness, bringing the purity of grace.",
+    prayer: "Lord God, purify my heart through faith in Jesus Christ. May my thoughts and intentions reflect Your holiness today. Amen."
+  },
+  {
+    id: 110,
+    title: "Remaining Unshakable",
+    verse: "Therefore, my dear brothers and sisters, stand firm. Let nothing move you. Always give yourselves fully to the work of the Lord.",
+    reference: "1 Corinthians 15:58",
+    category: "Faith",
+    meditation: "Perseverance is the hallmark of authentic faith. When the winds of discouragement blow, stay firm in prayer and doing good. No labor offered to God in sincere faith is ever in vain.",
+    prayer: "Heavenly Father, renew my strength so that I remain steadfast in Your service, knowing my work in the Lord is never in vain. Amen."
+  },
+  {
+    id: 111,
+    title: "Light for My Path",
+    verse: "Your word is a lamp for my feet, a light on my path.",
+    reference: "Psalm 119:105",
+    category: "Faith",
+    meditation: "God's Word does not illuminate the entire mile all at once, but it lights the next step we need to take in faith. Walk step by step in Scripture's truth and watch your way open up in blessing.",
+    prayer: "Lord, guide my daily steps through Your holy Word. Let it be the compass that directs my choices and my speech. Amen."
+  },
+  {
+    id: 112,
+    title: "Restoring Confidence",
+    verse: "So do not throw away your confidence; it will be richly rewarded.",
+    reference: "Hebrews 10:35",
+    category: "Faith",
+    meditation: "When waiting stretches long, the enemy tries to persuade us to abandon faith. But Scripture urges us to hold our confidence high, for a great and eternal reward awaits those who endure.",
+    prayer: "Father of love, preserve in me an unshakable trust. Do not let weariness steal my certainty that You are faithful. Amen."
+  },
+  {
+    id: 113,
+    title: "The Author of Life",
+    verse: "For in him we live and move and have our being.",
+    reference: "Acts 17:28",
+    category: "Faith",
+    meditation: "Every breath we take is a divine gift. When we realize that our very existence is immersed in God's presence, we know we are never alone or abandoned in this universe.",
+    prayer: "Lord God, in You I find the reason for my living. May my entire life be a continual offering of praise and gratitude to You. Amen."
+  },
+  {
+    id: 114,
+    title: "The Victory That Overcomes the World",
+    verse: "For everyone born of God overcomes the world. This is the victory that has overcome the world, even our faith.",
+    reference: "1 John 5:4",
+    category: "Faith",
+    meditation: "The world tries to overwhelm us with pressure and temptation, but those born of God possess a higher power: faith in Christ. This faith lifts us above corrupted standards into spiritual victory.",
+    prayer: "Victorious Jesus, grant me the grace to live as an overcomer over world pressures through genuine faith in Your name. Amen."
+  },
+  {
+    id: 115,
+    title: "Waiting That Strengthens",
+    verse: "Wait for the Lord; be strong and take heart and wait for the Lord.",
+    reference: "Psalm 27:14",
+    category: "Faith",
+    meditation: "Waiting on the Lord is not passive, but an active stance of faith and surrender. While we wait, God works on our character, matures our heart, and prepares the perfect blessing.",
+    prayer: "Lord, strengthen my heart as I wait for Your move. Teach me to rest in the perfection of Your timing. Amen."
+  },
+
+  // LOVE (116-125)
+  {
+    id: 116,
+    title: "Unconditional Love",
+    verse: "This is how God showed his love among us: He sent his one and only Son into the world that we might live through him.",
+    reference: "1 John 4:9",
+    category: "Love",
+    meditation: "God's love is not measured by our merits, but by His immense grace. He did not wait for us to be perfect; He sent His Son Jesus to rescue us and give us abundant new life.",
+    prayer: "Heavenly Father, thank You for the supreme love demonstrated on the cross. Teach me to love my neighbor with that same grace. Amen."
+  },
+  {
+    id: 117,
+    title: "The Bond of Perfection",
+    verse: "And over all these virtues put on love, which binds them all together in perfect unity.",
+    reference: "Colossians 3:14",
+    category: "Love",
+    meditation: "All Christian virtues gain beauty and value when bound together by love. Love acts as the link keeping families, churches, and friendships in harmony, overcoming differences.",
+    prayer: "Lord Jesus, clothe me in Your love today. May my words and actions reflect the gracious unity of Your kingdom. Amen."
+  },
+  {
+    id: 118,
+    title: "Love That Casts Out Fear",
+    verse: "There is no fear in love. But perfect love drives out fear.",
+    reference: "1 John 4:18",
+    category: "Love",
+    meditation: "Fear paralyzes because it expects rejection or punishment. But when we feel truly loved by God, the security of His embrace dissolves all anxiety and fills us with enduring peace.",
+    prayer: "Beloved Father, fill my soul with Your perfect love. May the certainty of Your acceptance drive away all fear. Amen."
+  },
+  {
+    id: 119,
+    title: "Love in Action and Truth",
+    verse: "Dear children, let us not love with words or speech but with actions and in truth.",
+    reference: "1 John 3:18",
+    category: "Love",
+    meditation: "Words of affection are lovely, but real love demonstrates itself in action: a helping hand, listening ears, an act of forgiveness. Gospel love makes us active channels of God's care.",
+    prayer: "Lord, turn my feelings into practical acts of kindness and compassion for those in need around me. Amen."
+  },
+  {
+    id: 120,
+    title: "Abiding in Christ's Love",
+    verse: "As the Father has loved me, so have I loved you. Now remain in my love.",
+    reference: "John 15:9",
+    category: "Love",
+    meditation: "Abiding in Christ's love means making His presence our home. When we remain in Him, our spiritual springs never dry up and we bear lasting fruit.",
+    prayer: "Dear Jesus, I want to dwell and remain in Your love every day. May nothing in this world draw me away from You. Amen."
+  },
+  {
+    id: 121,
+    title: "Love Your Neighbor as Yourself",
+    verse: "Love your neighbor as yourself.",
+    reference: "Matthew 22:39",
+    category: "Love",
+    meditation: "The golden rule of God's kingdom places caring for others on par with self-care. When we look upon others' needs with empathy, we fulfill the second great commandment.",
+    prayer: "God of goodness, grant me a sensitive heart to see and embrace the joys and sorrows of my neighbor. Amen."
+  },
+  {
+    id: 122,
+    title: "The Patience of Love",
+    verse: "Love is patient, love is kind.",
+    reference: "1 Corinthians 13:4",
+    category: "Love",
+    meditation: "Patience is one of love's most beautiful expressions. It teaches us to bear with others' flaws, wait for their maturity, and respond gently to offenses.",
+    prayer: "Holy Spirit, cultivate within me the fruit of patience and kindness toward everyone in my life. Amen."
+  },
+  {
+    id: 123,
+    title: "Nothing Can Separate Us from God's Love",
+    verse: "For I am convinced that neither death nor life... will be able to separate us from the love of God that is in Christ Jesus our Lord.",
+    reference: "Romans 8:38-39",
+    category: "Love",
+    meditation: "There is no crisis, pain, or lonely moment capable of severing the unbreakable bond of God's love for you. In Christ, you rest safe under the Father's faithful grace.",
+    prayer: "Lord my God, I praise Your name because Your love for me is invincible and eternal. I rest happily in Your arms. Amen."
+  },
+  {
+    id: 124,
+    title: "Forgiving Out of Love",
+    verse: "Be kind and compassionate to one another, forgiving each other, just as in Christ God forgave you.",
+    reference: "Ephesians 4:32",
+    category: "Love",
+    meditation: "Forgiveness is love's ultimate expression in an imperfect world. When we forgive, we set the other person free and heal ourselves, imitating the generous pardon of the cross.",
+    prayer: "Gracious Father, help me forgive from the heart anyone who offended me, just as I was forgiven by You in Christ. Amen."
+  },
+  {
+    id: 125,
+    title: "The Greatest Gift",
+    verse: "And now these three remain: faith, hope and love. But the greatest of these is love.",
+    reference: "1 Corinthians 13:13",
+    category: "Love",
+    meditation: "Faith and hope guide our earthly pilgrimage, but love endures through all eternity. When we love genuinely, we experience a piece of heaven right here on earth.",
+    prayer: "Lord God, make love the hallmark of my walk and the essence of everything I do. Amen."
+  },
+
+  // PEACE (126-135)
+  {
+    id: 126,
+    title: "The Peace That Surpasses Understanding",
+    verse: "And the peace of God, which transcends all understanding, will guard your hearts and your minds in Christ Jesus.",
+    reference: "Philippians 4:7",
+    category: "Peace",
+    meditation: "The world's peace relies on everything going smoothly around us. God's peace dwells inside even during storms—a supernatural calm guarding your mind against panic.",
+    prayer: "Prince of Peace, guard my heart with Your unexplainable peace today. Let my spirit remain quiet in You. Amen."
+  },
+  {
+    id: 127,
+    title: "Leaving You My Peace",
+    verse: "Peace I leave with you; my peace I give you. I do not give to you as the world gives. Do not let your hearts be troubled.",
+    reference: "John 14:27",
+    category: "Peace",
+    meditation: "Jesus left us His own legacy of peace. This peace guarantees that God's Kingdom is in control and nothing can shake the destiny prepared for His children.",
+    prayer: "Beloved Jesus, I receive Your pure peace with open hands. Drive away any disturbance from my heart. Amen."
+  },
+  {
+    id: 128,
+    title: "Dwelling in Safety",
+    verse: "In peace I will lie down and sleep, for you alone, Lord, make me dwell in safety.",
+    reference: "Psalm 4:8",
+    category: "Peace",
+    meditation: "Sleeping with a calm mind is a divine gift. When we hand our daily worries over to the Father, we can lay our heads down knowing He watches over our sleep.",
+    prayer: "Lord, I commit my night into Your hands. Grant me restful sleep filled with Your holy peace. Amen."
+  },
+  {
+    id: 129,
+    title: "Kept in Perfect Peace",
+    verse: "You will keep in perfect peace those whose minds are steadfast, because they trust in you.",
+    reference: "Isaiah 26:3",
+    category: "Peace",
+    meditation: "A mind fixated on bad news becomes agitated like waves. But a mind fixed on God and His unchanging attributes remains anchored in perfect calm.",
+    prayer: "Eternal God, help me keep my thoughts centered on You. May Your faithfulness be the anchor of my soul. Amen."
+  },
+  {
+    id: 130,
+    title: "Peacemakers",
+    verse: "Blessed are the peacemakers, for they will be called children of God.",
+    reference: "Matthew 5:9",
+    category: "Peace",
+    meditation: "Being a peacemaker means spreading calm where there is conflict and reconciliation where there is strife. God's children transform tense places into havens of blessing.",
+    prayer: "Heavenly Father, make me an instrument of Your peace. Where there is hatred, let me sow Your love. Amen."
+  },
+  {
+    id: 131,
+    title: "The Lord Is My Shepherd",
+    verse: "The Lord is my shepherd, I lack nothing. He makes me lie down in green pastures, he leads me beside quiet waters.",
+    reference: "Psalm 23:1-2",
+    category: "Peace",
+    meditation: "The Good Shepherd knows exactly where quiet waters and green pastures lie for the weary soul. Allow Jesus to lead your pace to places of spiritual rest.",
+    prayer: "Jesus, my Shepherd, renew my strength and lead me to the quiet waters of Your presence. I rest in Your care. Amen."
+  },
+  {
+    id: 132,
+    title: "Calm in the Middle of the Storm",
+    verse: "He got up, rebuked the wind and said to the waves, 'Quiet! Be still!' Then the wind died down and it was completely calm.",
+    reference: "Mark 4:39",
+    category: "Peace",
+    meditation: "The disciples thought they were sinking, but the Master's voice silenced the waves. The same voice that calmed Galilee continues speaking peace to your troubled heart.",
+    prayer: "Lord Jesus, speak 'peace' over the storms in my emotions. I believe in Your authority over every trial. Amen."
+  },
+  {
+    id: 133,
+    title: "The Covenant of Peace",
+    verse: "'Though the mountains be shaken and the hills be removed, yet my unfailing love for you will not be shaken nor my covenant of peace be removed.'",
+    reference: "Isaiah 54:10",
+    category: "Peace",
+    meditation: "Everything in this world can shift, but God's covenant of peace with His chosen ones remains eternal. God never reneges on His promise of loving protection.",
+    prayer: "Compassionate God, thank You for Your unbreakable covenant of peace. Your kindness toward me is firmer than mountains. Amen."
+  },
+  {
+    id: 134,
+    title: "Peace in Relationship with God",
+    verse: "Therefore, since we have been justified through faith, we have peace with God through our Lord Jesus Christ.",
+    reference: "Romans 5:1",
+    category: "Peace",
+    meditation: "The greatest peace of all is reconciliation with our Creator. Through Jesus' sacrifice, the barrier of sin was destroyed and we have free access to the Father.",
+    prayer: "Heavenly Father, I praise You for salvation in Jesus and for the deep peace of knowing I am Your beloved child by Your grace. Amen."
+  },
+  {
+    id: 135,
+    title: "Pursuing Peace with Everyone",
+    verse: "Make every effort to live in peace with everyone and to be holy; without holiness no one will see the Lord.",
+    reference: "Hebrews 12:14",
+    category: "Peace",
+    meditation: "Inner peace reflects in our relationships with others. Striving to live peaceably and keeping a holy life clears our spiritual vision to see God's glory.",
+    prayer: "Lord God, enable me to live in harmony with everyone around me and keep me in Your path of holiness. Amen."
+  },
+
+  // STRENGTH (136-145)
+  {
+    id: 136,
+    title: "Renewed Strength",
+    verse: "But those who hope in the Lord will renew their strength. They will soar on wings like eagles; they will run and not grow weary.",
+    reference: "Isaiah 40:31",
+    category: "Strength",
+    meditation: "Human strength has clear limits and even youth tire out. But when we connect to the endless source in the Lord, He gives supernatural strength to soar and conquer fatigue.",
+    prayer: "Lord God, renew my physical, mental, and spiritual energy today. Cause me to soar like eagles in Your presence. Amen."
+  },
+  {
+    id: 137,
+    title: "The Lord Is My Strength",
+    verse: "The Lord is my strength and my shield; my heart trusts in him, and he helps me.",
+    reference: "Psalm 28:7",
+    category: "Strength",
+    meditation: "When we feel weak and helpless, God's strength manifests most powerfully. Acknowledging our weakness and running to God turns us into unshakeable warriors.",
+    prayer: "God of my salvation, You are my fortress. In You I trust completely and rejoice in Your present help. Amen."
+  },
+  {
+    id: 138,
+    title: "I Can Do All Things Through Christ",
+    verse: "I can do all this through him who gives me strength.",
+    reference: "Philippians 4:13",
+    category: "Strength",
+    meditation: "Paul's statement is not about selfish superpower, but Christ-given power to endure every season—facing lack or abundance with steady inner joy.",
+    prayer: "Jesus, strengthen me to overcome difficult seasons and remain faithful and thankful in every situation. Amen."
+  },
+  {
+    id: 139,
+    title: "Strengthened in the Lord's Power",
+    verse: "Finally, be strong in the Lord and in his mighty power.",
+    reference: "Ephesians 6:10",
+    category: "Strength",
+    meditation: "Our daily battle is not against flesh and blood, but in the spiritual realm. Human weapons won't suffice. Put on the armor of God and be strong in Christ's authority.",
+    prayer: "Sovereign Lord, I put on Your spiritual armor today and trust in the victory You give through the power of the Holy Spirit. Amen."
+  },
+  {
+    id: 140,
+    title: "Courage Facing the Unknown",
+    verse: "'Have I not commanded you? Be strong and courageous. Do not be afraid; do not be discouraged, for the Lord your God will be with you wherever you go.'",
+    reference: "Joshua 1:9",
+    category: "Strength",
+    meditation: "Facing a new season or giant challenge, fear attempts to paralyze us. God's command to Joshua stands for us: Be strong! Our courage stems from God's abiding presence.",
+    prayer: "Heavenly Father, by faith I receive Your promise of presence and protection. I walk with courage and boldness in Your name. Amen."
+  },
+  {
+    id: 141,
+    title: "Strength for the Weary",
+    verse: "He gives strength to the weary and increases the power of the weak.",
+    reference: "Isaiah 40:29",
+    category: "Strength",
+    meditation: "If you feel exhausted today by life's demands, know that God specializes in multiplying strength where no vigor remains. Bring your weariness to Him in prayer.",
+    prayer: "Merciful Lord, pour Your restoring energy over my tired soul. Renew me completely. Amen."
+  },
+  {
+    id: 142,
+    title: "Power Perfected in Weakness",
+    verse: "'My grace is sufficient for you, for my power is made perfect in weakness.'",
+    reference: "2 Corinthians 12:9",
+    category: "Strength",
+    meditation: "Our weaknesses are not barriers to God; they are the stage for displaying His glory. When we admit we need help, God's grace pours out in abundance.",
+    prayer: "Beloved Jesus, Your grace is sufficient for me. I place my limitations in Your hands for Your power to shine through. Amen."
+  },
+  {
+    id: 143,
+    title: "Unshakable Like Mount Zion",
+    verse: "Those who trust in the Lord are like Mount Zion, which cannot be shaken but endures forever.",
+    reference: "Psalm 125:1",
+    category: "Strength",
+    meditation: "Firm trust in the Lord grants emotional and spiritual stability. External storms may shake the surface, but our foundation stays rooted in the Rock of Salvation.",
+    prayer: "Eternal God, anchor my feet and heart in You. May my faith remain unshakable amidst life's surprises. Amen."
+  },
+  {
+    id: 144,
+    title: "Courage to Face the Day",
+    verse: "God is our refuge and strength, an ever-present help in trouble.",
+    reference: "Psalm 46:1",
+    category: "Strength",
+    meditation: "God's presence is never distant or late; He is ever-present. In every distress, the Creator stands by your side to uphold your steps and give you courage.",
+    prayer: "Lord my refuge, thank You that I am never abandoned. In every trial, I feel Your strong, comforting presence. Amen."
+  },
+  {
+    id: 145,
+    title: "Prayer That Overcomes Anxiety",
+    verse: "Do not be anxious about anything, but in every situation, by prayer and petition, with thanksgiving, present your requests to God.",
+    reference: "Philippians 4:6",
+    category: "Strength",
+    meditation: "Prayer is the most precious strength given to believers under pressure. Kneeling before God with thanksgiving is the secret to standing tall with peace before any challenge in life.",
+    prayer: "Father of power, teach me to overcome anxiety in prayer. May my time alone with You be the chief source of my daily strength. Amen."
+  },
+
+  // GRATITUDE (146-155)
+  {
+    id: 146,
+    title: "Giving Thanks in All Things",
+    verse: "Give thanks in all circumstances; for this is God's will for you in Christ Jesus.",
+    reference: "1 Thessalonians 5:18",
+    category: "Gratitude",
+    meditation: "Giving thanks in everything doesn't mean thanking God for evil, but acknowledging that He is in control and will turn trouble into good. Gratitude reveals hidden blessings.",
+    prayer: "Lord, I offer You my praise and gratitude for all things. I know Your hand cares for me in every circumstance. Amen."
+  },
+  {
+    id: 147,
+    title: "Bless the Lord, O My Soul",
+    verse: "Praise the Lord, my soul, and forget not all his benefits.",
+    reference: "Psalm 103:2",
+    category: "Gratitude",
+    meditation: "Our memory easily logs problems while forgetting daily blessings. Practice intentional gratitude: remember the forgiveness, healing, provision, and rescue God has granted.",
+    prayer: "Heavenly Father, forgive my spiritual forgetfulness. Today I lift my praise and recall Your great goodness. Amen."
+  },
+  {
+    id: 148,
+    title: "A Thankful Heart",
+    verse: "Enter his gates with thanksgiving and his courts with praise; give thanks to him and praise his name.",
+    reference: "Psalm 100:4",
+    category: "Gratitude",
+    meditation: "Gratitude is the key opening gates to intimacy with God. Approaching Him with a thankful heart lets us experience the overflowing joy of His presence.",
+    prayer: "God of glory, I enter Your presence with songs of joy and deep gratitude for who You are in my life. Amen."
+  },
+  {
+    id: 149,
+    title: "The Source of Every Gift",
+    verse: "Every good and perfect gift is from above, coming down from the Father of the heavenly lights.",
+    reference: "James 1:17",
+    category: "Gratitude",
+    meditation: "Every ray of sunshine, meal on the table, health, family, and spiritual peace are loving gifts from the Father. Recognizing their source keeps us humble and thankful.",
+    prayer: "Father of lights, thank You for every generous and perfect gift filling my life. You are the supreme Giver. Amen."
+  },
+  {
+    id: 150,
+    title: "Sacrifice of Praise",
+    verse: "Through Jesus, therefore, let us continually offer to God a sacrifice of praise—the fruit of lips that openly profess his name.",
+    reference: "Hebrews 13:15",
+    category: "Gratitude",
+    meditation: "Often the most precious praise is offered during hard times when tears flow. Thanking God through pain is a sweet sacrifice that touches the Father's heart.",
+    prayer: "Lord, even when the day is hard, I choose to praise and thank You. You are worthy of praise at all times. Amen."
+  },
+  {
+    id: 151,
+    title: "Overflowing with Thankfulness",
+    verse: "Rooted and built up in him, strengthened in the faith... and overflowing with thankfulness.",
+    reference: "Colossians 2:7",
+    category: "Gratitude",
+    meditation: "As we mature in faith, the mark of our growth is increasing gratitude. A Christian deeply rooted in Christ complains far less and gives thanks far more.",
+    prayer: "Beloved Jesus, grow me in spiritual maturity and daily gratitude. Let my life overflow with Your praise. Amen."
+  },
+  {
+    id: 152,
+    title: "A New Song in the Heart",
+    verse: "He put a new song in my mouth, a hymn of praise to our God.",
+    reference: "Psalm 40:3",
+    category: "Gratitude",
+    meditation: "When God lifts us out of a pit of mud and despair, He puts a new song of deliverance on our lips. Share the story of what God did for you with joy.",
+    prayer: "Lord my Deliverer, thank You for pulling me out of darkness. Place a new song of victory in my mouth. Amen."
+  },
+  {
+    id: 153,
+    title: "Celebrating Divine Goodness",
+    verse: "The Lord has done great things for us, and we are filled with joy.",
+    reference: "Psalm 126:3",
+    category: "Gratitude",
+    meditation: "Looking back at doors opened and rescues performed by God fills the heart with laughter and celebration. God has done and will do wonders for those who love Him.",
+    prayer: "God of miracles, I celebrate today with joy the great things You have done in my story. All glory to You! Amen."
+  },
+  {
+    id: 154,
+    title: "Living for the Glory of God",
+    verse: "So whether you eat or drink or whatever you do, do it all for the glory of God.",
+    reference: "1 Corinthians 10:31",
+    category: "Gratitude",
+    meditation: "Even the simplest routine tasks of our day become sacred acts of praise when performed with love and dedicated from the heart to our Creator.",
+    prayer: "Lord, I dedicate every task and moment of my day to Your glory. Be glorified in my simplicity. Amen."
+  },
+  {
+    id: 155,
+    title: "Gratitude Transforms Environments",
+    verse: "Let the message of Christ dwell among you richly... singing to God with gratitude in your hearts.",
+    reference: "Colossians 3:16",
+    category: "Gratitude",
+    meditation: "An attitude of gratitude spreads to those around us, dispelling grumbling and bringing heavenly atmosphere into homes and workplaces. Be a seed-planter of thankfulness.",
+    prayer: "Holy Spirit, fill my home and workplace with songs of gratitude and divine joy. Amen."
+  },
+
+  // WISDOM (156-165)
+  {
+    id: 156,
+    title: "The Beginning of Wisdom",
+    verse: "The fear of the Lord is the beginning of wisdom, and knowledge of the Holy One is understanding.",
+    reference: "Proverbs 9:10",
+    category: "Wisdom",
+    meditation: "True wisdom does not start in universities or human textbooks, but in reverent awe of God. Recognizing the Creator's holiness aligns our minds with eternal truth.",
+    prayer: "Lord God, teach me to honor and revere Your Word in every choice. Grant me wisdom from above. Amen."
+  },
+  {
+    id: 157,
+    title: "Asking God for Wisdom",
+    verse: "If any of you lacks wisdom, you should ask God, who gives generously to all without finding fault, and it will be given to you.",
+    reference: "James 1:5",
+    category: "Wisdom",
+    meditation: "God does not mock our ignorance; He delights to pour out abundant wisdom on those who ask humbly in faith. When unsure what to do, pray before acting.",
+    prayer: "Father of lights, I ask You for wisdom to navigate today's decisions. Guide my understanding with Your truth. Amen."
+  },
+  {
+    id: 158,
+    title: "Words of Life and Healing",
+    verse: "The words of the reckless pierce like swords, but the tongue of the wise brings healing.",
+    reference: "Proverbs 12:18",
+    category: "Wisdom",
+    meditation: "How we use our words reveals the depth of our wisdom. Rash words wound like blades, but wise speech brings healing, comfort, and hope to hearers.",
+    prayer: "Lord, guard my tongue and lips. Let my words be a source of life, healing, and restoration. Amen."
+  },
+  {
+    id: 159,
+    title: "Walking with the Wise",
+    verse: "Walk with the wise and become wise, for a companion of fools suffers harm.",
+    reference: "Proverbs 13:20",
+    category: "Wisdom",
+    meditation: "Our companions heavily influence our character and choices. Seek out those who honor God, love truth, and encourage your spiritual growth.",
+    prayer: "Heavenly Father, give me discernment to choose wise and godly friendships that draw me closer to You. Amen."
+  },
+  {
+    id: 160,
+    title: "The Gentleness of Wisdom",
+    verse: "But the wisdom that comes from heaven is first of all pure; then peace-loving, considerate, submissive, full of mercy.",
+    reference: "James 3:17",
+    category: "Wisdom",
+    meditation: "Heavenly wisdom is not arrogant or harsh. It is characterized by gentleness, purity, and treating people with mercy and constant moderation.",
+    prayer: "Lord Jesus, fill me with Your pure and humble wisdom. May I be gentle and merciful toward all. Amen."
+  },
+  {
+    id: 161,
+    title: "Numbering Our Days",
+    verse: "Teach us to number our days, that we may gain a heart of wisdom.",
+    reference: "Psalm 90:12",
+    category: "Wisdom",
+    meditation: "Time on earth is brief and precious. Real wisdom lies in prioritizing what is eternal: salvation, family love, communion with God, and investing in people.",
+    prayer: "Lord God, teach me to cherish each day as a gift and to invest my time in eternal matters. Amen."
+  },
+  {
+    id: 162,
+    title: "Guarding the Heart",
+    verse: "Above all else, guard your heart, for everything you do flows from it.",
+    reference: "Proverbs 4:23",
+    category: "Wisdom",
+    meditation: "The heart is the wellspring of choices and emotions. Protecting it from bitterness, resentment, and moral decay is the smartest step to preserve spiritual life.",
+    prayer: "Beloved Father, guard my heart against seeds of evil and bitterness. Keep my inner wellsprings clean. Amen."
+  },
+  {
+    id: 163,
+    title: "The Wise Man Builds on the Rock",
+    verse: "Therefore everyone who hears these words of mine and puts them into practice is like a wise man.",
+    reference: "Matthew 7:24",
+    category: "Wisdom",
+    meditation: "Knowing Bible theory without practicing it yields no wisdom. The wise person hears Jesus' voice and immediately puts it into practice in home and work life.",
+    prayer: "Lord Jesus, grant me the grace to be a wise doer of Your Word, built firmly upon the Rock. Amen."
+  },
+  {
+    id: 164,
+    title: "A Gentle Answer",
+    verse: "A gentle answer turns away wrath, but a harsh word stirs up anger.",
+    reference: "Proverbs 15:1",
+    category: "Wisdom",
+    meditation: "Extinguishing an argument requires serene wisdom. A gentle, self-controlled response defuses conflict and preserves peace in relationships.",
+    prayer: "Lord, give me self-control and serenity in speech. Let my gentle answer be an instrument of peace. Amen."
+  },
+  {
+    id: 165,
+    title: "Wise Counsel",
+    verse: "Plans fail for lack of counsel, but with many advisers they succeed.",
+    reference: "Proverbs 15:22",
+    category: "Wisdom",
+    meditation: "Self-sufficiency and pride produce costly errors. The wise acknowledge they need learning and seek prudent advice from godly mentors before big decisions.",
+    prayer: "Heavenly Father, deliver me from thinking I know everything. Teach me to listen to wise counsel. Amen."
+  },
+
+  // ANXIETY (166-175)
+  {
+    id: 166,
+    title: "Casting All Your Anxiety on Him",
+    verse: "Cast all your anxiety on him because he cares for you.",
+    reference: "1 Peter 5:7",
+    category: "Anxiety",
+    meditation: "Anxiety rises when we attempt to carry burdens never meant for us. Hand your tomorrows over into God's hands, for He cares for you with boundless love.",
+    prayer: "Beloved Father, I place all my anxieties and fears of the future into Your hands. I rest in Your care. Amen."
+  },
+  {
+    id: 167,
+    title: "Do Not Be Anxious",
+    verse: "Do not be anxious about anything, but in every situation, by prayer and petition, with thanksgiving, present your requests to God.",
+    reference: "Philippians 4:6",
+    category: "Anxiety",
+    meditation: "God's remedy for anxiety is trusting prayer paired with gratitude. Whenever dread creeps in, transform that thought into a faith petition to God.",
+    prayer: "Lord, I trade my worries for prayers of faith. I commit my causes to You and receive Your heavenly peace. Amen."
+  },
+  {
+    id: 168,
+    title: "Today Has Enough Trouble of Its Own",
+    verse: "Therefore do not worry about tomorrow, for tomorrow will worry about itself. Each day has enough trouble of its own.",
+    reference: "Matthew 6:34",
+    category: "Anxiety",
+    meditation: "Anticipating future pain drains present energy. God gives grace needed for today. Live one day at a time under His daily provision.",
+    prayer: "Heavenly Father, help me live today with gratitude and trust, without burning out over tomorrow's uncertainties. Amen."
+  },
+  {
+    id: 169,
+    title: "Look at the Birds of the Air",
+    verse: "Look at the birds of the air... your heavenly Father feeds them. Are you not much more valuable than they?",
+    reference: "Matthew 6:26",
+    category: "Anxiety",
+    meditation: "If the Creator cares for tiny birds that neither sow nor reap, how much more will He care for you, His beloved child bought with Jesus' precious blood!",
+    prayer: "Lord God, thank You for Your immense love and care. I know I hold priceless value to You and will not be abandoned. Amen."
+  },
+  {
+    id: 170,
+    title: "Night Terror Dispelled",
+    verse: "You will not fear the terror of night, nor the arrow that flies by day.",
+    reference: "Psalm 91:5",
+    category: "Anxiety",
+    meditation: "Anxiety attacks often intensify in the quiet night. Meditate on the truth of Psalm 91 over your mind: you are sheltered under the Almighty's care and kept safe from terror.",
+    prayer: "God my refuge, I entrust my mind to Your protection day and night. Drive away every fear in Jesus' name. Amen."
+  },
+  {
+    id: 171,
+    title: "Unloading the Burden",
+    verse: "'Come to me, all you who are weary and burdened, and I will give you rest.'",
+    reference: "Matthew 11:28",
+    category: "Anxiety",
+    meditation: "Jesus extends a personal invitation to anyone overwhelmed by life's demands. Coming to Him means trading unbearable weight for His light and easy yoke.",
+    prayer: "Beloved Jesus, I bring my tired soul to You. I receive Your relief, peace, and sweet rest. Amen."
+  },
+  {
+    id: 172,
+    title: "Amidst a Multitude of Anxieties",
+    verse: "When anxiety was great within me, your consolation brought me joy.",
+    reference: "Psalm 94:19",
+    category: "Anxiety",
+    meditation: "When the mind turns into a whirlwind of racing thoughts, Scripture's consolations come like a gentle breeze, bringing order and refreshment to the spirit.",
+    prayer: "Lord, in the middle of chaotic thoughts trying to confuse me, let Your Spirit bring comfort and order. Amen."
+  },
+  {
+    id: 173,
+    title: "Joy That Heals the Heart",
+    verse: "Anxiety weighs down the heart, but a kind word cheers it up.",
+    reference: "Proverbs 12:25",
+    category: "Anxiety",
+    meditation: "Anxiety is a heavy burden dampening the soul, but a word of faith, hope, and encouragement has power to lift spirits and restore joy in living.",
+    prayer: "Lord, fill me with Your good Word today. Use me to bring life and joy to those who feel cast down. Amen."
+  },
+  {
+    id: 174,
+    title: "Steadfast and Calm",
+    verse: "They will have no fear of bad news; their hearts are steadfast, trusting in the Lord.",
+    reference: "Psalm 112:7",
+    category: "Anxiety",
+    meditation: "A believer anchored in God does not panic over bad reports. They know that regardless of news, God remains on the throne reigning in wisdom.",
+    prayer: "Heavenly Father, anchor my heart in You. May no rumor or bad report shake my trust in Your sovereignty. Amen."
+  },
+  {
+    id: 175,
+    title: "God's Strong Arm",
+    verse: "So do not fear, for I am with you; do not be dismayed, for I am your God. I will strengthen you and help you; I will uphold you with my righteous right hand.",
+    reference: "Isaiah 41:10",
+    category: "Anxiety",
+    meditation: "In this promise God offers five guarantees: He is with us, He is our God, He strengthens us, He helps us, and He holds us up with His righteous right hand. You do not need to fear!",
+    prayer: "Lord God, I receive this promise by faith. I know You are with me and Your victorious right hand holds me up in all things. Amen."
+  },
+
+  // HOPE (176-185)
+  {
+    id: 176,
+    title: "Anchor for the Soul",
+    verse: "We have this hope as an anchor for the soul, firm and secure.",
+    reference: "Hebrews 6:19",
+    category: "Hope",
+    meditation: "Christian hope is not mere wishful thinking, but a spiritual anchor attached to God's unshakable presence. When life's waves toss your boat, the anchor holds you safe.",
+    prayer: "Lord Jesus, my hope is anchored in Your eternal faithfulness. Let my soul remain firm and secure in You. Amen."
+  },
+  {
+    id: 177,
+    title: "Renewing Hope",
+    verse: "Yet this I call to mind and therefore I have hope.",
+    reference: "Lamentations 3:21",
+    category: "Hope",
+    meditation: "Jeremiah was surrounded by ruins, yet intentionally chose to focus his mind on God's mercy. Bring past victories to mind and feed your hope in the Lord.",
+    prayer: "Merciful Father, I choose to recall Your faithful mercies renewed every morning. My hope is in You. Amen."
+  },
+  {
+    id: 178,
+    title: "Mercy Renewed Every Morning",
+    verse: "Because of the Lord's great love we are not consumed... they are new every morning; great is your faithfulness.",
+    reference: "Lamentations 3:22-23",
+    category: "Hope",
+    meditation: "With every dawn, God supplies a brand new supply of compassion and grace. Yesterday is gone with its mistakes; today is a new start with God.",
+    prayer: "Faithful God, thank You for Your mercies renewed this new morning. I receive Your grace for a fresh start with hope. Amen."
+  },
+  {
+    id: 179,
+    title: "The God of All Hope",
+    verse: "May the God of hope fill you with all joy and peace as you trust in him, so that you may overflow with hope by the power of the Holy Spirit.",
+    reference: "Romans 15:13",
+    category: "Hope",
+    meditation: "God is the source of hope. When filled with His Spirit, hope doesn't just reside in us, but overflows to comfort and encourage others around us.",
+    prayer: "God of hope, fill me with all joy and peace in believing. Let Your Spirit cause hope to overflow in my life. Amen."
+  },
+  {
+    id: 180,
+    title: "Hope That Does Not Disappoint",
+    verse: "And hope does not put us to shame, because God's love has been poured out into our hearts through the Holy Spirit.",
+    reference: "Romans 5:5",
+    category: "Hope",
+    meditation: "Hope in the Lord never ends in embarrassment or disappointment. Fulfillment of divine promises will arrive in due time, surpassing human expectations.",
+    prayer: "Lord, I trust that hope in You will never disappoint me. Pour Your love into my heart today. Amen."
+  },
+  {
+    id: 181,
+    title: "Light in the Darkness",
+    verse: "The people walking in darkness have seen a great light; on those living in the land of deep darkness a light has dawned.",
+    reference: "Isaiah 9:2",
+    category: "Hope",
+    meditation: "However dense darkness appears, Christ's light is infinitely stronger. Jesus' presence brings the dawn of hope to the darkest situations.",
+    prayer: "Jesus, Light of the World, shine over every dark place in my life. Bring the dawn of Your victory. Amen."
+  },
+  {
+    id: 182,
+    title: "Waiting More Than Watchmen for the Morning",
+    verse: "I wait for the Lord more than watchmen wait for the morning.",
+    reference: "Psalm 130:6",
+    category: "Hope",
+    meditation: "A night watchman knows with certainty that morning will come. Likewise, we can wait on God's move with unshakable certainty that His light will dawn for us.",
+    prayer: "Lord, my soul waits eagerly and trustingly for Your move. I know Your light will shine on my path. Amen."
+  },
+  {
+    id: 183,
+    title: "Future Glory",
+    verse: "I consider that our present sufferings are not worth comparing with the glory that will be revealed in us.",
+    reference: "Romans 8:18",
+    category: "Hope",
+    meditation: "All present pains and trials are light and temporary compared with the eternal weight of glory and joy God has prepared for His redeemed.",
+    prayer: "Eternal Father, help me keep my eyes fixed on my heavenly destination. Let future glory empower me over today's trials. Amen."
+  },
+  {
+    id: 184,
+    title: "Birthed Into a Living Hope",
+    verse: "He has given us new birth into a living hope through the resurrection of Jesus Christ from the dead.",
+    reference: "1 Peter 1:3",
+    category: "Hope",
+    meditation: "Christ's resurrection guarantees that death and defeat do not have the final say. In Jesus we have a living hope overcoming impossible graves.",
+    prayer: "Risen Jesus, I praise You because You are alive and active! Your victory gives me a living hope for every day. Amen."
+  },
+  {
+    id: 185,
+    title: "Rejoicing in Hope",
+    verse: "Be joyful in hope, patient in affliction, faithful in prayer.",
+    reference: "Romans 12:12",
+    category: "Hope",
+    meditation: "This verse sums up the victorious believer's stance: joy because of future hope, patience during current trials, and constant perseverance in prayer.",
+    prayer: "Lord, grant me joy in hope, patience in trials, and a life of fervent, steady prayer. Amen."
+  },
+
+  // PRAYER (186-195)
+  {
+    id: 186,
+    title: "The Power of a Righteous Person's Prayer",
+    verse: "The prayer of a righteous person is powerful and effective.",
+    reference: "James 5:16",
+    category: "Prayer",
+    meditation: "Never underestimate the power of sincere prayer offered by a heart aligned with God. Faith-filled prayer moves Almighty hands and releases blessings.",
+    prayer: "Heavenly Father, teach me to pray with passion and alignment to Your will. Let my prayers bear powerful fruit. Amen."
+  },
+  {
+    id: 187,
+    title: "Call to Me and I Will Answer",
+    verse: "'Call to me and I will answer you and tell you great and unsearchable things you do not know.'",
+    reference: "Jeremiah 33:3",
+    category: "Prayer",
+    meditation: "God holds deep revelations to share with those who seek Him wholeheartedly. Calling out in prayer is our invitation to access divine treasures of wisdom.",
+    prayer: "Lord God, I call out to You today. Reveal Your will and show me the great, unsearchable paths You prepared. Amen."
+  },
+  {
+    id: 188,
+    title: "Seek the Lord While He May Be Found",
+    verse: "Seek the Lord while he may be found; call on him while he is near.",
+    reference: "Isaiah 55:6",
+    category: "Prayer",
+    meditation: "The time to seek God is today. Take advantage of grace to draw close to the Father in prayer, for He is always near to those who call in truth.",
+    prayer: "Lord, I seek Your face now. I want to live in constant communion with You, making good use of Your time of grace. Amen."
+  },
+  {
+    id: 189,
+    title: "Ask, Seek, and Knock",
+    verse: "'Ask and it will be given to you; seek and you will find; knock and the door will be opened to you.'",
+    reference: "Matthew 7:7",
+    category: "Prayer",
+    meditation: "Jesus emphasized prayer persistence through three active verbs: ask, seek, knock. Loving persistence demonstrates the depth of our faith in the Father.",
+    prayer: "Beloved Father, I keep asking, seeking, and knocking at Your door. I trust Your goodness to answer in perfect timing. Amen."
+  },
+  {
+    id: 190,
+    title: "Pray Without Ceasing",
+    verse: "Pray continually.",
+    reference: "1 Thessalonians 5:17",
+    category: "Prayer",
+    meditation: "Praying continually doesn't mean kneeling all day, but cultivating an ongoing inner conversation with God amidst daily tasks, decisions, and thoughts.",
+    prayer: "Lord, make my mind a continual altar of prayer and communion with You throughout my day. Amen."
+  },
+  {
+    id: 191,
+    title: "The Holy Spirit's Intercession",
+    verse: "In the same way, the Spirit helps us in our weakness. We do not know what we ought to pray for, but the Spirit himself intercedes for us.",
+    reference: "Romans 8:26",
+    category: "Prayer",
+    meditation: "In deep moments of pain when words fail, the Holy Spirit takes up our cause and translates wordless groans into perfect prayer before the Father.",
+    prayer: "Holy Spirit of God, thank You for interceding for me when words fail my lips. Guide my prayers. Amen."
+  },
+  {
+    id: 192,
+    title: "Entering the Secret Room",
+    verse: "'But when you pray, go into your room, close the door and pray to your Father, who is unseen. Then your Father, who sees what is done in secret, will reward you.'",
+    reference: "Matthew 6:6",
+    category: "Prayer",
+    meditation: "The secret place of prayer is where the soul stands unmasked before the Father. In intimacy with God we receive authority, peace, and public fruitfulness.",
+    prayer: "Heavenly Father, I love being in the secret place with You. May my quiet time at Your altar be my top priority. Amen."
+  },
+  {
+    id: 193,
+    title: "Praying in the Spirit",
+    verse: "And pray in the Spirit on all occasions with all kinds of prayers and requests.",
+    reference: "Ephesians 6:18",
+    category: "Prayer",
+    meditation: "Praying in the Spirit means being guided by the Holy Spirit on what and how to pray, rather than reciting mechanical words. It is living, passionate prayer.",
+    prayer: "Holy Spirit, inspire my prayers and align my requests with the desires of God's Kingdom. Amen."
+  },
+  {
+    id: 194,
+    title: "Praying with Thanksgiving",
+    verse: "Devote yourselves to prayer, being watchful and thankful.",
+    reference: "Colossians 4:2",
+    category: "Prayer",
+    meditation: "A balanced prayer life joins requests with celebration and thanks for blessings already received. Thanking God in prayer strengthens assurance.",
+    prayer: "Lord God, I devote myself to prayer with a heart full of thanksgiving for all You have done and will do. Amen."
+  },
+  {
+    id: 195,
+    title: "The Throne of Grace",
+    verse: "Let us then approach God's throne of grace with confidence, so that we may receive mercy and find grace to help us in our time of need.",
+    reference: "Hebrews 4:16",
+    category: "Prayer",
+    meditation: "We do not approach God as frightened beggars, but as beloved children invited to sit before the Throne of Grace to receive mercy and timely help.",
+    prayer: "Beloved Father, I draw near to Your throne of grace with boldness and faith in Jesus. Thank You for Your loving welcome. Amen."
+  },
+
+  // PURPOSE AND PROTECTION (196-205)
+  {
+    id: 196,
+    title: "Created for Good Works",
+    verse: "For we are God's handiwork, created in Christ Jesus to do good works, which God prepared in advance for us to do.",
+    reference: "Ephesians 2:10",
+    category: "Purpose",
+    meditation: "You are God's masterpiece, designed in love and endowed with talents to fulfill good works prepared from eternity. Walk in your divine purpose with joy.",
+    prayer: "Lord my Creator, thank You for designing me with a beautiful purpose. Use my talents to bless lives and glorify Your name. Amen."
+  },
+  {
+    id: 197,
+    title: "Called According to His Purpose",
+    verse: "And we know that in all things God works for the good of those who love him, who have been called according to his purpose.",
+    reference: "Romans 8:28",
+    category: "Purpose",
+    meditation: "Even past mistakes, detours, and pain are woven by God's wisdom to produce your ultimate good and fulfill His eternal purpose in your life.",
+    prayer: "Sovereign God, I trust that You use every season of my life for my good and Your eternal purpose. Amen."
+  },
+  {
+    id: 198,
+    title: "Salt and Light of the World",
+    verse: "'You are the salt of the earth... You are the light of the world. A town built on a hill cannot be hidden.'",
+    reference: "Matthew 5:13-14",
+    category: "Purpose",
+    meditation: "Your daily purpose wherever you are is to add flavor with Christ's love and shine light into darkness with Gospel integrity. Be light in your relationships.",
+    prayer: "Beloved Jesus, make me salt that preserves good and light that brightens lives around me today. Amen."
+  },
+  {
+    id: 199,
+    title: "Good, Pleasing, and Perfect Will",
+    verse: "Then you will be able to test and approve what God's will is—his good, pleasing and perfect will.",
+    reference: "Romans 12:2",
+    category: "Purpose",
+    meditation: "When we renew our minds through Scripture and reject the world's mold, we discover by experience that God's plans are far better than ours.",
+    prayer: "Heavenly Father, I yield myself completely to Your good, pleasing, and perfect will for my life. Amen."
+  },
+  {
+    id: 200,
+    title: "Protective Angels Around You",
+    verse: "For he will command his angels concerning you to guard you in all your ways.",
+    reference: "Psalm 91:11",
+    category: "Protection",
+    meditation: "Invisible heavenly armies are assigned by God to guard His children on travels, streets, and daily tasks. Walk in peace knowing divine escort surrounds you.",
+    prayer: "Lord Almighty, thank You for sending Your angels to guard me and my family in all our ways. Amen."
+  },
+  {
+    id: 201,
+    title: "The Shelter of the Most High",
+    verse: "Whoever dwells in the shelter of the Most High will rest in the shadow of the Almighty.",
+    reference: "Psalm 91:1",
+    category: "Protection",
+    meditation: "The shelter of the Most High is God's presence cultivated in prayer and obedience. Resting under the Almighty's shadow is the greatest security.",
+    prayer: "Omnipotent God, I choose to dwell in Your shelter and rest secure beneath Your protective shadow. Amen."
+  },
+  {
+    id: 202,
+    title: "Guarding Your Coming and Going",
+    verse: "The Lord will watch over your coming and going both now and forevermore.",
+    reference: "Psalm 121:8",
+    category: "Protection",
+    meditation: "Leaving home in the morning or returning at night, God's blessing accompanies you. He guards your footsteps in traffic, work, and family life.",
+    prayer: "Lord my Guardian, bless my going out and coming in today. Keep my steps safe from all evil. Amen."
+  },
+  {
+    id: 203,
+    title: "The Unsleeping Guardian",
+    verse: "Indeed, he who watches over Israel will neither slumber nor sleep.",
+    reference: "Psalm 121:4",
+    category: "Protection",
+    meditation: "Human guards grow weary and sleep, but the Guardian of your soul never slumbers. God watches over you 24/7 with unwavering love and attention.",
+    prayer: "Lord God of Israel, I praise You because You never sleep and constantly watch over my life and loved ones. Amen."
+  },
+  {
+    id: 204,
+    title: "The Battle Belongs to the Lord",
+    verse: "From the Lord comes deliverance. May your blessing be on your people.",
+    reference: "Psalm 3:8",
+    category: "Protection",
+    meditation: "Facing opposition or misunderstanding, remember that salvation and victory belong to God. He defends His servants and honors those who trust Him.",
+    prayer: "Lord my Deliverer, I trust that my victory comes from You. Pour Your blessing over me and my home. Amen."
+  },
+  {
+    id: 205,
+    title: "The Faithful Strong Tower",
+    verse: "The name of the Lord is a fortified tower; the righteous run to it and are safe.",
+    reference: "Proverbs 18:10",
+    category: "Protection",
+    meditation: "Ancient strong towers offered absolute safety during invasion. The Name of Jesus is our strong tower: run to Him in prayer and find complete safety.",
+    prayer: "Lord Jesus, Name above every name, You are my strong tower. I run to You and find refuge and eternal peace. Amen."
+  },
+  ...devotionalsExtraEn1,
+  ...devotionalsExtraEn2,
+  ...devotionalsExtraEn3
 ];

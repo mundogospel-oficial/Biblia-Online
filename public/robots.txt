@@ -118,5 +118,5 @@ User-agent: *
 Allow: /
 
 # Sitemaps and Structured LLM Documents
-Sitemap: https://online-biblia.vercel.app/sitemap.xml
+Sitemap: https://biblia-online-app.vercel.app/sitemap.xml
 Sitemap: https://ais-pre-6l6a4lokvoyyiqlu26cadl-511815758067.us-east1.run.app/sitemap.xml

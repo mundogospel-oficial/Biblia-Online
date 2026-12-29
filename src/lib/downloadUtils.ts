@@ -86,10 +86,6 @@ export const downloadBibleImage = async (dataUrl: string, fileNamePrefix: string
             files: [file],
             title: "Salvar Imagem",
           });
-          toast({ 
-            title: "Imagem salva com sucesso",
-            description: "Você pode salvá-la em Fotos ou Arquivos."
-          });
           return;
         }
       } catch (shareErr: any) {
@@ -127,11 +123,6 @@ export const downloadBibleImage = async (dataUrl: string, fileNamePrefix: string
         URL.revokeObjectURL(downloadUrl);
       }
     }, 2000);
-    
-    toast({ 
-      title: "Download iniciado",
-      description: `Arquivo: ${fileName}`
-    });
   } catch (error) {
     console.error("Download error:", error);
     toast({ 
@@ -207,7 +198,6 @@ export const shareBibleImage = async (dataUrl: string, fileNamePrefix: string = 
               title: "Bíblia Online",
               text: "Veja esta imagem da Bíblia Online!",
             });
-            toast({ title: "Compartilhado com sucesso" });
             return;
           } catch (shareErr: any) {
             console.warn("navigator.share failed or was canceled:", shareErr);
@@ -248,7 +238,6 @@ export const shareBibleImage = async (dataUrl: string, fileNamePrefix: string = 
           text: "Veja esta imagem!",
           url: dataUrl,
         });
-        toast({ title: "Link compartilhado com sucesso" });
         return;
       } catch (urlShareErr: any) {
         if (urlShareErr?.name === 'AbortError' || urlShareErr?.name === 'CanceledError') {
@@ -265,8 +254,9 @@ export const shareBibleImage = async (dataUrl: string, fileNamePrefix: string = 
       await downloadBibleImage(dataUrl, fileNamePrefix);
     } catch {
       toast({
-        title: "Download iniciado",
-        description: "A imagem foi enviada para salvamento.",
+        title: "Erro ao baixar",
+        description: "Houve um problema de permissão ou formato no dispositivo.",
+        variant: "destructive",
       });
     }
   }
@@ -281,7 +271,6 @@ export const shareBibleText = async (text: string, title: string = "Bíblia Onli
           title: title,
           text: text,
         });
-        toast({ title: "Compartilhado com sucesso" });
         return;
       } catch (shareErr: any) {
         if (shareErr?.name === 'AbortError' || shareErr?.name === 'CanceledError' || shareErr?.message?.includes('cancel')) {

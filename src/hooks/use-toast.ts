@@ -136,6 +136,20 @@ function dispatch(action: Action) {
   });
 }
 
+// Quando o Modo Foco é ativado, dispensa imediatamente qualquer toast não-essencial já visível na tela
+if (typeof window !== "undefined") {
+  window.addEventListener("bible-focus-mode-change", () => {
+    if (isFocusModeActive()) {
+      memoryState.toasts.forEach((t) => {
+        const isImportant = t.important === true || t.variant === "destructive";
+        if (!isImportant) {
+          dispatch({ type: "DISMISS_TOAST", toastId: t.id });
+        }
+      });
+    }
+  });
+}
+
 type Toast = Omit<ToasterToast, "id">;
 
 function cleanToastText(text?: React.ReactNode, isEn: boolean = false): React.ReactNode {
@@ -144,25 +158,54 @@ function cleanToastText(text?: React.ReactNode, isEn: boolean = false): React.Re
   let str = text.trim();
   const lowered = str.toLowerCase();
 
+  // Sanitiza menções diretas a termos de infraestrutura interna (ex: Supabase, Firebase, Postgres, PGRST, etc.)
+  if (lowered.includes("supabase") || lowered.includes("firebase") || lowered.includes("postgres") || lowered.includes("pgrst")) {
+    str = str.replace(/\s*no supabase\s*/gi, " ")
+             .replace(/\s*do supabase\s*/gi, " ")
+             .replace(/\s*no firebase\s*/gi, " ")
+             .replace(/\s*do firebase\s*/gi, " ")
+             .replace(/\s*supabase\s*/gi, " ")
+             .replace(/\s*firebase\s*/gi, " ")
+             .replace(/\s*pgrst\w*/gi, " ")
+             .replace(/\s+/g, " ")
+             .trim();
+    if (!str || str.length < 3) {
+      return isEn ? "Operation completed successfully." : "Operação concluída com sucesso.";
+    }
+  }
+
+  // Se contiver códigos de erro técnicos, números de erro, chaves, modelos ou status HTTP 4xx/5xx
   if (
-    lowered.includes("401") ||
-    lowered.includes("403") ||
-    lowered.includes("500") ||
+    /\b[4-5]\d{2}\b/.test(str) ||
+    /code:\s*\d+/i.test(str) ||
     lowered.includes("key_error") ||
     lowered.includes("openrouter") ||
+    lowered.includes("groq") ||
     lowered.includes("gemini") ||
+    lowered.includes("google ai") ||
+    lowered.includes("openai") ||
+    lowered.includes("llama") ||
+    lowered.includes("qwen") ||
+    lowered.includes("gemma") ||
+    lowered.includes("deepseek") ||
+    lowered.includes("nemotron") ||
     lowered.includes("api_key") ||
+    lowered.includes("apikey") ||
+    lowered.includes("api key") ||
     lowered.includes("status code") ||
+    lowered.includes("status http") ||
     lowered.includes("unauthorized") ||
     lowered.includes("failed to fetch") ||
     lowered.includes("jwt") ||
     lowered.includes("bad request") ||
+    lowered.includes("bad gateway") ||
+    lowered.includes("service unavailable") ||
     lowered.includes("internal server error")
   ) {
     if (lowered.includes("401") || lowered.includes("unauthorized") || lowered.includes("jwt")) {
       return isEn ? "Session expired. Please sign in again." : "Sessão expirada. Entre novamente.";
     }
-    return isEn ? "Please try again later." : "Tente novamente mais tarde.";
+    return isEn ? "Error, please try again later." : "Erro, tente novamente mais tarde";
   }
 
   str = str.replace(/^(erro|error|key_error|exception):\s*/i, "");
@@ -189,12 +232,26 @@ function toast({ ...props }: Toast) {
 
   let title = props.title;
   let description = props.description;
+  const genericMsg = isEn ? "Error, please try again later." : "Erro, tente novamente mais tarde";
+
+  const hasTechnicalAITerms = (val: string) => {
+    const l = val.toLowerCase();
+    return (
+      /\b[4-5]\d{2}\b/.test(val) ||
+      l.includes("key_error") ||
+      l.includes("openrouter") ||
+      l.includes("groq") ||
+      l.includes("gemini") ||
+      l.includes("api_key") ||
+      l.includes("apikey") ||
+      l.includes("status http")
+    );
+  };
 
   if (typeof title === "string") {
-    const titleLower = title.toLowerCase();
-    if (titleLower.includes("401") || titleLower.includes("key_error") || titleLower.includes("erro: 401")) {
-      title = isEn ? "AI Error" : "Erro na IA";
-      description = isEn ? "Please try again later." : "Tente novamente mais tarde.";
+    if (hasTechnicalAITerms(title)) {
+      title = genericMsg;
+      description = undefined;
     } else {
       title = cleanToastText(title, isEn);
       if (isEn && typeof title === "string") {
@@ -203,11 +260,10 @@ function toast({ ...props }: Toast) {
     }
   }
 
-  if (typeof description === "string" && title !== "Erro na IA" && title !== "AI Error") {
-    const descLower = description.toLowerCase();
-    if (descLower.includes("401") || descLower.includes("key_error") || descLower.includes("openrouter") || descLower.includes("gemini")) {
-      title = isEn ? "AI Error" : "Erro na IA";
-      description = isEn ? "Please try again later." : "Tente novamente mais tarde.";
+  if (typeof description === "string" && title !== genericMsg) {
+    if (hasTechnicalAITerms(description)) {
+      title = genericMsg;
+      description = undefined;
     } else {
       description = cleanToastText(description, isEn);
       if (isEn && typeof description === "string") {

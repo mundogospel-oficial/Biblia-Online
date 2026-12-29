@@ -903,6 +903,690 @@ export const SEMANTIC_CONCEPTS: SemanticConcept[] = [
         contextReason: "O simples e poderoso passo de confissão e fé que sela o destino eterno."
       }
     ]
+  },
+  {
+    id: "esperanca-futuro",
+    name: "Esperança e Promessas de Deus",
+    emoji: "🌅",
+    badge: "Futuro e Promessa",
+    description: "Versículos sobre o futuro abençoado, planos de paz e a esperança inabalável nas promessas do Senhor.",
+    triggers: [
+      "esperanca", "esperancas", "futuro", "promessa", "promessas", "sonhos",
+      "visão de futuro", "projeto", "esperar em deus", "plano de deus", "horizonte"
+    ],
+    synonyms: ["pensamentos de paz", "ancora da alma", "heranca", "novo amanhecer", "fiel e o que prometeu"],
+    curatedVerses: [
+      {
+        reference: "Jeremias 29:11",
+        book_name: "Jeremias",
+        chapter: 29,
+        verse: 11,
+        text: "Porque eu bem sei os pensamentos que tenho a vosso respeito, diz o Senhor; pensamentos de paz, e não de mal, para vos dar o fim que esperais.",
+        contextReason: "Deus tem planos de paz e um futuro cheio de esperança desenhado para você."
+      },
+      {
+        reference: "Romanos 15:13",
+        book_name: "Romanos",
+        chapter: 15,
+        verse: 13,
+        text: "Ora o Deus de esperança vos encha de todo o gozo e paz em crença, para que abundeis em esperança pela virtude do Espírito Santo.",
+        contextReason: "O Espírito Santo enche nosso coração de paz e renova nossa esperança diária."
+      },
+      {
+        reference: "Hebreus 10:23",
+        book_name: "Hebreus",
+        chapter: 10,
+        verse: 23,
+        text: "Retenhamos firmes a confissão da nossa esperança; porque fiel é o que prometeu.",
+        contextReason: "Podemos confiar no amanhã porque Aquele que fez as promessas é 100% fiel."
+      }
+    ]
+  },
+  {
+    id: "trabalho-profissao",
+    name: "Trabalho, Profissão e Época de Semeadura",
+    emoji: "💼",
+    badge: "Trabalho e Excelência",
+    description: "Versículos sobre dedicação, ética profissional, prosperidade no trabalho e colheita abençoada.",
+    triggers: [
+      "trabalho", "trabalhar", "emprego", "profissao", "carreira", "negocios",
+      "empresa", "semeadura", "colheita", "esforco", "dedicacao no trabalho"
+    ],
+    synonyms: ["como ao senhor", "excelencia", "fruto do trabalho", "trabalhador", "honestidade"],
+    curatedVerses: [
+      {
+        reference: "Colossenses 3:23-24",
+        book_name: "Colossenses",
+        chapter: 3,
+        verse: 23,
+        text: "E, tudo quanto fizerdes, fazei-o de todo o coração, como ao Senhor, e não aos homens, sabendo que recebereis do Senhor o galardão da herança.",
+        contextReason: "Realizar o trabalho diário como uma oferta e serviço direto a Deus traz recompensa."
+      },
+      {
+        reference: "Provérbios 14:23",
+        book_name: "Provérbios",
+        chapter: 14,
+        verse: 23,
+        text: "Em todo trabalho há proveito, mas ficar só no falar leva à pobreza.",
+        contextReason: "A dedicação diligente e a ação prática geram frutos e prosperidade."
+      }
+    ]
+  },
+  {
+    id: "paz-descanso",
+    name: "Paz Interior e Descanso da Alma",
+    emoji: "🍃",
+    badge: "Sossego e Paz",
+    description: "Versículos para acalmar a tempestade interior, encontrar serenidade e descansar em Deus.",
+    triggers: [
+      "paz interior", "descanso", "sossego", "calma", "tranquilidade",
+      "descanse em deus", "aquietar a alma", "refrigério", "dormir em paz"
+    ],
+    synonyms: ["aquietai-vos", "aquietar", "aguas tranquilas", "pastos verdes", "dormir em seguranca"],
+    curatedVerses: [
+      {
+        reference: "Salmos 4:8",
+        book_name: "Salmos",
+        chapter: 4,
+        verse: 8,
+        text: "Em paz também me deitarei e dormirei, porque só tu, Senhor, me fazes habitar em segurança.",
+        contextReason: "A certeza da proteção divina concede um sono tranquilo e reparador."
+      },
+      {
+        reference: "Salmos 46:10",
+        book_name: "Salmos",
+        chapter: 46,
+        verse: 10,
+        text: "Aquietai-vos, e sabei que eu sou Deus; serei exaltado entre os gentios; serei exaltado na terra.",
+        contextReason: "Cessar a agitação e reconhecer o domínio supremo de Deus traz paz."
+      }
+    ]
+  },
+  {
+    id: "paternidade-maternidade",
+    name: "Maternidade, Paternidade e Filhos",
+    emoji: "👶",
+    badge: "Família e Criação",
+    description: "Versículos de bênção sobre a missão de ser pai, mãe e educar a nova geração no amor de Deus.",
+    triggers: [
+      "maternidade", "paternidade", "criar filhos", "mãe", "pai", "bebe",
+      "educacao dos filhos", "instruir o menino", "protecao dos filhos"
+    ],
+    synonyms: ["geracao eleita", "fruto do ventre", "heranca do senhor", "cuidado maternal"],
+    curatedVerses: [
+      {
+        reference: "Provérbios 22:6",
+        book_name: "Provérbios",
+        chapter: 22,
+        verse: 6,
+        text: "Instrui o menino no caminho em que deve andar, e até quando envelhecer não se desviará dele.",
+        contextReason: "O ensino dos caminhos de Deus na infância permanece para sempre na vida do filho."
+      },
+      {
+        reference: "Salmos 128:3",
+        book_name: "Salmos",
+        chapter: 128,
+        verse: 3,
+        text: "A tua mulher será como a videira frutífera aos lados da tua casa; os teus filhos como plantas de oliveira ao redor da tua mesa.",
+        contextReason: "A bênção da frutificação e da união dos filhos ao redor da mesa familiar."
+      }
+    ]
+  },
+  {
+    id: "humildade-orgulho",
+    name: "Humildade, Mansidão e Quebrantamento",
+    emoji: "🌾",
+    badge: "Humildade e Coração Puro",
+    description: "Versículos sobre o valor de um coração humilde diante de Deus e a vitória sobre a soberba.",
+    triggers: [
+      "humildade", "humilde", "orgulho", "soberba", "vaidade", "quebrantamento",
+      "mansidao", "coracao humilde", "arrogancia", "ser simples"
+    ],
+    synonyms: ["exalta os humildes", "resistira aos soberbos", "manso de coracao", "pobres de espirito"],
+    curatedVerses: [
+      {
+        reference: "Tiago 4:6",
+        book_name: "Tiago",
+        chapter: 4,
+        verse: 6,
+        text: "Deus resiste aos soberbos, dá, porém, graça aos humildes.",
+        contextReason: "A humildade atrai a graça e a atenção amorosa de Deus."
+      },
+      {
+        reference: "Mateus 11:29",
+        book_name: "Mateus",
+        chapter: 11,
+        verse: 29,
+        text: "Tomai sobre vós o meu jugo, e aprendei de mim, que sou manso e humilde de coração; e encontrareis descanso para as vossas almas.",
+        contextReason: "Seguir o exemplo de mansidão de Jesus renova o espírito."
+      }
+    ]
+  },
+  {
+    id: "juventude-proposito",
+    name: "Juventude, Vigor e Propósito",
+    emoji: "🔥",
+    badge: "Juventude e Força",
+    description: "Versículos direcionados aos jovens para viverem com entusiasmo, pureza e foco no Reino.",
+    triggers: [
+      "jovem", "jovens", "juventude", "adolescente", "moço", "mocidade",
+      "vigor da juventude", "escolhas da juventude", "força jovem"
+    ],
+    synonyms: ["vencestes o maligno", "lembra do teu criador", "exemplo dos fieis"],
+    curatedVerses: [
+      {
+        reference: "1 Timóteo 4:12",
+        book_name: "1 Timóteo",
+        chapter: 4,
+        verse: 12,
+        text: "Ninguém despreze a tua mocidade; mas sê o exemplo dos fiéis, na palavra, no trato, no amor, no espírito, na fé, na pureza.",
+        contextReason: "O jovem é chamado a ser modelo de fé, pureza e amor na sociedade."
+      },
+      {
+        reference: "1 João 2:14",
+        book_name: "1 João",
+        chapter: 2,
+        verse: 14,
+        text: "Jovens, eu vos escrevi, porque sois fortes, e a palavra de Deus está em vós, e já vencestes o maligno.",
+        contextReason: "A Palavra de Deus habitando no jovem concede força para vencer as tentações."
+      }
+    ]
+  },
+  {
+    id: "paciencia-espera",
+    name: "Paciência e Espera no Tempo de Deus",
+    emoji: "⏳",
+    badge: "Tempo Certo e Paciência",
+    description: "Versículos para fortalecer a paciência durante o tempo de espera e amadurecimento.",
+    triggers: [
+      "paciencia", "espera", "esperar", "tempo de deus", "apressado", "ansiedade pelo tempo",
+      "esperar no senhor", "perseverar", "longanimidade"
+    ],
+    synonyms: ["tudo tem o seu tempo", "esperai no senhor", "fruto da paciencia"],
+    curatedVerses: [
+      {
+        reference: "Eclesiastes 3:1",
+        book_name: "Eclesiastes",
+        chapter: 3,
+        verse: 1,
+        text: "Tudo tem o seu tempo determinado, e há tempo para todo o propósito debaixo do céu.",
+        contextReason: "Existe uma estação certa e perfeita designada por Deus para cada promessa."
+      },
+      {
+        reference: "Salmos 40:1",
+        book_name: "Salmos",
+        chapter: 40,
+        verse: 1,
+        text: "Esperei com paciência no Senhor, e ele se inclinou para mim, e ouviu o meu clamor.",
+        contextReason: "A paciência em Deus nunca é em vão; Ele escuta o clamor do coração."
+      }
+    ]
+  },
+  {
+    id: "tentacao-vitoria",
+    name: "Vitória sobre Tentações e Vícios",
+    emoji: "🛡️",
+    badge: "Libertação e Pureza",
+    description: "Versículos de resistência às tentações do mundo e vitória sobre hábitos nocivos.",
+    triggers: [
+      "tentacao", "tentacoes", "vicio", "vicios", "pecar", "desejo da carne",
+      "resisti ao diabo", "domínio próprio", "vencer o pecado"
+    ],
+    synonyms: ["escape", "fidelidade nas tentações", "sujeitai-vos a deus", "revestidos da armadura"],
+    curatedVerses: [
+      {
+        reference: "1 Coríntios 10:13",
+        book_name: "1 Coríntios",
+        chapter: 10,
+        verse: 13,
+        text: "Não vos sobreveio tentação, senão humana; mas fiel é Deus, que não vos deixará tentar acima do que podeis, antes com a tentação dará também o escape, para que a possais suportar.",
+        contextReason: "Deus sempre provê uma porta de saída e força para resistir a qualquer tentação."
+      },
+      {
+        reference: "Tiago 4:7",
+        book_name: "Tiago",
+        chapter: 4,
+        verse: 7,
+        text: "Sujeitai-vos, pois, a Deus, resisti ao diabo, e ele fugirá de vós.",
+        contextReason: "A submissão a Deus e a firmeza na verdade fazem o mal se afastar."
+      }
+    ]
+  },
+  {
+    id: "amizade-comunhao",
+    name: "Amizade Verdadeira e Comunhão",
+    emoji: "🤝",
+    badge: "Amizade e Irmandade",
+    description: "Versículos sobre o valor dos amigos leais, união cristã e comunhão sincera.",
+    triggers: [
+      "amizade", "amigo", "amigos", "comunhao", "irmandade", "uniao",
+      "amigo verdadeiro", "amigo leal", "irmãos em cristo"
+    ],
+    synonyms: ["amigo mais chegado que irmao", "em todo tempo ama o amigo", "ferro com ferro"],
+    curatedVerses: [
+      {
+        reference: "Provérbios 17:17",
+        book_name: "Provérbios",
+        chapter: 17,
+        verse: 17,
+        text: "Em todo o tempo ama o amigo e na angústia nasce o irmão.",
+        contextReason: "A verdadeira amizade se revela e se fortalece no momento da dificuldade."
+      },
+      {
+        reference: "Salmos 133:1",
+        book_name: "Salmos",
+        chapter: 133,
+        verse: 1,
+        text: "Oh! quão bom e quão suave é que os irmãos vivam em união.",
+        contextReason: "A comunhão em união atrai a bênção e a presença do Espírito Santo."
+      }
+    ]
+  },
+  {
+    id: "lideranca-servico",
+    name: "Liderança com Humildade de Servo",
+    emoji: "👑",
+    badge: "Liderança e Serviço",
+    description: "Versículos sobre liderar com o exemplo de Cristo, servindo ao próximo com amor.",
+    triggers: [
+      "lideranca", "liderar", "lider", "servico", "servir", "exemplo",
+      "pastor", "pastoreio", "ministerio", "guia espiritual"
+    ],
+    synonyms: ["o maior seja o que serve", "lavar os pes", "bom pastor"],
+    curatedVerses: [
+      {
+        reference: "Mateus 20:26-28",
+        book_name: "Mateus",
+        chapter: 20,
+        verse: 26,
+        text: "Quem quiser tornar-se grande entre vós será esse o que vos sirva... assim como o Filho do Homem não veio para ser servido, mas para servir.",
+        contextReason: "A verdadeira grandeza no Reino de Deus é medida pelo serviço humilde."
+      }
+    ]
+  },
+  {
+    id: "justica-equidade",
+    name: "Justiça Divina e Verdade",
+    emoji: "⚖️",
+    badge: "Justiça e Verdade",
+    description: "Versículos sobre a justiça perfeita de Deus, defesa dos oprimidos e amor à verdade.",
+    triggers: [
+      "justica", "justo", "injustica", "verdade", "equidade", "defesa do oprimido",
+      "juizo", "causa justa", "integridade"
+    ],
+    synonyms: ["corra a justica como rio", "deus de justica", "defende o orfao"],
+    curatedVerses: [
+      {
+        reference: "Amós 5:24",
+        book_name: "Amós",
+        chapter: 5,
+        verse: 24,
+        text: "Corra, porém, o juízo como as águas, e a justiça como o ribeiro impetuoso.",
+        contextReason: "Deus deseja que a justiça e a retidão fluam continuamente na vida em sociedade."
+      },
+      {
+        reference: "Miqueias 6:8",
+        book_name: "Miqueias",
+        chapter: 6,
+        verse: 8,
+        text: "Ele te declarou, ó homem, o que é bom; e que é o que o Senhor pede de ti, senão que meças a justiça, e ames a misericórdia, e andes humildemente com o teu Deus?",
+        contextReason: "O padrão divino para a vida: praticar a justiça, amar a misericórdia e andar com humildade."
+      }
+    ]
+  },
+  {
+    id: "amor-agape",
+    name: "O Amor Sacrificial de Deus (Ágape)",
+    emoji: "❤️",
+    badge: "Amor Incondicional",
+    description: "Versículos sobre a profundeza e a imensidão do amor de Deus por cada um de nós.",
+    triggers: [
+      "amor de deus", "agape", "amor incondicional", "amor eterno", "deus e amor",
+      "amar o proximo", "amor sacrificial"
+    ],
+    synonyms: ["1 joao 4", "amor que nao se acaba", "nada nos separara do amor"],
+    curatedVerses: [
+      {
+        reference: "1 João 4:8",
+        book_name: "1 João",
+        chapter: 4,
+        verse: 8,
+        text: "Aquele que não ama não conhece a Deus; porque Deus é amor.",
+        contextReason: "A essência de Deus é o amor puro e sacrificial."
+      },
+      {
+        reference: "1 Coríntios 16:14",
+        book_name: "1 Coríntios",
+        chapter: 16,
+        verse: 14,
+        text: "Todas as vossas coisas sejam feitas com amor.",
+        contextReason: "O amor deve ser a motivação de todas as ações do cristão."
+      }
+    ]
+  },
+  {
+    id: "recomeco-transformacao",
+    name: "Recomeço de Vida e Transformação",
+    emoji: "🌱",
+    badge: "Nova Criatura e Renovo",
+    description: "Versículos para quem busca virar a página, renovar a mente e viver uma nova história.",
+    triggers: [
+      "recomeco", "recomeçar", "virar a pagina", "nova historia", "transformacao",
+      "renovar a mente", "renovacao", "mudanca de vida"
+    ],
+    synonyms: ["nova criatura", "coisas velhas passaram", "transformai-vos pela renovacao"],
+    curatedVerses: [
+      {
+        reference: "Romanos 12:2",
+        book_name: "Romanos",
+        chapter: 12,
+        verse: 2,
+        text: "E não sede conformados com este mundo, mas sede transformados pela renovação do vosso entendimento, para que experimenteis qual seja a boa, agradável, e perfeita vontade de Deus.",
+        contextReason: "A transformação da vida começa com a renovação dos pensamentos pela Palavra."
+      }
+    ]
+  },
+  {
+    id: "generosidade-doacao",
+    name: "Generosidade, Dízimo e Oferta",
+    emoji: "🎁",
+    badge: "Generosidade e Coração Doador",
+    description: "Versículos sobre abençoar outros, dizimar com fidelidade e semear com alegria.",
+    triggers: [
+      "generosidade", "dizimo", "dizimos", "oferta", "ofertar", "doacao",
+      "coracao doador", "ajudar os necessitados", "semear"
+    ],
+    synonyms: ["deus ama ao que dá com alegria", "mais bem-aventurado e dar", "janelas do ceu"],
+    curatedVerses: [
+      {
+        reference: "2 Coríntios 9:7",
+        book_name: "2 Coríntios",
+        chapter: 9,
+        verse: 7,
+        text: "Cada um contribua segundo propôs no seu coração; não com tristeza, ou por necessidade; porque Deus ama ao que dá com alegria.",
+        contextReason: "A generosidade alegre e voluntária agrada profundamente ao Pai."
+      }
+    ]
+  },
+  {
+    id: "adotados-filhos",
+    name: "Identidade de Filho e Adoção Divina",
+    emoji: "👑",
+    badge: "Filho do Rei",
+    description: "Versículos sobre o privilégio de ser chamado filho de Deus e herdeiro do Rei.",
+    triggers: [
+      "filho de deus", "filhos de deus", "adocao", "herdeiro", "co-herdeiro",
+      "minha identidade", "quem eu sou em cristo", "aba pai"
+    ],
+    synonyms: ["espírito de adocao", "aba pai", "geracao eleita", "sacerdocio real"],
+    curatedVerses: [
+      {
+        reference: "João 1:12",
+        book_name: "João",
+        chapter: 1,
+        verse: 12,
+        text: "Mas, a todos quantos o receberam, deu-lhes o poder de serem feitos filhos de Deus, aos que creem no seu nome.",
+        contextReason: "Crer em Jesus te concede o status pleno de filho de Deus."
+      },
+      {
+        reference: "Romanos 8:15",
+        book_name: "Romanos",
+        chapter: 8,
+        verse: 15,
+        text: "Porque não recebestes o espírito de escravidão, para outra vez estardes em temor, mas recebestes o Espírito de adoção de filhos, pelo qual clamamos: Aba, Pai.",
+        contextReason: "Fomos adotados na família de Deus com amor e liberdade."
+      }
+    ]
+  },
+  {
+    id: "idosos-velhice",
+    name: "Terceira Idade e Legado Espiritual",
+    emoji: "👴",
+    badge: "Honra e Sabedoria",
+    description: "Versículos de honra aos idosos, frutos na velhice e o valor da experiência de fé.",
+    triggers: [
+      "idoso", "idosos", "velhice", "terceira idade", "ancião", "cabelos brancos",
+      "vovo", "vovoa", "legado dos idosos"
+    ],
+    synonyms: ["ainda na velhice darao frutos", "coroa de gloria", "cabelos grisalhos"],
+    curatedVerses: [
+      {
+        reference: "Salmos 92:14",
+        book_name: "Salmos",
+        chapter: 92,
+        verse: 14,
+        text: "Na velhice ainda darão frutos; serão viçosos e florescentes.",
+        contextReason: "A vida de quem anda com Deus continua frutífera e cheia de vigor espiritual na velhice."
+      }
+    ]
+  },
+  {
+    id: "oracao-intercessao",
+    name: "Oração e Intercessão Fervorosa",
+    emoji: "🙏",
+    badge: "Oração e Poder",
+    description: "Versículos sobre o poder da oração contínua, intercessão por outros e intimidade.",
+    triggers: [
+      "oracao", "orar", "orando", "intercessao", "interceder", "clamor",
+      "falar com deus", "quarto fechado", "orai sem cessar"
+    ],
+    synonyms: ["oracao do justo pode muito", "pedi e dar-se-vos-a", "buscar a face de deus"],
+    curatedVerses: [
+      {
+        reference: "1 Tessalonicenses 5:17",
+        book_name: "1 Tessalonicenses",
+        chapter: 5,
+        verse: 17,
+        text: "Orai sem cessar.",
+        contextReason: "Manter uma conversa viva e contínua com Deus em todos os momentos do dia."
+      },
+      {
+        reference: "Mateus 6:6",
+        book_name: "Mateus",
+        chapter: 6,
+        verse: 6,
+        text: "Mas tu, quando orares, entra no teu quarto e, fechando a tua porta, ora a teu Pai que está em secreto; e teu Pai, que vê em secreto, te recompensará publicamente.",
+        contextReason: "A intimidade sincera e secreta no quarto com o Pai gera frutos visíveis."
+      }
+    ]
+  },
+  {
+    id: "santidade-pureza",
+    name: "Santidade, Pureza e Domínio Próprio",
+    emoji: "🕊️",
+    badge: "Santidade e Pureza",
+    description: "Versículos sobre viver em santidade, guardar o coração e ter pensamentos puros.",
+    triggers: [
+      "santidade", "santo", "pureza", "puro", "guardar o coracao", "mente pura",
+      "dominio proprio", "temperanca", "viver para deus"
+    ],
+    synonyms: ["sedes santos", "puros de coracao", "renovacao do entendimento"],
+    curatedVerses: [
+      {
+        reference: "1 Pedro 1:15-16",
+        book_name: "1 Pedro",
+        chapter: 1,
+        verse: 15,
+        text: "Mas, como é santo aquele que vos chamou, sede vós também santos em toda a vossa maneira de viver; porquanto está escrito: Sede santos, porque eu sou santo.",
+        contextReason: "O chamado à vida consagrada em retidão imitando o caráter de Deus."
+      }
+    ]
+  },
+  {
+    id: "alegria-refrigerio",
+    name: "Alegria Inabalável e Refrigério",
+    emoji: "😊",
+    badge: "Alegria e Refrigério",
+    description: "Versículos de alegria constante que independe das circunstâncias temporais.",
+    triggers: [
+      "alegria", "alegre", "sorriso", "refrigerio", "regosijo", "contentamento",
+      "alegria da salvacao", "renovo de alegria"
+    ],
+    synonyms: ["alegria do senhor e a nossa forca", "regozijai-vos sempre"],
+    curatedVerses: [
+      {
+        reference: "Salmos 16:11",
+        book_name: "Salmos",
+        chapter: 16,
+        verse: 11,
+        text: "Tu me farás ver a vereda da vida; na tua presença há fartura de alegrias; à tua direita há delícias perpetuamente.",
+        contextReason: "Na presença de Deus encontramos a verdadeira e plena alegria."
+      }
+    ]
+  },
+  {
+    id: "contentamento-paz",
+    name: "Contentamento em Qualquer Situação",
+    emoji: "🌾",
+    badge: "Contentamento",
+    description: "Versículos sobre ser grato e satisfeito tanto na fartura quanto na escassez.",
+    triggers: [
+      "contentamento", "satisfeito", "satisfacao", "escassez ou fartura",
+      "aprender a viver com pouco", "gratidao constante"
+    ],
+    synonyms: ["aprendi a estar contente", "tudo posso naquele que me fortalece"],
+    curatedVerses: [
+      {
+        reference: "Filipenses 4:11-12",
+        book_name: "Filipenses",
+        chapter: 4,
+        verse: 11,
+        text: "Não digo isto como por necessidade, porque já aprendi a contentar-me com o que tenho... Sei estar abatido, e sei também ter abundância.",
+        contextReason: "O segredo da paz é encontrar nossa plenitude em Cristo independente das circunstâncias."
+      }
+    ]
+  },
+  {
+    id: "unidade-concordia",
+    name: "Unidade da Igreja e Concórdia",
+    emoji: "⛪",
+    badge: "Unidade e Paz",
+    description: "Versículos sobre viver em harmonia no corpo de Cristo e evitar divisões.",
+    triggers: [
+      "unidade", "uniao da igreja", "corpo de cristo", "concordia", "paz entre todos",
+      "mesmo sentimento", "viver em paz"
+    ],
+    synonyms: ["um so corpo", "um so espirito", "vincúlo da paz"],
+    curatedVerses: [
+      {
+        reference: "Efésios 4:3",
+        book_name: "Efésios",
+        chapter: 4,
+        verse: 3,
+        text: "Procurando guardar a unidade do Espírito pelo vínculo da paz.",
+        contextReason: "Preservar a comunhão e a paz com nossos irmãos é prioridade do Reino."
+      }
+    ]
+  },
+  {
+    id: "coragem-testemunho",
+    name: "Coragem para Testemunhar o Evangelho",
+    emoji: "📢",
+    badge: "Testemunho e Ide",
+    description: "Versículos sobre ousadia para proclamar o amor de Cristo sem vergonha.",
+    triggers: [
+      "testemunho", "evangelizar", "ide", "pregar", "falar de jesus",
+      "ousadia", "não me envergonho", "testemunhar"
+    ],
+    synonyms: ["poder do espirito santo", "ser-me-eis testemunhas", "sal da terra"],
+    curatedVerses: [
+      {
+        reference: "Atos 1:8",
+        book_name: "Atos",
+        chapter: 1,
+        verse: 8,
+        text: "Mas sereis revestidos de poder, ao descer sobre vós o Espírito Santo, e ser-me-eis testemunhas tanto em Jerusalém... como até aos confins da terra.",
+        contextReason: "O Espírito Santo concede coragem sobrenatural para falar de Jesus aos outros."
+      }
+    ]
+  },
+  {
+    id: "consolo-deserto",
+    name: "Consolo nos Desertos e Vales",
+    emoji: "🌵",
+    badge: "Presença no Deserto",
+    description: "Versículos para quem passa por momentos de deserto espiritual e aflição.",
+    triggers: [
+      "deserto", "vale", "deserto espiritual", "secura", "momento dificil",
+      "atravessando o vale", "provacao"
+    ],
+    synonyms: ["fontes no deserto", "deus do vale", "presenca na prova"],
+    curatedVerses: [
+      {
+        reference: "Isaías 43:2",
+        book_name: "Isaías",
+        chapter: 43,
+        verse: 2,
+        text: "Quando passares pelas águas estarei contigo, e quando pelos rios, eles não te submergirão; quando passares pelo fogo, não te queimarás, nem a chama arderá em ti.",
+        contextReason: "A presença de Deus te protege e te atravessa com segurança pelo deserto."
+      }
+    ]
+  },
+  {
+    id: "libertacao-cadeias",
+    name: "Libertação de Cadeias e Correntes",
+    emoji: "🔗",
+    badge: "Libertação e Vitória",
+    description: "Versículos sobre a quebra de correntes espirituais e liberdade em Cristo.",
+    triggers: [
+      "libertacao", "libertar", "cadeias", "correntes", "muralhas", "vencer o mal",
+      "livre em cristo", "quebra de maldição"
+    ],
+    synonyms: ["verdade vos libertara", "onde esta o espirito ha liberdade", "livre de verdade"],
+    curatedVerses: [
+      {
+        reference: "João 8:36",
+        book_name: "João",
+        chapter: 8,
+        verse: 36,
+        text: "Se, pois, o Filho vos libertar, verdadeiramente sereis livres.",
+        contextReason: "A libertação concedida por Jesus é completa, real e definitiva."
+      }
+    ]
+  },
+  {
+    id: "fidelidade-constancia",
+    name: "Fidelidade e Constância no Pouco e no Muito",
+    emoji: "⭐",
+    badge: "Fidelidade e Constância",
+    description: "Versículos sobre ser fiel a Deus no cotidiano e perseverar sem esmorecer.",
+    triggers: [
+      "fidelidade", "fiel", "constancia", "fiel no pouco", "perseverar",
+      "firmeza", "não esmorecer", "integridade"
+    ],
+    synonyms: ["fiel ate a morte", "sobre o muito te colocarei", "bem esta servo bom e fiel"],
+    curatedVerses: [
+      {
+        reference: "Mateus 25:21",
+        book_name: "Mateus",
+        chapter: 25,
+        verse: 21,
+        text: "E o seu senhor lhe disse: Bem está, servo bom e fiel. Sobre o pouco foste fiel, sobre muito te colocarei; entra no gozo do teu senhor.",
+        contextReason: "A fidelidade nas pequenas tarefas diárias abre portas para maiores responsabilidades."
+      }
+    ]
+  },
+  {
+    id: "ensino-palavra",
+    name: "Amor pelas Escrituras e Aprendizado",
+    emoji: "📖",
+    badge: "Estudo da Palavra",
+    description: "Versículos sobre meditar na Bíblia dia e noite para ser bem-aventurado e próspero.",
+    triggers: [
+      "palavra de deus", "biblia", "escrituras", "estudo biblico", "aprender a palavra",
+      "meditar na lei", "ler a biblia"
+    ],
+    synonyms: ["arvore junto ao rio", "palavra viva", "afiada mais que espada"],
+    curatedVerses: [
+      {
+        reference: "Salmos 1:1-3",
+        book_name: "Salmos",
+        chapter: 1,
+        verse: 1,
+        text: "Bem-aventurado o homem que não anda segundo o conselho dos ímpios... Antes tem o seu prazer na lei do Senhor, e na sua lei medita de dia e de noite. Pois será como a árvore plantada junto a ribeiros de águas, a qual dá o seu fruto no seu tempo.",
+        contextReason: "O prazer na Palavra de Deus torna a vida como árvore frutífera que nunca seca."
+      }
+    ]
   }
 ];
 

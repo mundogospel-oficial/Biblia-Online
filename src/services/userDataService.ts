@@ -1,6 +1,11 @@
 import { supabase } from '@/integrations/supabase/client';
 import { generateChatTitle } from './aiService';
-import { encryptPayload, decryptPayload } from '@/lib/security/cryptoService';
+import {
+  encryptPayload,
+  decryptPayload,
+  isEncryptedPayload,
+  needsKeyRotation,
+} from '@/lib/security/cryptoService';
 
 export const saveAIHistory = async (prompt: string, response: string, complexity: string) => {
   try {
@@ -45,15 +50,33 @@ export const getAIHistory = async () => {
 
     if (error || !data) return [];
 
-    // Descriptografa os registros de forma transparente
+    // Descriptografa os registros e rotaciona automaticamente chaves expiradas (> 1 ano)
     const decryptedHistory = await Promise.all(
       data.map(async (row) => {
+        const shouldRotatePrompt = needsKeyRotation(row.prompt);
+        const shouldRotateResponse = needsKeyRotation(row.response);
         const decPrompt = await decryptPayload(row.prompt, user.id);
         const decResponse = await decryptPayload(row.response, user.id);
+
+        if ((shouldRotatePrompt || shouldRotateResponse) && row.id && decPrompt && decResponse) {
+          Promise.all([
+            encryptPayload(decPrompt, user.id),
+            encryptPayload(decResponse, user.id),
+          ])
+            .then(([rotatedPrompt, rotatedResponse]) =>
+              supabase
+                .from('user_ai_history')
+                .update({ prompt: rotatedPrompt, response: rotatedResponse })
+                .eq('id', row.id)
+                .eq('user_id', user.id)
+            )
+            .catch(() => {});
+        }
+
         return {
           ...row,
-          prompt: decPrompt && !decPrompt.startsWith("enc:v1:") ? decPrompt : "Estudo Bíblico",
-          response: decResponse && !decResponse.startsWith("enc:v1:") ? decResponse : ""
+          prompt: decPrompt && !isEncryptedPayload(decPrompt) ? decPrompt : "Estudo Bíblico",
+          response: decResponse && !isEncryptedPayload(decResponse) ? decResponse : ""
         };
       })
     );

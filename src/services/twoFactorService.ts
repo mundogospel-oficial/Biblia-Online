@@ -34,13 +34,11 @@ function base32ToUint8Array(base32: string): Uint8Array {
  */
 export function generateTotpSecret(): string {
   const buffer = new Uint8Array(20);
-  if (typeof window !== "undefined" && window.crypto) {
-    window.crypto.getRandomValues(buffer);
-  } else {
-    for (let i = 0; i < 20; i++) {
-      buffer[i] = Math.floor(Math.random() * 256);
-    }
+  const cryptoObj = typeof globalThis !== "undefined" ? globalThis.crypto : undefined;
+  if (!cryptoObj || typeof cryptoObj.getRandomValues !== "function") {
+    throw new Error("Ambiente sem gerador criptográfico seguro para criar chave 2FA.");
   }
+  cryptoObj.getRandomValues(buffer);
 
   let secret = "";
   let bits = 0;
@@ -74,7 +72,11 @@ export async function generateTotpCode(secret: string, timestamp: number = Date.
   counterView.setUint32(4, counter & 0xffffffff);
 
   const keyBytes = base32ToUint8Array(secret);
-  const cryptoKey = await window.crypto.subtle.importKey(
+  const cryptoSubtle = globalThis.crypto?.subtle || (typeof window !== "undefined" ? window.crypto?.subtle : undefined);
+  if (!cryptoSubtle) {
+    throw new Error("Ambiente sem Web Crypto Subtle disponível para TOTP.");
+  }
+  const cryptoKey = await cryptoSubtle.importKey(
     "raw",
     keyBytes,
     { name: "HMAC", hash: { name: "SHA-1" } },
@@ -82,7 +84,7 @@ export async function generateTotpCode(secret: string, timestamp: number = Date.
     ["sign"]
   );
 
-  const signature = await window.crypto.subtle.sign("HMAC", cryptoKey, counterBuffer);
+  const signature = await cryptoSubtle.sign("HMAC", cryptoKey, counterBuffer);
   const hmacResult = new Uint8Array(signature);
 
   // Dynamic truncation (RFC 4226)
@@ -95,6 +97,15 @@ export async function generateTotpCode(secret: string, timestamp: number = Date.
 
   const otp = binary % 1000000;
   return otp.toString().padStart(6, "0");
+}
+
+function timingSafeEqualString(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
 }
 
 /**
@@ -111,7 +122,7 @@ export async function verifyTotpCode(token: string, secret: string): Promise<boo
   for (const stepOffset of steps) {
     try {
       const generated = await generateTotpCode(secret, now + stepOffset * 30 * 1000);
-      if (generated === cleanToken) {
+      if (timingSafeEqualString(generated, cleanToken)) {
         return true;
       }
     } catch (err) {
@@ -154,11 +165,18 @@ export async function generateTwoFactorSetup(userEmail: string, appName = "Bibli
     }
   });
 
-  // Gera 6 códigos de backup alfanuméricos seguros (ex: ABCD-1234)
+  // Gera 6 códigos de backup alfanuméricos criptograficamente seguros (ex: ABCD-1234)
+  const backupAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   const backupCodes: string[] = [];
   for (let i = 0; i < 6; i++) {
-    const part1 = Math.random().toString(36).substring(2, 6).toUpperCase();
-    const part2 = Math.random().toString(36).substring(2, 6).toUpperCase();
+    const rnd = new Uint8Array(8);
+    window.crypto.getRandomValues(rnd);
+    let part1 = "";
+    let part2 = "";
+    for (let j = 0; j < 4; j++) {
+      part1 += backupAlphabet[rnd[j] % backupAlphabet.length];
+      part2 += backupAlphabet[rnd[j + 4] % backupAlphabet.length];
+    }
     backupCodes.push(`${part1}-${part2}`);
   }
 
@@ -174,7 +192,7 @@ export async function generateTwoFactorSetup(userEmail: string, appName = "Bibli
  * Ativa o 2FA para o usuário no banco de dados (tabela profiles) após confirmação do primeiro código
  */
 export async function enableTwoFactorForUser(
-  userId: string,
+  _userId: string,
   secret: string,
   backupCodes: string[],
   verificationToken: string
@@ -185,60 +203,147 @@ export async function enableTwoFactorForUser(
   }
 
   try {
-    const { error } = await supabase
-      .from("profiles")
-      .update({
-        two_factor_enabled: true,
-        two_factor_secret: secret,
-        two_factor_backup_codes: backupCodes,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", userId);
+    const { data: { session } } = await supabase.auth.getSession();
+    const token = session?.access_token;
 
-    if (error) {
-      console.error("[2FA] Erro ao salvar 2FA em profiles:", error);
-      return { success: false, error: "Erro ao salvar verificação em duas etapas no servidor." };
+    if (!token) {
+      return { success: false, error: "Sessão expirada. Faça login novamente para ativar o 2FA." };
     }
 
-    return { success: true };
+    const resp = await fetch("/api/auth/2fa/enable", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`
+      },
+      body: JSON.stringify({ secret, backupCodes, verificationToken })
+    });
+    const resData = await resp.json().catch(() => null);
+    if (resp.ok && resData?.success) {
+      return { success: true };
+    }
+
+    return {
+      success: false,
+      error: resData?.error && resData.error !== "SERVICE_ROLE_UNAVAILABLE"
+        ? resData.error
+        : "Não foi possível salvar a verificação em duas etapas no servidor seguro."
+    };
   } catch (err: any) {
     console.error("[2FA] Erro inesperado ao ativar 2FA:", err);
-    return { success: false, error: err?.message || "Erro inesperado ao ativar 2FA." };
+    return { success: false, error: "Falha de conexão ao ativar a verificação em duas etapas." };
   }
 }
 
 /**
- * Desativa o 2FA para o usuário
+ * Desativa o 2FA para o usuário via rota autenticada no servidor, exigindo confirmação do código atual
  */
-export async function disableTwoFactorForUser(userId: string): Promise<{ success: boolean; error?: string }> {
-  try {
-    const { error } = await supabase
-      .from("profiles")
-      .update({
-        two_factor_enabled: false,
-        two_factor_secret: null,
-        two_factor_backup_codes: [],
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", userId);
+export async function disableTwoFactorForUser(
+  _userId: string,
+  verificationCode: string
+): Promise<{ success: boolean; error?: string }> {
+  const cleanCode = String(verificationCode || "").trim();
+  if (!cleanCode) {
+    return { success: false, error: "Informe o código atual do autenticador ou um código de recuperação." };
+  }
 
-    if (error) {
-      console.error("[2FA] Erro ao desativar 2FA em profiles:", error);
-      return { success: false, error: "Não foi possível desativar o 2FA." };
+  try {
+    const { data: { session } } = await supabase.auth.getSession();
+    const token = session?.access_token;
+
+    if (!token) {
+      return { success: false, error: "Sessão expirada. Faça login novamente." };
     }
 
-    return { success: true };
+    const resp = await fetch("/api/auth/2fa/disable", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`
+      },
+      body: JSON.stringify({ code: cleanCode })
+    });
+    const resData = await resp.json().catch(() => null);
+    if (resp.ok && resData?.success) {
+      return { success: true };
+    }
+
+    return {
+      success: false,
+      error: resData?.error && resData.error !== "SERVICE_ROLE_UNAVAILABLE"
+        ? resData.error
+        : "Não foi possível desativar o 2FA no momento."
+    };
   } catch (err: any) {
     console.error("[2FA] Erro ao desativar 2FA:", err);
-    return { success: false, error: err?.message || "Erro ao desativar 2FA." };
+    return { success: false, error: "Falha de conexão ao desativar o 2FA." };
   }
 }
 
 /**
- * Consulta o status de 2FA do usuário
+ * Verifica estritamente no servidor se o usuário exige desafio 2FA no login (fail-closed)
+ */
+export async function checkTwoFactorRequiredStrict(
+  userId: string
+): Promise<{ required: boolean; error?: string }> {
+  try {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session?.access_token) {
+      try {
+        const resp = await fetch("/api/auth/2fa/status", {
+          headers: { "Authorization": `Bearer ${session.access_token}` }
+        });
+        if (resp.ok) {
+          const statusData = await resp.json();
+          if (typeof statusData?.enabled === "boolean") {
+            return { required: statusData.enabled };
+          }
+        }
+      } catch {}
+    }
+
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("two_factor_enabled")
+      .eq("id", userId)
+      .maybeSingle();
+
+    if (error) {
+      return {
+        required: true,
+        error: "Não foi possível confirmar o status de verificação em duas etapas. Tente novamente."
+      };
+    }
+
+    return { required: Boolean((data as any)?.two_factor_enabled) };
+  } catch {
+    return {
+      required: true,
+      error: "Falha de conexão ao verificar a proteção 2FA da sua conta."
+    };
+  }
+}
+
+/**
+ * Consulta o status de 2FA do usuário via servidor autenticado (com fallback seguro)
  */
 export async function getTwoFactorStatus(userId: string): Promise<TwoFactorStatus> {
   try {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session?.access_token) {
+      try {
+        const resp = await fetch("/api/auth/2fa/status", {
+          headers: { "Authorization": `Bearer ${session.access_token}` }
+        });
+        if (resp.ok) {
+          const statusData = await resp.json();
+          if (typeof statusData.enabled === "boolean") {
+            return { enabled: statusData.enabled, hasSecret: Boolean(statusData.hasSecret) };
+          }
+        }
+      } catch {}
+    }
+
     const { data, error } = await supabase
       .from("profiles")
       .select("two_factor_enabled")
@@ -271,9 +376,16 @@ export async function validateLoginTwoFactor(
   const cleanInput = codeOrBackup.trim().toUpperCase();
 
   try {
+    const { data: { session } } = await supabase.auth.getSession();
+    const token = session?.access_token;
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    if (token) {
+      headers["Authorization"] = `Bearer ${token}`;
+    }
+
     const response = await fetch("/api/auth/2fa/verify", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers,
       body: JSON.stringify({ userId, code: cleanInput }),
     });
 

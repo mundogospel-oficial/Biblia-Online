@@ -25,8 +25,9 @@ export const BetaGate: React.FC<BetaGateProps> = ({
   requiredRole = "beta",
 }) => {
   const { canAccess } = useFeatureGate();
+  const hasPermission = canAccess(requiredRole);
 
-  if (!canAccess(requiredRole)) {
+  if (!hasPermission) {
     return <>{fallback}</>;
   }
 

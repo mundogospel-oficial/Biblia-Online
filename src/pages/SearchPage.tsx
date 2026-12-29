@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Header from "@/components/Header";
 import { 
@@ -6,12 +6,11 @@ import {
   BookOpen, Heart, Highlighter, StickyNote, Copy, 
   ArrowRight, User, Flame, Shield, Star, Sun, Cross, Crown, MessageSquare, Compass, ChevronDown,
   Eye, CheckCircle2, Bookmark, Share2, Check, Calendar, Trash2,
-  Feather, CloudRain, Zap, HeartHandshake, Activity, Coins, RefreshCw, Home, ShieldCheck, PartyPopper
+  Feather, CloudRain, Zap, HeartHandshake, Activity, Coins, RefreshCw, Home, ShieldCheck, PartyPopper, TrendingUp
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { bibleBooks, fetchChapter, loadBibliaLivre } from "@/lib/bibleData";
 import { isFavorite, addFavorite, removeFavorite, ReactionType } from "@/lib/favorites";
-import { useToast } from "@/hooks/use-toast";
 import { 
   SearchResult, BiblicalEntity, RecommendedDevotional, PopularVerse,
   allBiblicalCharacters, allBiblicalTopics, allBiblicalEntities,
@@ -170,6 +169,240 @@ export const MOMENT_VISUAL_MAP: Record<string, MomentVisualConfig> = {
     badgeBg: "bg-red-500/15",
     badgeText: "text-red-600 dark:text-red-400",
     accentBorder: "hover:border-red-500/50"
+  },
+  "esperanca-futuro": {
+    icon: Sun,
+    iconBg: "bg-amber-500/15",
+    iconBorder: "border-amber-500/30",
+    iconColor: "text-amber-500",
+    badgeBg: "bg-amber-500/15",
+    badgeText: "text-amber-600 dark:text-amber-400",
+    accentBorder: "hover:border-amber-500/50"
+  },
+  "trabalho-profissao": {
+    icon: TrendingUp,
+    iconBg: "bg-emerald-500/15",
+    iconBorder: "border-emerald-500/30",
+    iconColor: "text-emerald-500",
+    badgeBg: "bg-emerald-500/15",
+    badgeText: "text-emerald-600 dark:text-emerald-400",
+    accentBorder: "hover:border-emerald-500/50"
+  },
+  "paz-descanso": {
+    icon: Feather,
+    iconBg: "bg-sky-500/15",
+    iconBorder: "border-sky-500/30",
+    iconColor: "text-sky-500",
+    badgeBg: "bg-sky-500/15",
+    badgeText: "text-sky-600 dark:text-sky-400",
+    accentBorder: "hover:border-sky-500/50"
+  },
+  "paternidade-maternidade": {
+    icon: Heart,
+    iconBg: "bg-pink-500/15",
+    iconBorder: "border-pink-500/30",
+    iconColor: "text-pink-500",
+    badgeBg: "bg-pink-500/15",
+    badgeText: "text-pink-600 dark:text-pink-400",
+    accentBorder: "hover:border-pink-500/50"
+  },
+  "humildade-orgulho": {
+    icon: Feather,
+    iconBg: "bg-purple-500/15",
+    iconBorder: "border-purple-500/30",
+    iconColor: "text-purple-500",
+    badgeBg: "bg-purple-500/15",
+    badgeText: "text-purple-600 dark:text-purple-400",
+    accentBorder: "hover:border-purple-500/50"
+  },
+  "juventude-proposito": {
+    icon: Flame,
+    iconBg: "bg-orange-500/15",
+    iconBorder: "border-orange-500/30",
+    iconColor: "text-orange-500",
+    badgeBg: "bg-orange-500/15",
+    badgeText: "text-orange-600 dark:text-orange-400",
+    accentBorder: "hover:border-orange-500/50"
+  },
+  "paciencia-espera": {
+    icon: Clock,
+    iconBg: "bg-blue-500/15",
+    iconBorder: "border-blue-500/30",
+    iconColor: "text-blue-500",
+    badgeBg: "bg-blue-500/15",
+    badgeText: "text-blue-600 dark:text-blue-400",
+    accentBorder: "hover:border-blue-500/50"
+  },
+  "tentacao-vitoria": {
+    icon: ShieldCheck,
+    iconBg: "bg-indigo-500/15",
+    iconBorder: "border-indigo-500/30",
+    iconColor: "text-indigo-500",
+    badgeBg: "bg-indigo-500/15",
+    badgeText: "text-indigo-600 dark:text-indigo-400",
+    accentBorder: "hover:border-indigo-500/50"
+  },
+  "amizade-comunhao": {
+    icon: HeartHandshake,
+    iconBg: "bg-teal-500/15",
+    iconBorder: "border-teal-500/30",
+    iconColor: "text-teal-500",
+    badgeBg: "bg-teal-500/15",
+    badgeText: "text-teal-600 dark:text-teal-400",
+    accentBorder: "hover:border-teal-500/50"
+  },
+  "lideranca-servico": {
+    icon: Crown,
+    iconBg: "bg-amber-600/15",
+    iconBorder: "border-amber-600/30",
+    iconColor: "text-amber-600 dark:text-amber-400",
+    badgeBg: "bg-amber-600/15",
+    badgeText: "text-amber-700 dark:text-amber-300",
+    accentBorder: "hover:border-amber-600/50"
+  },
+  "justica-equidade": {
+    icon: Shield,
+    iconBg: "bg-cyan-500/15",
+    iconBorder: "border-cyan-500/30",
+    iconColor: "text-cyan-500",
+    badgeBg: "bg-cyan-500/15",
+    badgeText: "text-cyan-600 dark:text-cyan-400",
+    accentBorder: "hover:border-cyan-500/50"
+  },
+  "amor-agape": {
+    icon: Heart,
+    iconBg: "bg-rose-500/15",
+    iconBorder: "border-rose-500/30",
+    iconColor: "text-rose-500",
+    badgeBg: "bg-rose-500/15",
+    badgeText: "text-rose-600 dark:text-rose-400",
+    accentBorder: "hover:border-rose-500/50"
+  },
+  "recomeco-transformacao": {
+    icon: RefreshCw,
+    iconBg: "bg-emerald-500/15",
+    iconBorder: "border-emerald-500/30",
+    iconColor: "text-emerald-500",
+    badgeBg: "bg-emerald-500/15",
+    badgeText: "text-emerald-600 dark:text-emerald-400",
+    accentBorder: "hover:border-emerald-500/50"
+  },
+  "generosidade-doacao": {
+    icon: Coins,
+    iconBg: "bg-amber-500/15",
+    iconBorder: "border-amber-500/30",
+    iconColor: "text-amber-500",
+    badgeBg: "bg-amber-500/15",
+    badgeText: "text-amber-600 dark:text-amber-400",
+    accentBorder: "hover:border-amber-500/50"
+  },
+  "adotados-filhos": {
+    icon: Crown,
+    iconBg: "bg-indigo-500/15",
+    iconBorder: "border-indigo-500/30",
+    iconColor: "text-indigo-500",
+    badgeBg: "bg-indigo-500/15",
+    badgeText: "text-indigo-600 dark:text-indigo-400",
+    accentBorder: "hover:border-indigo-500/50"
+  },
+  "idosos-velhice": {
+    icon: User,
+    iconBg: "bg-slate-500/15",
+    iconBorder: "border-slate-500/30",
+    iconColor: "text-slate-500",
+    badgeBg: "bg-slate-500/15",
+    badgeText: "text-slate-600 dark:text-slate-400",
+    accentBorder: "hover:border-slate-500/50"
+  },
+  "oracao-intercessao": {
+    icon: Sparkles,
+    iconBg: "bg-sky-500/15",
+    iconBorder: "border-sky-500/30",
+    iconColor: "text-sky-500",
+    badgeBg: "bg-sky-500/15",
+    badgeText: "text-sky-600 dark:text-sky-400",
+    accentBorder: "hover:border-sky-500/50"
+  },
+  "santidade-pureza": {
+    icon: Feather,
+    iconBg: "bg-blue-500/15",
+    iconBorder: "border-blue-500/30",
+    iconColor: "text-blue-500",
+    badgeBg: "bg-blue-500/15",
+    badgeText: "text-blue-600 dark:text-blue-400",
+    accentBorder: "hover:border-blue-500/50"
+  },
+  "alegria-refrigerio": {
+    icon: PartyPopper,
+    iconBg: "bg-yellow-500/15",
+    iconBorder: "border-yellow-500/30",
+    iconColor: "text-yellow-500",
+    badgeBg: "bg-yellow-500/15",
+    badgeText: "text-yellow-600 dark:text-yellow-400",
+    accentBorder: "hover:border-yellow-500/50"
+  },
+  "contentamento-paz": {
+    icon: Feather,
+    iconBg: "bg-emerald-500/15",
+    iconBorder: "border-emerald-500/30",
+    iconColor: "text-emerald-500",
+    badgeBg: "bg-emerald-500/15",
+    badgeText: "text-emerald-600 dark:text-emerald-400",
+    accentBorder: "hover:border-emerald-500/50"
+  },
+  "unidade-concordia": {
+    icon: Home,
+    iconBg: "bg-teal-500/15",
+    iconBorder: "border-teal-500/30",
+    iconColor: "text-teal-500",
+    badgeBg: "bg-teal-500/15",
+    badgeText: "text-teal-600 dark:text-teal-400",
+    accentBorder: "hover:border-teal-500/50"
+  },
+  "coragem-testemunho": {
+    icon: Flame,
+    iconBg: "bg-orange-500/15",
+    iconBorder: "border-orange-500/30",
+    iconColor: "text-orange-500",
+    badgeBg: "bg-orange-500/15",
+    badgeText: "text-orange-600 dark:text-orange-400",
+    accentBorder: "hover:border-orange-500/50"
+  },
+  "consolo-deserto": {
+    icon: CloudRain,
+    iconBg: "bg-cyan-500/15",
+    iconBorder: "border-cyan-500/30",
+    iconColor: "text-cyan-500",
+    badgeBg: "bg-cyan-500/15",
+    badgeText: "text-cyan-600 dark:text-cyan-400",
+    accentBorder: "hover:border-cyan-500/50"
+  },
+  "libertacao-cadeias": {
+    icon: Zap,
+    iconBg: "bg-amber-500/15",
+    iconBorder: "border-amber-500/30",
+    iconColor: "text-amber-500",
+    badgeBg: "bg-amber-500/15",
+    badgeText: "text-amber-600 dark:text-amber-400",
+    accentBorder: "hover:border-amber-500/50"
+  },
+  "fidelidade-constancia": {
+    icon: Star,
+    iconBg: "bg-yellow-500/15",
+    iconBorder: "border-yellow-500/30",
+    iconColor: "text-yellow-500",
+    badgeBg: "bg-yellow-500/15",
+    badgeText: "text-yellow-600 dark:text-yellow-400",
+    accentBorder: "hover:border-yellow-500/50"
+  },
+  "ensino-palavra": {
+    icon: BookOpen,
+    iconBg: "bg-indigo-500/15",
+    iconBorder: "border-indigo-500/30",
+    iconColor: "text-indigo-500",
+    badgeBg: "bg-indigo-500/15",
+    badgeText: "text-indigo-600 dark:text-indigo-400",
+    accentBorder: "hover:border-indigo-500/50"
   }
 };
 
@@ -229,6 +462,14 @@ const hasExactWord = (source: string, token: string) => {
   return words.some(w => w === token || (token.length >= 4 && w.startsWith(token)));
 };
 
+// Common Portuguese and English stop-words ignored during search tokenization
+const STOP_WORDS = new Set([
+  "e", "o", "a", "os", "as", "de", "da", "do", "das", "dos", 
+  "em", "no", "na", "nos", "nas", "com", "para", "por", "que", "se", 
+  "um", "uma", "uns", "umas", "and", "the", "of", "in", "to", "with", 
+  "for", "a", "an", "is", "or", "ou"
+]);
+
 // Smart Relevance Scoring Engine (Léxico + Semântico)
 function calculateRelevanceScore(
   query: string,
@@ -248,7 +489,9 @@ function calculateRelevanceScore(
   const qNorm = normalizeStr(query);
   if (!qNorm) return 1;
 
-  const qTokens = qNorm.split(/\s+/).filter(t => t.length > 0);
+  const rawTokens = qNorm.split(/\s+/).filter(t => t.length > 0);
+  const qTokens = rawTokens.filter(t => !STOP_WORDS.has(t));
+  const effectiveTokens = qTokens.length > 0 ? qTokens : rawTokens;
 
   const primary = normalizeStr(fields.primaryName || "");
   const secondary = normalizeStr(fields.secondaryName || "");
@@ -258,111 +501,97 @@ function calculateRelevanceScore(
   const tags = (fields.tags || []).map(normalizeStr);
 
   let score = 0;
+  let matchedMeaningfulToken = false;
+
+  // Exact or prefix match on Primary Name or Reference
+  if (primary === qNorm || ref === qNorm) {
+    score += 300;
+    matchedMeaningfulToken = true;
+  } else if (primary.startsWith(qNorm) || ref.startsWith(qNorm)) {
+    score += 200;
+    matchedMeaningfulToken = true;
+  } else if (primary.includes(qNorm) || ref.includes(qNorm)) {
+    score += 150;
+    matchedMeaningfulToken = true;
+  }
 
   // Boost semântico por conceito identificado
   if (activeConcept) {
     const fullText = `${primary} ${secondary} ${cat} ${summary} ${tags.join(" ")}`;
     
-    // Triggers do sentimento
     for (const trigger of activeConcept.triggers) {
       const normTrig = normalizeSemanticStr(trigger);
       if (normTrig && fullText.includes(normTrig)) {
         score += 75;
-        break;
-      }
-    }
-
-    // Sinônimos bíblicos do sentimento
-    for (const syn of activeConcept.synonyms) {
-      const normSyn = normalizeSemanticStr(syn);
-      if (normSyn && fullText.includes(normSyn)) {
-        score += 45;
+        matchedMeaningfulToken = true;
         break;
       }
     }
   }
 
-  // Exact or prefix match on Primary Name or Reference
-  if (primary === qNorm || ref === qNorm) {
-    score += 250;
-  } else if (primary.startsWith(qNorm) || ref.startsWith(qNorm)) {
-    score += 180;
-  } else if (primary.includes(qNorm) || ref.includes(qNorm)) {
-    score += 120;
-  }
-
-  // Token level matching
-  for (const token of qTokens) {
+  // Token level matching ignoring stop words
+  for (const token of effectiveTokens) {
     if (token.length === 0) continue;
 
-    // Check if token is chapter/verse number like "23" or "3:17"
     const isNumRef = /^(\d+|[0-9:]+)$/.test(token);
 
     if (isNumRef) {
       if (ref && ref.includes(token)) {
         score += 90;
+        matchedMeaningfulToken = true;
       }
       continue;
     }
 
-    // Short tokens (length <= 2) MUST match as exact words (e.g. "Jó" vs "João")
     if (token.length <= 2) {
-      if (hasExactWord(primary, token)) score += 80;
-      if (hasExactWord(ref, token)) score += 90;
-      if (hasExactWord(cat, token)) score += 60;
-      if (tags.some(t => t === token)) score += 70;
+      if (hasExactWord(primary, token)) { score += 100; matchedMeaningfulToken = true; }
+      else if (hasExactWord(ref, token)) { score += 90; matchedMeaningfulToken = true; }
+      else if (tags.some(t => t === token)) { score += 80; matchedMeaningfulToken = true; }
       continue;
     }
 
-    // For tokens length >= 3:
-    let matchedInToken = false;
-
-    // Primary name match
     if (hasExactWord(primary, token)) {
-      score += 100;
-      matchedInToken = true;
+      score += 120;
+      matchedMeaningfulToken = true;
     } else if (primary.includes(token)) {
       const pWords = primary.split(/\s+/);
       if (pWords.some(w => w.startsWith(token))) {
-        score += 60;
-        matchedInToken = true;
+        score += 80;
+        matchedMeaningfulToken = true;
       }
     }
 
-    // Reference match
     if (hasExactWord(ref, token) || ref.includes(token)) {
       score += 110;
-      matchedInToken = true;
+      matchedMeaningfulToken = true;
     }
 
-    // Category / Badge match
-    if (hasExactWord(cat, token) || cat.includes(token)) {
-      score += 70;
-      matchedInToken = true;
-    }
-
-    // Tags match
     if (tags.some(t => t === token || t.startsWith(token) || hasExactWord(t, token))) {
-      score += 60;
-      matchedInToken = true;
+      score += 70;
+      matchedMeaningfulToken = true;
     }
 
-    // Summary / Meditation match
+    if (hasExactWord(cat, token)) {
+      score += 50;
+      matchedMeaningfulToken = true;
+    }
+
     if (hasExactWord(summary, token)) {
-      score += 40;
-      matchedInToken = true;
+      score += 30;
+      matchedMeaningfulToken = true;
     } else if (summary.includes(token)) {
-      score += 20;
-      matchedInToken = true;
+      score += 15;
+      matchedMeaningfulToken = true;
     }
   }
+
+  if (!matchedMeaningfulToken) return 0;
 
   return score;
 }
 
 const SearchPage = () => {
   const navigate = useNavigate();
-  const { toast } = useToast();
   const { t, language } = useLanguage();
   const isEn = language === "en";
 
@@ -384,6 +613,27 @@ const SearchPage = () => {
   const [devotionalFavorites, setDevotionalFavorites] = useState<number[]>([]);
   const [copiedVerse, setCopiedVerse] = useState(false);
   const [copiedDevotional, setCopiedDevotional] = useState(false);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const searchRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (searchRef.current && !searchRef.current.contains(event.target as Node)) {
+        setShowSuggestions(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setShowSuggestions(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, []);
 
   // Visible counts for "Ver mais" / pagination in tabs
   const [visibleMomentsCount, setVisibleMomentsCount] = useState(12);
@@ -392,6 +642,56 @@ const SearchPage = () => {
   const [visibleTopicsCount, setVisibleTopicsCount] = useState(12);
   const [visibleDevotionalsCount, setVisibleDevotionalsCount] = useState(12);
   const [visibleVersesCount, setVisibleVersesCount] = useState(12);
+
+  // Live Google-style autocomplete suggestions as user types
+  const liveSuggestions = useMemo(() => {
+    const qNorm = normalizeStr(query);
+    if (!qNorm || qNorm.length < 1) return [];
+
+    const suggestions: Array<{ text: string; label: string; category: string; type: "character" | "topic" | "moment" | "devotional" | "history" }> = [];
+
+    // History matches (must contain typed query)
+    history.forEach(h => {
+      const hNorm = normalizeStr(h);
+      if (hNorm.includes(qNorm) && suggestions.length < 5) {
+        suggestions.push({ text: h, label: h, category: isEn ? "Recent" : "Recente", type: "history" });
+      }
+    });
+
+    // Character matches (name MUST contain typed letters)
+    allBiblicalCharacters.forEach(c => {
+      const cleanName = stripLeadingNumber(c.name);
+      const nameNorm = normalizeStr(cleanName);
+      if (nameNorm.includes(qNorm)) {
+        if (!suggestions.some(s => s.text.toLowerCase() === cleanName.toLowerCase())) {
+          suggestions.push({ text: cleanName, label: cleanName, category: isEn ? "Character" : "Personagem", type: "character" });
+        }
+      }
+    });
+
+    // Moments matches (name MUST contain typed letters)
+    SEMANTIC_CONCEPTS.forEach(m => {
+      const mNorm = normalizeStr(m.name);
+      if (mNorm.includes(qNorm)) {
+        if (!suggestions.some(s => s.text.toLowerCase() === m.name.toLowerCase())) {
+          suggestions.push({ text: m.name, label: m.name, category: isEn ? "Theme" : "Momento", type: "moment" });
+        }
+      }
+    });
+
+    // Knowledge/Topic matches (name MUST contain typed letters)
+    allBiblicalTopics.forEach(t => {
+      const cleanName = stripLeadingNumber(t.name);
+      const nameNorm = normalizeStr(cleanName);
+      if (nameNorm.includes(qNorm)) {
+        if (!suggestions.some(s => s.text.toLowerCase() === cleanName.toLowerCase())) {
+          suggestions.push({ text: cleanName, label: cleanName, category: isEn ? "Knowledge" : "Tema", type: "topic" });
+        }
+      }
+    });
+
+    return suggestions.filter(s => normalizeStr(s.label).includes(qNorm)).slice(0, 5);
+  }, [query, history, isEn]);
 
   // Load history e devotional favorites
   useEffect(() => {
@@ -407,7 +707,7 @@ const SearchPage = () => {
   const allDailyDevotionals = useMemo(() => getLocalizedDevotionals(language), [language]);
   const readingPlans = useMemo(() => getLocalizedReadingPlans(language), [language]);
 
-  // Build unified searchable devotionals from devotionalsData (exactly 105)
+  // Build unified searchable devotionals from devotionalsData (730 devotionals)
   const unifiedSearchDevotionals = useMemo<UnifiedSearchDevotional[]>(() => {
     return allDailyDevotionals.map((d) => ({
       id: `dev-${d.id}`,
@@ -524,22 +824,6 @@ const SearchPage = () => {
         return;
       }
 
-      // 3. Fallback online com API pública caso o termo não tenha correspondido localmente
-      try {
-        const res = await fetch(`https://bible-api.com/${encodeURIComponent(q)}?translation=almeida`);
-        if (res.ok) {
-          const data = await res.json();
-          if (data.verses?.length) {
-            setResults(data.verses.map((v: any) => ({ book_name: v.book_name, chapter: v.chapter, verse: v.verse, text: v.text })));
-            setDetectedConcept(null);
-            setMatchedConcepts([]);
-            return;
-          }
-        }
-      } catch (err) {
-        console.warn("[SearchPage] bible-api search fallback failed:", err);
-      }
-
       setResults([]);
       setDetectedConcept(null);
       setMatchedConcepts([]);
@@ -568,14 +852,6 @@ const SearchPage = () => {
     const updated = isFav ? devotionalFavorites.filter(fId => fId !== id) : [...devotionalFavorites, id];
     setDevotionalFavorites(updated);
     localStorage.setItem("biblia-devocionais-favoritos", JSON.stringify(updated));
-    toast({
-      title: isFav 
-        ? (isEn ? "Removed from favorites" : "Removido dos favoritos") 
-        : (isEn ? "Devotional saved successfully!" : "Devocional salvo com sucesso!"),
-      description: isFav 
-        ? (isEn ? "Devotional removed from your favorites." : "Devocional removido de seus favoritos.") 
-        : (isEn ? "Access it anytime on the devotionals page." : "Acesse sempre que quiser na página de devocionais.")
-    });
   };
 
   // Conceito semântico ativo calculado a partir da busca do usuário
@@ -598,7 +874,7 @@ const SearchPage = () => {
           tags: entity.tags
         }, activeSemanticConcept)
       }))
-      .filter(item => item.score > 20)
+      .filter(item => item.score >= 50)
       .sort((a, b) => b.score - a.score)
       .map(item => item.entity);
   }, [searchQuery, activeSemanticConcept]);
@@ -617,7 +893,7 @@ const SearchPage = () => {
           tags: c.tags
         }, activeSemanticConcept)
       }))
-      .filter(item => item.score > 15)
+      .filter(item => item.score >= 55)
       .sort((a, b) => b.score - a.score)
       .map(item => item.character);
   }, [searchQuery, activeSemanticConcept]);
@@ -636,7 +912,7 @@ const SearchPage = () => {
           tags: t.tags
         }, activeSemanticConcept)
       }))
-      .filter(item => item.score > 15)
+      .filter(item => item.score >= 55)
       .sort((a, b) => b.score - a.score)
       .map(item => item.topic);
   }, [searchQuery, activeSemanticConcept]);
@@ -656,7 +932,7 @@ const SearchPage = () => {
           summary: p.description
         }, activeSemanticConcept)
       }))
-      .filter(item => item.score > 15)
+      .filter(item => item.score >= 45)
       .sort((a, b) => b.score - a.score)
       .map(item => item.plan);
   }, [searchQuery, readingPlans, activeSemanticConcept]);
@@ -675,7 +951,7 @@ const SearchPage = () => {
           summary: d.meditation
         }, activeSemanticConcept)
       }))
-      .filter(item => item.score > 15)
+      .filter(item => item.score >= 45)
       .sort((a, b) => b.score - a.score)
       .map(item => item.devotional);
   }, [searchQuery, unifiedSearchDevotionals, activeSemanticConcept]);
@@ -694,7 +970,7 @@ const SearchPage = () => {
           summary: v.text
         }, activeSemanticConcept)
       }))
-      .filter(item => item.score > 15)
+      .filter(item => item.score >= 45)
       .sort((a, b) => b.score - a.score)
       .map(item => item.verse);
   }, [searchQuery, activeSemanticConcept]);
@@ -703,150 +979,274 @@ const SearchPage = () => {
   const filteredMoments = useMemo(() => {
     if (!searchQuery.trim()) return SEMANTIC_CONCEPTS;
 
-    const detectedIds = new Set<string>();
-    if (detectedConcept) detectedIds.add(detectedConcept.id);
-    matchedConcepts.forEach(m => detectedIds.add(m.id));
-
     const qNorm = normalizeSemanticStr(searchQuery);
-    const qTokens = qNorm.split(/\s+/).filter(t => t.length >= 3);
+    const rawTokens = qNorm.split(/\s+/).filter(t => t.length > 0);
+    const meaningfulTokens = rawTokens.filter(t => !STOP_WORDS.has(t) && t.length >= 2);
+
+    if (meaningfulTokens.length === 0) return [];
 
     return SEMANTIC_CONCEPTS.filter((c) => {
-      if (detectedIds.has(c.id)) return true;
-
       const nameNorm = normalizeSemanticStr(c.name);
       const badgeNorm = normalizeSemanticStr(c.badge);
       const descNorm = normalizeSemanticStr(c.description);
 
-      const trigMatch = c.triggers.some((t) => {
-        const tNorm = normalizeSemanticStr(t);
-        return tNorm === qNorm || qNorm.includes(tNorm) || (qTokens.length > 0 && qTokens.some(qt => tNorm.split(/\s+/).includes(qt)));
+      return meaningfulTokens.some(token => {
+        const trigMatch = c.triggers.some(t => normalizeSemanticStr(t).includes(token));
+        const synMatch = c.synonyms.some(s => normalizeSemanticStr(s).includes(token));
+        return nameNorm.includes(token) || badgeNorm.includes(token) || descNorm.includes(token) || trigMatch || synMatch;
       });
-      const synMatch = c.synonyms.some((s) => {
-        const sNorm = normalizeSemanticStr(s);
-        return sNorm === qNorm || qNorm.includes(sNorm);
-      });
-
-      return nameNorm.includes(qNorm) || badgeNorm.includes(qNorm) || descNorm.includes(qNorm) || trigMatch || synMatch;
-    }).sort((a, b) => {
-      // Prioritize the detected concept and matched concepts
-      const aDetected = detectedIds.has(a.id);
-      const bDetected = detectedIds.has(b.id);
-      if (aDetected && !bDetected) return -1;
-      if (!aDetected && bDetected) return 1;
-      return 0;
     });
-  }, [searchQuery, detectedConcept, matchedConcepts]);
+  }, [searchQuery]);
 
   return (
-    <div className="min-h-screen bg-background pb-20 md:pb-0">
+    <div className="min-h-screen bg-background pb-20 md:pb-0 relative select-none">
       <Header />
-      <section className="container mx-auto px-4 py-5 sm:py-8">
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mx-auto max-w-4xl space-y-6">
+
+      {/* Efeito de iluminação azul luminoso atrás do topo e da barra de busca (idêntico à tela de IA) */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden select-none z-0">
+        <div
+          className="absolute left-1/2 top-[220px] sm:top-[250px] -translate-x-1/2 -translate-y-1/2 w-[135vw] max-w-[1100px] h-[560px] sm:h-[640px] rounded-full opacity-90 sm:opacity-95 pointer-events-none"
+          style={{
+            background:
+              "radial-gradient(ellipse 72% 52% at 50% 50%, rgba(14, 116, 224, 0.36) 0%, rgba(2, 132, 199, 0.20) 34%, rgba(30, 58, 138, 0.08) 62%, transparent 82%)",
+          }}
+        />
+        <div
+          className="absolute left-1/2 top-[220px] sm:top-[250px] -translate-x-1/2 -translate-y-1/2 w-[90vw] max-w-[760px] h-[320px] rounded-full opacity-80 pointer-events-none"
+          style={{
+            background:
+              "radial-gradient(ellipse 60% 42% at 50% 50%, rgba(56, 189, 248, 0.28) 0%, rgba(14, 165, 233, 0.12) 45%, transparent 78%)",
+          }}
+        />
+      </div>
+
+      <section className="container mx-auto px-4 py-4 sm:py-8 relative z-10">
+        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mx-auto max-w-4xl space-y-4 sm:space-y-6">
           
-          {/* Header Title */}
-          <div>
-            <h1 className="font-serif text-xl font-bold text-foreground sm:text-2xl flex items-center gap-2">
-              <Search className="h-5 w-5 text-accent" />
-              {isEn ? "Biblical Search and Knowledge" : "Busca Bíblica e Conhecimento"}
+          {/* Centralized Header Title (Google Style) */}
+          <div className="text-center space-y-1.5 sm:space-y-2 flex flex-col items-center">
+            <div className="hidden sm:flex items-center justify-center gap-2 mb-1">
+              <Search className="h-7 w-7 text-accent" />
+            </div>
+            <h1 className="font-serif text-xl sm:text-3xl font-extrabold text-foreground tracking-tight">
+              {isEn ? "Biblical Search & Knowledge" : "Busca Bíblica e Conhecimento"}
             </h1>
-            <p className="text-xs text-muted-foreground mt-1">
+            <p className="text-xs sm:text-sm text-muted-foreground max-w-lg mx-auto [text-wrap:balance]">
               {isEn 
-                ? "Search for any word, verse, 100+ biblical characters, themes, and full devotionals."
-                : "Pesquise qualquer palavra, versículo, mais de 100 personagens bíblicos, temas e devocionais completos."}
+                ? "Type a topic, verse, character or emotion to find exact biblical answers and devotionals."
+                : "Digite um tema, versículo, personagem ou emoção para encontrar respostas e devocionais exatos."}
             </p>
           </div>
 
-          {/* Search Input Bar */}
-          <div className="space-y-2.5">
-            <form onSubmit={(e) => { e.preventDefault(); handleSearch(query); }} className="flex flex-col gap-2.5">
-              <div className="flex gap-2 items-center w-full">
-                <div className="relative flex-1 min-w-0">
-                  <input 
-                    id="search-input"
-                    type="text"
-                    inputMode="search"
-                    aria-label={isEn ? "Biblical search field" : "Campo de busca bíblica"}
-                    maxLength={68}
-                    value={query} 
-                    onChange={(e) => {
-                      const val = e.target.value.slice(0, 68);
-                      setQuery(val);
-                      if (!val) {
-                        setSearchQuery("");
-                        setSearched(false);
-                        setResults([]);
-                      }
-                    }} 
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault();
-                        handleSearch(query);
-                      }
-                    }}
-                    placeholder={isEn ? "Search something biblical..." : "Buscar algo bíblico..."}
-                    className={`w-full rounded-xl glass-card py-2.5 sm:py-3.5 ${query ? "pl-3.5" : "pl-8 sm:pl-10"} pr-12 sm:pr-20 text-[12px] sm:text-sm text-foreground placeholder:text-[11.5px] sm:placeholder:text-sm placeholder:text-muted-foreground focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent transition-all duration-200 shadow-sm`}
-                  />
-                  {!query && <Search className="absolute left-2.5 sm:left-3 top-1/2 z-10 h-3.5 w-3.5 sm:h-4 sm:w-4 -translate-y-1/2 text-muted-foreground pointer-events-none" />}
-                  <div className="absolute right-1.5 sm:right-2 top-1/2 -translate-y-1/2 flex items-center gap-0.5 sm:gap-1 z-10">
-                    <VoiceInputButton
-                      onTranscript={(transcript) => {
-                        const newQuery = query ? `${query.trim()} ${transcript}` : transcript;
-                        setQuery(newQuery);
-                        handleSearch(newQuery);
-                      }}
-                      size="xs"
-                      title={isEn ? "Search with voice" : "Pesquisar por voz"}
-                    />
-                    {query && (
-                      <button
-                        type="button"
-                        aria-label={isEn ? "Clear search input" : "Limpar campo de busca"}
-                        onClick={() => { setQuery(""); setSearchQuery(""); setSearched(false); setResults([]); }}
-                        className="p-1 text-muted-foreground hover:text-foreground cursor-pointer"
-                      >
-                        <X className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                      </button>
-                    )}
-                  </div>
-                </div>
+          {/* Centralized Google-Style Search Box */}
+          <div ref={searchRef} className="relative w-full max-w-2xl mx-auto space-y-3">
+            <form 
+              onSubmit={(e) => { 
+                e.preventDefault(); 
+                setShowSuggestions(false);
+                handleSearch(query); 
+              }} 
+              className="flex flex-col gap-3"
+            >
+              <div className="liquid-glass-search-bar relative flex items-center w-full rounded-full overflow-hidden">
+                <Search className="absolute left-4 sm:left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-accent pointer-events-none shrink-0" />
+                
+                <input 
+                  id="search-input"
+                  type="text"
+                  inputMode="search"
+                  autoComplete="off"
+                  aria-label={isEn ? "Biblical search field" : "Campo de busca bíblica"}
+                  maxLength={70}
+                  value={query} 
+                  onChange={(e) => {
+                    const val = e.target.value.slice(0, 70);
+                    setQuery(val);
+                    setShowSuggestions(true);
+                    if (!val) {
+                      setSearchQuery("");
+                      setSearched(false);
+                      setResults([]);
+                    }
+                  }} 
+                  onFocus={() => {
+                    setShowSuggestions(true);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      setShowSuggestions(false);
+                      handleSearch(query);
+                    }
+                  }}
+                  placeholder={isEn ? "Search something biblical..." : "Buscar algo bíblico..."}
+                  className="w-full bg-transparent py-3.5 sm:py-4 pl-12 sm:pl-14 pr-20 sm:pr-24 text-[16px] sm:text-base text-foreground placeholder:text-muted-foreground/70 focus:outline-none rounded-full"
+                />
 
-                <button type="submit" disabled={loading || !query.trim()} aria-label={isEn ? "Execute biblical search" : "Executar busca bíblica"} className="rounded-xl bg-primary px-3.5 sm:px-5 py-2.5 sm:py-3.5 text-xs sm:text-sm font-semibold text-primary-foreground disabled:opacity-50 transition-all hover:opacity-90 shadow-sm flex items-center gap-1 sm:gap-1.5 shrink-0 active:scale-95">
-                  {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <> <Search className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> {isEn ? "Search" : "Buscar"} </>}
-                </button>
+                <div className="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 flex items-center gap-1.5 sm:gap-2">
+                  {query && (
+                    <button
+                      type="button"
+                      aria-label={isEn ? "Clear search input" : "Limpar campo de busca"}
+                      onClick={() => { setQuery(""); setSearchQuery(""); setSearched(false); setResults([]); setShowSuggestions(false); }}
+                      className="p-1.5 rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary/80 transition-colors cursor-pointer"
+                    >
+                      <X className="h-4 w-4 sm:h-5 sm:w-5" />
+                    </button>
+                  )}
+
+                  <VoiceInputButton
+                    onTranscript={(transcript) => {
+                      const newQuery = query ? `${query.trim()} ${transcript}` : transcript;
+                      setQuery(newQuery);
+                      setShowSuggestions(false);
+                      handleSearch(newQuery);
+                    }}
+                    size="md"
+                    iconClassName="h-5 w-5 sm:h-5 sm:w-5"
+                    title={isEn ? "Search with voice" : "Pesquisar por voz"}
+                  />
+                </div>
               </div>
 
-              {/* BOTÃO "PERGUNTAR À IA BÍBLICA" - Exibido com largura total quando o usuário digita alguma busca */}
-              {query.trim().length > 0 && (
-                <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="w-full">
+              {/* ASK BIBLICAL AI CARD - SHOWN DIRECTLY ATTACHED UNDER SEARCH BAR AFTER EXECUTING SEARCH */}
+              {searched && searchQuery.trim().length > 0 && !showSuggestions && (
+                <motion.div initial={{ opacity: 0, y: -2 }} animate={{ opacity: 1, y: 0 }} className="w-full mt-1">
                   <button
                     type="button"
-                    onClick={() => handleAskAI(isEn ? `Tell me more about the biblical knowledge, devotionals or character related to: ${query}` : `Fale mais sobre o conhecimento bíblico, devocionais ou personagem referente a: ${query}`)}
-                    className="w-full rounded-xl border border-accent/40 bg-gradient-to-r from-accent/15 via-accent/10 to-primary/10 p-2.5 sm:p-3 hover:border-accent hover:bg-accent/20 transition-all flex items-center justify-between gap-2.5 group shadow-sm text-left active:scale-[0.99]"
+                    onClick={() => handleAskAI(isEn ? `Tell me more about the biblical knowledge, devotionals or character related to: ${searchQuery}` : `Fale mais sobre o conhecimento bíblico, devocionais ou personagem referente a: ${searchQuery}`)}
+                    className="w-full rounded-2xl border border-accent/40 bg-gradient-to-r from-accent/15 via-accent/10 to-primary/10 p-3 sm:p-3.5 hover:border-accent hover:bg-accent/20 transition-all flex items-center justify-between gap-3 group shadow-md text-left active:scale-[0.99] cursor-pointer"
                   >
-                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-accent-foreground shrink-0 shadow-sm">
-                        <Sparkles className="h-4 w-4" />
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
+                      <div className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-xl bg-accent text-accent-foreground shrink-0 shadow-sm">
+                        <Bot className="h-6 w-6 sm:h-[26px] sm:w-[26px]" />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="text-xs font-bold text-foreground truncate">
-                          {isEn ? "Ask Biblical AI about " : "Perguntar à IA Bíblica sobre "}<span className="text-accent underline font-serif">"{query}"</span>
+                        <p className="text-xs sm:text-sm font-bold text-foreground truncate">
+                          {isEn ? "Ask Biblical AI about " : "Perguntar à IA Bíblica sobre "}<span className="text-accent underline font-serif">"{searchQuery}"</span>
                         </p>
-                        <p className="text-[11px] text-muted-foreground line-clamp-1">
+                        <p className="text-[11px] sm:text-xs text-muted-foreground line-clamp-1">
                           {isEn ? "Get theological insights, historical context and instant devotionals." : "Obtenha explicações teológicas, contexto histórico e devocionais instantâneos."}
                         </p>
                       </div>
                     </div>
-                    <div className="rounded-lg bg-accent/20 px-2.5 sm:px-3 py-1.5 text-xs font-bold text-accent group-hover:bg-accent group-hover:text-accent-foreground transition-all flex items-center gap-1 shrink-0">
-                      <Bot className="h-3.5 w-3.5" /> <span className="hidden xs:inline">{isEn ? "Ask" : "Perguntar"}</span>
+                    <div className="rounded-xl bg-accent px-3 py-2 text-xs font-bold text-accent-foreground group-hover:bg-accent/90 transition-all flex items-center gap-1.5 shrink-0 shadow-sm">
+                      <Bot className="h-3.5 w-3.5" /> <span>{isEn ? "Ask AI" : "Perguntar à IA"}</span>
                     </div>
                   </button>
                 </motion.div>
               )}
+
+              {/* LIVE GOOGLE-STYLE AUTOCOMPLETE SUGGESTIONS & HISTORY POPUP */}
+              <AnimatePresence>
+                {showSuggestions && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                    transition={{ duration: 0.15 }}
+                    className="liquid-glass-search-popup absolute left-0 right-0 top-full mt-2.5 z-50 rounded-2xl overflow-hidden"
+                  >
+                    <div className="p-2 space-y-1 max-h-[420px] overflow-y-auto themed-scrollbar">
+                    {/* Full-width Search History List (max 5 items) - Only shown when input is empty */}
+                    {!query.trim() && history.slice(0, 5).map((hItem) => (
+                      <div
+                        key={hItem}
+                        onClick={() => {
+                          setQuery(hItem);
+                          setShowSuggestions(false);
+                          handleSearch(hItem);
+                        }}
+                        className="group w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-accent/15 transition-all cursor-pointer text-left"
+                      >
+                        <div className="flex items-center gap-3 min-w-0 flex-1">
+                          <Clock className="h-4 w-4 text-muted-foreground group-hover:text-accent transition-colors shrink-0" />
+                          <span className="text-sm font-medium text-foreground truncate group-hover:text-accent transition-colors">
+                            {hItem}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          title={isEn ? "Remove item" : "Remover item"}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            removeFromHistory(hItem);
+                          }}
+                          className="p-1 rounded-full text-muted-foreground/70 hover:text-red-500 hover:bg-background/80 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-all cursor-pointer shrink-0"
+                        >
+                          <X className="h-4 w-4" />
+                        </button>
+                      </div>
+                    ))}
+
+                    {/* Popular/Trending search recommendations shown ONLY if input is empty AND history has 3 or fewer items */}
+                    {!query.trim() && history.length <= 3 && [
+                      { text: isEn ? "Anxiety and peace" : "Ansiedade e paz" },
+                      { text: isEn ? "Psalm 23 - The Lord is my shepherd" : "Salmo 23 - O Senhor é meu pastor" },
+                      { text: isEn ? "Love and forgiveness" : "Amor e perdão" },
+                      { text: isEn ? "Faith and courage in hard times" : "Fé e coragem em tempos difíceis" },
+                      { text: isEn ? "Story of David and Goliath" : "História de Davi e Golias" }
+                    ].map((item) => (
+                      <div
+                        key={item.text}
+                        onClick={() => {
+                          setQuery(item.text);
+                          setShowSuggestions(false);
+                          handleSearch(item.text);
+                        }}
+                        className="group w-full px-3.5 py-2.5 rounded-xl flex items-center gap-3 text-left hover:bg-accent/15 transition-colors cursor-pointer"
+                      >
+                        <TrendingUp className="h-4 w-4 text-accent transition-colors shrink-0" />
+                        <p className="text-sm font-medium text-foreground truncate group-hover:text-accent transition-colors">
+                          {item.text}
+                        </p>
+                      </div>
+                    ))}
+
+                    {/* Live Query Autocomplete Suggestions - Shown when typing */}
+                    {query.trim().length > 0 && liveSuggestions.map((item, index) => (
+                      <div
+                        key={`${item.type}-${item.text}-${index}`}
+                        onClick={() => {
+                          setQuery(item.text);
+                          setShowSuggestions(false);
+                          handleSearch(item.text);
+                        }}
+                        className="group w-full px-3.5 py-2.5 rounded-xl flex items-center gap-3 text-left hover:bg-accent/15 transition-colors cursor-pointer"
+                      >
+                        {item.type === "history" ? (
+                          <Clock className="h-4 w-4 text-muted-foreground group-hover:text-accent transition-colors shrink-0" />
+                        ) : (
+                          <TrendingUp className="h-4 w-4 text-accent transition-colors shrink-0" />
+                        )}
+                        <p className="text-sm font-medium text-foreground truncate group-hover:text-accent transition-colors">
+                          {item.label}
+                        </p>
+                      </div>
+                    ))}
+
+                    {query.trim().length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowSuggestions(false);
+                          handleSearch(query);
+                        }}
+                        className="w-full mt-1 px-4 py-2.5 rounded-xl bg-sky-400/15 hover:bg-sky-400/25 border border-sky-400/25 text-accent font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                      >
+                        <Search className="h-3.5 w-3.5" />
+                        <span>{isEn ? `Search "${query}"` : `Buscar "${query}"`}</span>
+                      </button>
+                    )}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </form>
           </div>
 
           {/* Quick Category Tabs with Counts */}
-          <div className="flex gap-1.5 overflow-x-auto pb-2.5 scroll-smooth themed-scrollbar border-b border-border/30 relative [scrollbar-width:none] [&::-webkit-scrollbar]:hidden -mx-1 px-1">
+          <div className="flex gap-1.5 overflow-x-auto pb-2.5 scroll-smooth themed-scrollbar visible-scrollbar border-b border-border/30 relative -mx-1 px-1">
             {[
               { id: "todos", label: isEn ? "All and Highlights" : "Todos e Destaques", icon: Compass },
               ...(searched && results.length > 0 ? [{ id: "versiculos", label: isEn ? `Verses (${results.length})` : `Versículos (${results.length})`, icon: BookOpen }] : []),
@@ -900,51 +1300,35 @@ const SearchPage = () => {
                 </div>
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1 divide-y divide-border/20">
                 {matchedEntities.slice(0, 6).map((entity) => {
                   const shortName = getShortTitle(entity.name);
                   return (
                     <motion.div
                       key={entity.id}
-                      initial={{ opacity: 0, y: 5 }}
+                      initial={{ opacity: 0, y: 3 }}
                       animate={{ opacity: 1, y: 0 }}
-                      className="glass-card rounded-xl p-3.5 sm:p-4 space-y-2 border border-border/40 hover:border-accent/50 transition-all flex flex-col justify-between hover:shadow-md hover:shadow-accent/5 group overflow-hidden w-full"
+                      className="py-2.5 px-2 hover:bg-accent/5 rounded-lg transition-colors space-y-1"
                     >
-                      <div className="min-w-0">
-                        <div className="flex items-center justify-between gap-2 mb-1">
-                          <span className="rounded bg-accent/15 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-accent line-clamp-1">
-                            {entity.badge.split("•")[0].trim()}
-                          </span>
+                      <div className="flex items-center justify-between gap-2 min-w-0">
+                        <span className="text-[11px] sm:text-xs font-bold text-accent uppercase tracking-wider truncate min-w-0">{entity.badge.split("•")[0].trim()}</span>
+                        <div className="flex items-center gap-2.5 shrink-0 whitespace-nowrap">
                           <button
                             onClick={() => handleAskAI(entity.aiPrompt)}
-                            className="text-muted-foreground hover:text-accent p-1 transition-colors shrink-0 cursor-pointer"
-                            title={isEn ? "Ask AI" : "Perguntar à IA"}
+                            className="text-xs font-semibold text-accent hover:underline flex items-center gap-1 cursor-pointer"
                           >
-                            <Sparkles className="h-3.5 w-3.5" />
+                            <Bot className="h-3.5 w-3.5" /> <span>{isEn ? "AI" : "IA"}</span>
+                          </button>
+                          <button
+                            onClick={() => handleSearch(shortName)}
+                            className="text-xs font-semibold text-accent hover:underline flex items-center gap-1 cursor-pointer"
+                          >
+                            <Search className="h-3 w-3" /> <span>{isEn ? "Search" : "Buscar"}</span>
                           </button>
                         </div>
-                        <h3 className="font-serif text-sm font-bold text-foreground truncate">
-                          {stripLeadingNumber(entity.name)}
-                        </h3>
-                        <p className="text-xs text-muted-foreground mt-1 line-clamp-3 leading-relaxed">
-                          {entity.summary}
-                        </p>
                       </div>
-
-                      <div className="pt-2 border-t border-border/20 flex flex-wrap items-center justify-between gap-2">
-                        <button
-                          onClick={() => handleAskAI(entity.aiPrompt)}
-                          className="text-xs font-semibold text-accent hover:underline flex items-center gap-1 shrink-0 whitespace-nowrap cursor-pointer"
-                        >
-                          <Bot className="h-3.5 w-3.5" /> {isEn ? "Ask AI" : "Perguntar à IA"}
-                        </button>
-                        <button
-                          onClick={() => handleSearch(shortName)}
-                          className="text-[11px] font-semibold text-accent hover:underline flex items-center gap-1 min-w-0 max-w-full truncate cursor-pointer"
-                        >
-                          <Search className="h-3 w-3 shrink-0" /> <span className="truncate">{isEn ? `Search for ${shortName}` : `Buscar sobre ${shortName}`}</span>
-                        </button>
-                      </div>
+                      <h3 className="font-serif text-sm font-bold text-foreground">{stripLeadingNumber(entity.name)}</h3>
+                      <p className="text-xs text-muted-foreground leading-relaxed">{entity.summary}</p>
                     </motion.div>
                   );
                 })}
@@ -1009,40 +1393,35 @@ const SearchPage = () => {
                   };
 
                   return (
-                    <motion.div key={`${i}-${refreshTrigger}`} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.02 }}>
-                      <Link to={`/livro/${abbrev}/${r.chapter}`} className="relative block rounded-xl glass-card p-4 transition-all hover:border-accent/60 shadow-sm">
-                        <div className="flex items-start justify-between mb-1.5">
+                    <motion.div key={`${i}-${refreshTrigger}`} initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.02 }}>
+                      <Link to={`/livro/${abbrev}/${r.chapter}`} className="block py-3 px-2 border-b border-border/20 hover:bg-accent/5 rounded-lg transition-colors group">
+                        <div className="flex items-center justify-between mb-1">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <p className="text-[10px] font-bold uppercase tracking-wider text-accent">{reference}</p>
-                            {r.conceptName && (() => {
-                              const vVisual = getMomentVisual(r.conceptId);
-                              const VIcon = vVisual.icon;
-                              return (
-                                <span className={`rounded px-1.5 py-0.5 text-[9px] font-semibold flex items-center gap-1 ${vVisual.badgeBg} ${vVisual.badgeText}`}>
-                                  <VIcon className="h-2.5 w-2.5 shrink-0" />
-                                  <span>{r.conceptName}</span>
-                                </span>
-                              );
-                            })()}
+                            <span className="text-xs font-bold uppercase tracking-wider text-accent">{reference}</span>
+                            {r.conceptName && (
+                              <span className="text-[10px] text-accent/80 font-medium">
+                                • {r.conceptName}
+                              </span>
+                            )}
                           </div>
-                          <div className="flex items-center gap-2">
-                            <button onClick={(e) => toggleReaction(e, "favorites")} title={isEn ? "Favorites" : "Favoritos"} className={`p-1 transition-colors cursor-pointer ${isFavorite(verseId, "favorites") ? "text-accent" : "text-muted-foreground hover:text-accent"}`}>
+                          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                            <button onClick={(e) => toggleReaction(e, "favorites")} title={isEn ? "Favorites" : "Favoritos"} className={`p-1.5 sm:p-1 transition-colors cursor-pointer ${isFavorite(verseId, "favorites") ? "text-accent" : "text-muted-foreground hover:text-accent"}`}>
                               <Heart className={`h-3.5 w-3.5 ${isFavorite(verseId, "favorites") ? "fill-accent" : ""}`} />
                             </button>
-                            <button onClick={(e) => toggleReaction(e, "markings")} title={isEn ? "Highlights" : "Marcações"} className={`p-1 transition-colors cursor-pointer ${isFavorite(verseId, "markings") ? "text-accent" : "text-muted-foreground hover:text-accent"}`}>
+                            <button onClick={(e) => toggleReaction(e, "markings")} title={isEn ? "Highlights" : "Marcações"} className={`hidden sm:inline-flex p-1 transition-colors cursor-pointer ${isFavorite(verseId, "markings") ? "text-accent" : "text-muted-foreground hover:text-accent"}`}>
                               <Highlighter className="h-3.5 w-3.5" />
                             </button>
-                            <button onClick={(e) => toggleReaction(e, "notes")} title={isEn ? "Notes" : "Anotações"} className={`p-1 transition-colors cursor-pointer ${isFavorite(verseId, "notes") ? "text-accent" : "text-muted-foreground hover:text-accent"}`}>
+                            <button onClick={(e) => toggleReaction(e, "notes")} title={isEn ? "Notes" : "Anotações"} className={`hidden sm:inline-flex p-1 transition-colors cursor-pointer ${isFavorite(verseId, "notes") ? "text-accent" : "text-muted-foreground hover:text-accent"}`}>
                               <StickyNote className="h-3.5 w-3.5" />
                             </button>
                           </div>
                         </div>
-                        <p className="font-serif text-xs sm:text-sm leading-relaxed text-card-foreground">"{r.text}"</p>
+                        <p className="font-serif text-sm sm:text-base leading-relaxed text-foreground group-hover:text-accent transition-colors">"{r.text}"</p>
                         {r.contextReason && (
-                          <div className="mt-2.5 pt-2 border-t border-border/20 flex items-center gap-1.5 text-[11px] text-accent/90 font-medium">
-                            <Sparkles className="h-3 w-3 shrink-0 text-accent" />
-                            <span className="leading-snug">{r.contextReason}</span>
-                          </div>
+                          <p className="mt-1 text-xs text-muted-foreground flex items-center gap-1">
+                            <Sparkles className="h-3 w-3 text-accent shrink-0" />
+                            <span>{r.contextReason}</span>
+                          </p>
                         )}
                       </Link>
                     </motion.div>
@@ -1061,52 +1440,7 @@ const SearchPage = () => {
           {/* HISTORY AND SUGGESTIONS WHEN NOT SEARCHED OR BELOW SEARCH */}
           <div className="space-y-6 pt-2">
             
-            {/* History if available */}
-            {!searched && activeTab === "todos" && history.length > 0 && (
-              <div className="glass-card rounded-2xl border border-border/80 bg-card/60 p-4 sm:p-5 space-y-3 shadow-sm backdrop-blur-md">
-                <div className="flex items-center justify-between pb-2 border-b border-border/40">
-                  <div className="flex items-center gap-2">
-                    <div className="p-1.5 rounded-lg bg-accent/15 text-accent border border-accent/20">
-                      <Clock className="h-4 w-4" />
-                    </div>
-                    <span className="font-serif text-sm font-bold text-foreground">
-                      {isEn ? "Search History" : "Histórico de Buscas"}
-                    </span>
-                  </div>
-                  <button
-                    onClick={clearHistory}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium text-muted-foreground hover:text-destructive hover:bg-destructive/10 border border-transparent hover:border-destructive/20 transition-all duration-150 cursor-pointer"
-                  >
-                    <Trash2 className="h-3 w-3" />
-                    <span>{isEn ? "Clear" : "Limpar"}</span>
-                  </button>
-                </div>
 
-                <div className="flex flex-wrap gap-2 pt-0.5">
-                  {history.map((h) => (
-                    <div
-                      key={h}
-                      className="group inline-flex items-center gap-2 rounded-xl border border-border/80 bg-secondary/40 hover:bg-secondary/80 hover:border-accent/40 px-3 py-1.5 text-xs font-medium text-foreground transition-all duration-200 shadow-2xs"
-                    >
-                      <button
-                        onClick={() => handleSearch(h)}
-                        className="flex items-center gap-1.5 text-foreground hover:text-accent font-medium transition-colors cursor-pointer"
-                      >
-                        <Clock className="h-3 w-3 text-muted-foreground group-hover:text-accent transition-colors" />
-                        <span>{h}</span>
-                      </button>
-                      <button
-                        onClick={() => removeFromHistory(h)}
-                        className="p-0.5 rounded-md text-muted-foreground/70 hover:text-destructive hover:bg-destructive/15 transition-colors cursor-pointer"
-                        title={isEn ? "Remove from history" : "Remover do histórico"}
-                      >
-                        <X className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
 
             {/* TAB CONTENT: MOMENTOS DA VIDA E EMOÇÕES */}
             {((activeTab === "todos" && filteredMoments.length > 0) || activeTab === "momentos") && (
@@ -1133,78 +1467,39 @@ const SearchPage = () => {
                   )}
                 </div>
 
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {filteredMoments.slice(0, activeTab === "todos" ? 4 : visibleMomentsCount).map((moment) => {
-                    const visual = getMomentVisual(moment.id);
-                    const MomentIcon = visual.icon;
-                    return (
-                      <motion.div
-                        key={moment.id}
-                        initial={{ opacity: 0, y: 5 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className={`glass-card rounded-xl p-3.5 sm:p-4 space-y-3 border border-border/40 ${visual.accentBorder} transition-all flex flex-col justify-between hover:shadow-md hover:shadow-accent/5 group overflow-hidden w-full`}
-                      >
-                        <div className="space-y-2.5 min-w-0">
-                          <div className="flex items-start justify-between gap-2.5">
-                            <div className="flex items-center gap-2.5 min-w-0">
-                              <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${visual.iconBg} border ${visual.iconBorder} shadow-2xs`}>
-                                <MomentIcon className={`h-5 w-5 ${visual.iconColor}`} />
-                              </div>
-                              <div className="min-w-0">
-                                <div className="flex items-center gap-1.5 flex-wrap">
-                                  <span className={`rounded px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider ${visual.badgeBg} ${visual.badgeText}`}>
-                                    {moment.badge}
-                                  </span>
-                                </div>
-                                <h3 className="font-serif text-sm sm:text-base font-bold text-foreground group-hover:text-accent transition-colors truncate mt-0.5">
-                                  {moment.name}
-                                </h3>
-                              </div>
-                            </div>
-                          </div>
-
-                          <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
-                            {moment.description}
-                          </p>
-
-                          {/* Quick curated verses pill tags */}
-                          <div className="flex flex-wrap gap-1 pt-0.5">
-                            {moment.curatedVerses.slice(0, 3).map((v, vi) => (
-                              <span
-                                key={vi}
-                                className="text-[10px] bg-secondary/80 text-muted-foreground px-2 py-0.5 rounded-md font-mono"
-                              >
-                                {v.reference}
-                              </span>
-                            ))}
-                            {moment.curatedVerses.length > 3 && (
-                              <span className="text-[10px] text-muted-foreground/80 px-1 py-0.5">
-                                +{moment.curatedVerses.length - 3} {isEn ? "more" : "mais"}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-
-                        <div className="pt-2 border-t border-border/20 flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-[11px] text-muted-foreground font-medium flex items-center gap-1 truncate">
-                            <BookOpen className="h-3 w-3 shrink-0 text-muted-foreground/70" />
-                            {moment.curatedVerses.length} {isEn ? "passages" : "passagens"}
+                <div className="space-y-1 divide-y divide-border/20">
+                  {filteredMoments.slice(0, activeTab === "todos" ? 4 : visibleMomentsCount).map((moment) => (
+                    <motion.div
+                      key={moment.id}
+                      initial={{ opacity: 0, y: 3 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="py-2.5 px-2 hover:bg-accent/5 rounded-lg transition-colors space-y-1"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-accent uppercase tracking-wider">{moment.badge}</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setDetectedConcept(moment);
+                            handleSearch(moment.name);
+                          }}
+                          className="inline-flex items-center gap-1 text-xs font-bold text-accent hover:underline cursor-pointer"
+                        >
+                          <span>{isEn ? "View Verses" : "Ver Versículos"}</span>
+                          <ArrowRight className="h-3 w-3" />
+                        </button>
+                      </div>
+                      <h3 className="font-serif text-sm font-bold text-foreground">{moment.name}</h3>
+                      <p className="text-xs text-muted-foreground leading-relaxed">{moment.description}</p>
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {moment.curatedVerses.slice(0, 4).map((v, vi) => (
+                          <span key={vi} className="text-[11px] text-accent/90 font-mono font-medium">
+                            {v.reference}
                           </span>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setDetectedConcept(moment);
-                              handleSearch(moment.name);
-                            }}
-                            className="inline-flex items-center gap-1.5 text-xs font-bold text-accent hover:underline shrink-0 ml-auto cursor-pointer group-hover:translate-x-0.5 transition-transform"
-                          >
-                            <span>{isEn ? "View Verses" : "Ver Versículos"}</span>
-                            <ArrowRight className="h-3 w-3" />
-                          </button>
-                        </div>
-                      </motion.div>
-                    );
-                  })}
+                        ))}
+                      </div>
+                    </motion.div>
+                  ))}
                 </div>
 
                 {filteredMoments.length === 0 && activeTab === "momentos" && (
@@ -1214,12 +1509,14 @@ const SearchPage = () => {
                 )}
 
                 {activeTab === "momentos" && visibleMomentsCount < filteredMoments.length && (
-                  <div className="text-center pt-2">
+                  <div className="flex justify-center pt-3">
                     <button
+                      type="button"
                       onClick={() => setVisibleMomentsCount(prev => prev + 12)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-5 py-2.5 text-xs font-bold text-foreground hover:border-accent hover:text-accent transition-all shadow-sm cursor-pointer"
+                      className="inline-flex items-center justify-center gap-2 rounded-full liquid-glass-pill px-6 py-2.5 text-xs font-semibold text-foreground hover:text-accent active:scale-95 transition-all cursor-pointer"
                     >
-                      <ChevronDown className="h-4 w-4" /> {isEn ? `Load More Moments (${filteredMoments.length - visibleMomentsCount} remaining)` : `Carregar Mais Momentos (${filteredMoments.length - visibleMomentsCount} restantes)`}
+                      <ChevronDown className="h-4 w-4 text-accent" />
+                      <span>{isEn ? "Load More Moments" : "Carregar mais momentos"}</span>
                     </button>
                   </div>
                 )}
@@ -1249,32 +1546,26 @@ const SearchPage = () => {
                   )}
                 </div>
 
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-1 divide-y divide-border/20">
                   {filteredReadingPlans.slice(0, activeTab === "todos" ? 4 : visiblePlansCount).map((plan) => (
                     <motion.div
                       key={plan.id}
-                      initial={{ opacity: 0, y: 5 }}
+                      initial={{ opacity: 0, y: 3 }}
                       animate={{ opacity: 1, y: 0 }}
-                      className="glass-card rounded-xl p-3.5 sm:p-4 space-y-2 border border-border/40 hover:border-accent/50 transition-all flex flex-col justify-between hover:shadow-md hover:shadow-accent/5 overflow-hidden w-full"
+                      className="py-2.5 px-2 hover:bg-accent/5 rounded-lg transition-colors space-y-1"
                     >
-                      <div className="space-y-1.5 min-w-0">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[9px] font-bold border ${plan.bgGradient}`}>
-                            {plan.badge}
-                          </span>
-                          <span className="text-[10px] font-mono text-muted-foreground flex items-center gap-1 shrink-0">
-                            <Clock className="h-3 w-3" /> {plan.durationDays} {isEn ? "Days" : "Dias"}
-                          </span>
-                        </div>
-                        <h3 className="font-serif text-sm font-bold text-foreground truncate">{plan.title}</h3>
-                        <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">{plan.description}</p>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-accent uppercase tracking-wider">{plan.badge} • {plan.category}</span>
+                        <span className="text-[10px] font-mono text-muted-foreground flex items-center gap-1 shrink-0">
+                          <Clock className="h-3 w-3" /> {plan.durationDays} {isEn ? "Days" : "Dias"}
+                        </span>
                       </div>
-
-                      <div className="pt-2 border-t border-border/20 flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-[10px] font-semibold text-accent uppercase tracking-wider truncate">{plan.category}</span>
+                      <h3 className="font-serif text-sm font-bold text-foreground">{plan.title}</h3>
+                      <p className="text-xs text-muted-foreground leading-relaxed">{plan.description}</p>
+                      <div className="pt-1">
                         <Link
                           to="/devocionais"
-                          className="inline-flex items-center gap-1 text-xs font-bold text-accent hover:underline shrink-0 ml-auto"
+                          className="inline-flex items-center gap-1 text-xs font-bold text-accent hover:underline"
                         >
                           <BookOpen className="h-3.5 w-3.5" /> {isEn ? "Access Plan →" : "Acessar Plano →"}
                         </Link>
@@ -1290,12 +1581,14 @@ const SearchPage = () => {
                 )}
 
                 {activeTab === "planos" && visiblePlansCount < filteredReadingPlans.length && (
-                  <div className="text-center pt-2">
+                  <div className="flex justify-center pt-3">
                     <button
+                      type="button"
                       onClick={() => setVisiblePlansCount(prev => prev + 12)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-5 py-2.5 text-xs font-bold text-foreground hover:border-accent hover:text-accent transition-all shadow-sm"
+                      className="inline-flex items-center justify-center gap-2 rounded-full liquid-glass-pill px-6 py-2.5 text-xs font-semibold text-foreground hover:text-accent active:scale-95 transition-all cursor-pointer"
                     >
-                      <ChevronDown className="h-4 w-4" /> {isEn ? `Load More Plans (${filteredReadingPlans.length - visiblePlansCount} remaining)` : `Carregar Mais Planos (${filteredReadingPlans.length - visiblePlansCount} restantes)`}
+                      <ChevronDown className="h-4 w-4 text-accent" />
+                      <span>{isEn ? "Load More Plans" : "Carregar mais planos"}</span>
                     </button>
                   </div>
                 )}
@@ -1325,49 +1618,35 @@ const SearchPage = () => {
                   )}
                 </div>
 
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-1 divide-y divide-border/20">
                   {filteredCharacters.slice(0, activeTab === "todos" ? 6 : visibleCharactersCount).map((p) => {
                     const shortName = getShortTitle(p.name);
                     return (
                       <motion.div
                         key={p.id}
-                        initial={{ opacity: 0, y: 5 }}
+                        initial={{ opacity: 0, y: 3 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="glass-card rounded-xl p-3.5 sm:p-4 space-y-2 border border-border/40 hover:border-accent/50 transition-all flex flex-col justify-between hover:shadow-md hover:shadow-accent/5 group overflow-hidden w-full"
+                        className="py-2.5 px-2 hover:bg-accent/5 rounded-lg transition-colors space-y-1"
                       >
-                        <div className="min-w-0">
-                          <div className="flex items-center justify-between mb-1 gap-2">
-                            <span className="rounded bg-accent/15 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-accent line-clamp-1">
-                              {p.badge.split("•")[0].trim()}
-                            </span>
+                        <div className="flex items-center justify-between gap-2 min-w-0">
+                          <span className="text-[11px] sm:text-xs font-bold text-accent uppercase tracking-wider truncate min-w-0">{p.badge.split("•")[0].trim()}</span>
+                          <div className="flex items-center gap-2.5 shrink-0 whitespace-nowrap">
                             <button
                               onClick={() => handleAskAI(p.aiPrompt)}
-                              title={isEn ? "Ask Biblical AI" : "Perguntar à IA Bíblica"}
-                              className="text-muted-foreground hover:text-accent p-1 transition-colors shrink-0"
+                              className="text-xs font-semibold text-accent hover:underline flex items-center gap-1 cursor-pointer"
                             >
-                              <Sparkles className="h-3.5 w-3.5" />
+                              <Bot className="h-3.5 w-3.5" /> <span className="sm:hidden">{isEn ? "AI" : "IA"}</span><span className="hidden sm:inline">{isEn ? "Ask AI" : "Perguntar à IA"}</span>
+                            </button>
+                            <button
+                              onClick={() => handleSearch(shortName)}
+                              className="text-xs font-semibold text-accent hover:underline flex items-center gap-1 cursor-pointer"
+                            >
+                              <Search className="h-3 w-3" /> <span>{isEn ? "Search" : "Buscar"}</span>
                             </button>
                           </div>
-                          <h3 className="font-serif text-sm font-bold text-foreground truncate">{stripLeadingNumber(p.name)}</h3>
-                          <p className="text-xs text-muted-foreground mt-1 line-clamp-3 leading-relaxed">
-                            {p.summary}
-                          </p>
                         </div>
-
-                        <div className="pt-2 border-t border-border/20 flex flex-wrap items-center justify-between gap-2">
-                          <button
-                            onClick={() => handleAskAI(p.aiPrompt)}
-                            className="text-xs font-semibold text-accent hover:underline flex items-center gap-1 shrink-0 whitespace-nowrap"
-                          >
-                            <Bot className="h-3.5 w-3.5" /> {isEn ? "Ask AI" : "Perguntar à IA"}
-                          </button>
-                          <button
-                            onClick={() => handleSearch(shortName)}
-                            className="text-[11px] font-semibold text-accent hover:underline flex items-center gap-1 min-w-0 max-w-full truncate"
-                          >
-                            <Search className="h-3 w-3 shrink-0" /> <span className="truncate">{isEn ? `Search for ${shortName}` : `Buscar sobre ${shortName}`}</span>
-                          </button>
-                        </div>
+                        <h3 className="font-serif text-sm font-bold text-foreground">{stripLeadingNumber(p.name)}</h3>
+                        <p className="text-xs text-muted-foreground leading-relaxed">{p.summary}</p>
                       </motion.div>
                     );
                   })}
@@ -1380,12 +1659,14 @@ const SearchPage = () => {
                 )}
 
                 {activeTab === "personagens" && visibleCharactersCount < filteredCharacters.length && (
-                  <div className="text-center pt-2">
+                  <div className="flex justify-center pt-3">
                     <button
+                      type="button"
                       onClick={() => setVisibleCharactersCount(prev => prev + 16)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-5 py-2.5 text-xs font-bold text-foreground hover:border-accent hover:text-accent transition-all shadow-sm"
+                      className="inline-flex items-center justify-center gap-2 rounded-full liquid-glass-pill px-6 py-2.5 text-xs font-semibold text-foreground hover:text-accent active:scale-95 transition-all cursor-pointer"
                     >
-                      <ChevronDown className="h-4 w-4" /> {isEn ? `Load More Characters (${filteredCharacters.length - visibleCharactersCount} remaining)` : `Carregar Mais Personagens (${filteredCharacters.length - visibleCharactersCount} restantes)`}
+                      <ChevronDown className="h-4 w-4 text-accent" />
+                      <span>{isEn ? "Load More Characters" : "Carregar mais personagens"}</span>
                     </button>
                   </div>
                 )}
@@ -1415,49 +1696,35 @@ const SearchPage = () => {
                   )}
                 </div>
 
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-1 divide-y divide-border/20">
                   {filteredTopics.slice(0, activeTab === "todos" ? 6 : visibleTopicsCount).map((a) => {
                     const shortName = getShortTitle(a.name);
                     return (
                       <motion.div
                         key={a.id}
-                        initial={{ opacity: 0, y: 5 }}
+                        initial={{ opacity: 0, y: 3 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="glass-card rounded-xl p-3.5 sm:p-4 space-y-2 border border-border/40 hover:border-accent/50 transition-all flex flex-col justify-between hover:shadow-md hover:shadow-accent/5 group overflow-hidden w-full"
+                        className="py-2.5 px-2 hover:bg-accent/5 rounded-lg transition-colors space-y-1"
                       >
-                        <div className="min-w-0">
-                          <div className="flex items-center justify-between mb-1 gap-2">
-                            <span className="rounded bg-accent/15 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-accent line-clamp-1">
-                              {a.badge.split("•")[0].trim()}
-                            </span>
+                        <div className="flex items-center justify-between gap-2 min-w-0">
+                          <span className="text-[11px] sm:text-xs font-bold text-accent uppercase tracking-wider truncate min-w-0">{a.badge.split("•")[0].trim()}</span>
+                          <div className="flex items-center gap-2.5 shrink-0 whitespace-nowrap">
                             <button
                               onClick={() => handleAskAI(a.aiPrompt)}
-                              className="text-muted-foreground hover:text-accent p-1 transition-colors shrink-0"
-                              title={isEn ? "Ask AI" : "Perguntar à IA"}
+                              className="text-xs font-semibold text-accent hover:underline flex items-center gap-1 cursor-pointer"
                             >
-                              <Sparkles className="h-3.5 w-3.5" />
+                              <Bot className="h-3.5 w-3.5" /> <span className="sm:hidden">{isEn ? "AI" : "IA"}</span><span className="hidden sm:inline">{isEn ? "Ask AI" : "Perguntar à IA"}</span>
+                            </button>
+                            <button
+                              onClick={() => handleSearch(shortName)}
+                              className="text-xs font-semibold text-accent hover:underline flex items-center gap-1 cursor-pointer"
+                            >
+                              <Search className="h-3 w-3" /> <span>{isEn ? "Search" : "Buscar"}</span>
                             </button>
                           </div>
-                          <h3 className="font-serif text-sm font-bold text-foreground truncate">{stripLeadingNumber(a.name)}</h3>
-                          <p className="text-xs text-muted-foreground mt-1 line-clamp-3 leading-relaxed">
-                            {a.summary}
-                          </p>
                         </div>
-
-                        <div className="pt-2 border-t border-border/20 flex flex-wrap items-center justify-between gap-2">
-                          <button
-                            onClick={() => handleAskAI(a.aiPrompt)}
-                            className="text-xs font-semibold text-accent hover:underline flex items-center gap-1 shrink-0 whitespace-nowrap"
-                          >
-                            <Bot className="h-3.5 w-3.5" /> {isEn ? "Ask AI" : "Perguntar à IA"}
-                          </button>
-                          <button
-                            onClick={() => handleSearch(shortName)}
-                            className="text-[11px] font-semibold text-accent hover:underline flex items-center gap-1 min-w-0 max-w-full truncate"
-                          >
-                            <Search className="h-3 w-3 shrink-0" /> <span className="truncate">{isEn ? `Search for ${shortName}` : `Buscar sobre ${shortName}`}</span>
-                          </button>
-                        </div>
+                        <h3 className="font-serif text-sm font-bold text-foreground">{stripLeadingNumber(a.name)}</h3>
+                        <p className="text-xs text-muted-foreground leading-relaxed">{a.summary}</p>
                       </motion.div>
                     );
                   })}
@@ -1470,12 +1737,14 @@ const SearchPage = () => {
                 )}
 
                 {activeTab === "assuntos" && visibleTopicsCount < filteredTopics.length && (
-                  <div className="text-center pt-2">
+                  <div className="flex justify-center pt-3">
                     <button
+                      type="button"
                       onClick={() => setVisibleTopicsCount(prev => prev + 16)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-5 py-2.5 text-xs font-bold text-foreground hover:border-accent hover:text-accent transition-all shadow-sm"
+                      className="inline-flex items-center justify-center gap-2 rounded-full liquid-glass-pill px-6 py-2.5 text-xs font-semibold text-foreground hover:text-accent active:scale-95 transition-all cursor-pointer"
                     >
-                      <ChevronDown className="h-4 w-4" /> {isEn ? `Load More Knowledge (${filteredTopics.length - visibleTopicsCount} remaining)` : `Carregar Mais Conhecimentos (${filteredTopics.length - visibleTopicsCount} restantes)`}
+                      <ChevronDown className="h-4 w-4 text-accent" />
+                      <span>{isEn ? "Load More Knowledge" : "Carregar mais conhecimentos"}</span>
                     </button>
                   </div>
                 )}
@@ -1505,42 +1774,36 @@ const SearchPage = () => {
                   )}
                 </div>
 
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-1 divide-y divide-border/20">
                   {filteredDevotionals.slice(0, activeTab === "todos" ? 6 : visibleDevotionalsCount).map((d) => (
                     <motion.div
                       key={d.id}
-                      initial={{ opacity: 0, y: 5 }}
+                      initial={{ opacity: 0, y: 3 }}
                       animate={{ opacity: 1, y: 0 }}
-                      className="glass-card rounded-xl p-3.5 sm:p-4 space-y-2 border border-border/40 hover:border-accent/60 transition-all flex flex-col justify-between overflow-hidden w-full"
+                      className="py-2.5 px-2 hover:bg-accent/5 rounded-lg transition-colors space-y-1"
                     >
-                      <div className="space-y-1.5 min-w-0">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="rounded bg-accent/20 px-2 py-0.5 text-[9px] font-bold uppercase text-accent truncate">
-                            {d.category}
-                          </span>
-                          <span className="text-[10px] font-semibold text-muted-foreground shrink-0">{d.reference}</span>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-accent uppercase tracking-wider">{d.category} • {d.reference}</span>
+                        <div className="flex items-center gap-2">
+                          <button
+                            onClick={() => setSelectedDevotional(d)}
+                            className="text-xs font-bold text-accent hover:underline flex items-center gap-1 cursor-pointer"
+                          >
+                            <Eye className="h-3.5 w-3.5" /> {isEn ? "View" : "Ver"}
+                          </button>
+                          <button
+                            onClick={() => toggleDevotionalFavorite(d.numId)}
+                            className={`p-1 text-xs transition-colors cursor-pointer ${
+                              devotionalFavorites.includes(d.numId) ? "text-accent" : "text-muted-foreground hover:text-accent"
+                            }`}
+                            title={isEn ? "Favorite Devotional" : "Favoritar Devocional"}
+                          >
+                            <Heart className={`h-3.5 w-3.5 ${devotionalFavorites.includes(d.numId) ? "fill-accent" : ""}`} />
+                          </button>
                         </div>
-                        <h3 className="font-serif text-sm font-bold text-foreground truncate">{d.title}</h3>
-                        <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">{d.summary}</p>
                       </div>
-
-                      <div className="pt-2 border-t border-border/20 flex flex-wrap items-center justify-between gap-2">
-                        <button
-                          onClick={() => setSelectedDevotional(d)}
-                          className="text-xs font-bold text-accent hover:underline flex items-center gap-1.5 cursor-pointer"
-                        >
-                          <Eye className="h-3.5 w-3.5" /> {isEn ? "View Devotional" : "Ver Devocional"}
-                        </button>
-                        <button
-                          onClick={() => toggleDevotionalFavorite(d.numId)}
-                          className={`p-1 text-xs transition-colors cursor-pointer ${
-                            devotionalFavorites.includes(d.numId) ? "text-accent" : "text-muted-foreground hover:text-accent"
-                          }`}
-                          title={isEn ? "Favorite Devotional" : "Favoritar Devocional"}
-                        >
-                          <Heart className={`h-3.5 w-3.5 ${devotionalFavorites.includes(d.numId) ? "fill-accent" : ""}`} />
-                        </button>
-                      </div>
+                      <h3 className="font-serif text-sm font-bold text-foreground">{d.title}</h3>
+                      <p className="text-xs text-muted-foreground leading-relaxed">{d.summary}</p>
                     </motion.div>
                   ))}
                 </div>
@@ -1552,12 +1815,14 @@ const SearchPage = () => {
                 )}
 
                 {activeTab === "devocionais" && visibleDevotionalsCount < filteredDevotionals.length && (
-                  <div className="text-center pt-2">
+                  <div className="flex justify-center pt-3">
                     <button
+                      type="button"
                       onClick={() => setVisibleDevotionalsCount(prev => prev + 16)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-5 py-2.5 text-xs font-bold text-foreground hover:border-accent hover:text-accent transition-all shadow-sm cursor-pointer"
+                      className="inline-flex items-center justify-center gap-2 rounded-full liquid-glass-pill px-6 py-2.5 text-xs font-semibold text-foreground hover:text-accent active:scale-95 transition-all cursor-pointer"
                     >
-                      <ChevronDown className="h-4 w-4" /> {isEn ? `Load More Devotionals (${filteredDevotionals.length - visibleDevotionalsCount} remaining)` : `Carregar Mais Devocionais (${filteredDevotionals.length - visibleDevotionalsCount} restantes)`}
+                      <ChevronDown className="h-4 w-4 text-accent" />
+                      <span>{isEn ? "Load More Devotionals" : "Carregar mais devocionais"}</span>
                     </button>
                   </div>
                 )}
@@ -1579,32 +1844,33 @@ const SearchPage = () => {
                   </div>
                 </div>
 
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-1 divide-y divide-border/20">
                   {filteredPopularVerses.slice(0, activeTab === "todos" ? 6 : visibleVersesCount).map((pv, i) => (
-                    <div key={i} className="glass-card rounded-xl p-3.5 sm:p-4 space-y-2 border border-border/40 hover:border-accent/50 transition-all flex flex-col justify-between overflow-hidden w-full">
-                      <div className="min-w-0">
-                        <div className="flex items-center justify-between mb-1 gap-2">
-                          <span className="text-[10px] font-bold text-accent uppercase tracking-wider truncate">{pv.reference}</span>
-                          <span className="rounded bg-secondary px-1.5 py-0.5 text-[9px] font-medium text-muted-foreground truncate">{stripLeadingNumber(pv.theme)}</span>
+                    <motion.div
+                      key={i}
+                      initial={{ opacity: 0, y: 3 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="py-2.5 px-2 hover:bg-accent/5 rounded-lg transition-colors space-y-1"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-accent uppercase tracking-wider">{pv.reference} • {stripLeadingNumber(pv.theme)}</span>
+                        <div className="flex items-center gap-2.5">
+                          <button
+                            onClick={() => handleSearch(pv.reference)}
+                            className="text-xs font-semibold text-accent hover:underline flex items-center gap-1 cursor-pointer"
+                          >
+                            <Search className="h-3 w-3" /> {isEn ? "Read" : "Ler"}
+                          </button>
+                          <button
+                            onClick={() => handleAskAI(isEn ? `Explain the context and theological meaning of ${pv.reference}` : `Me explique o contexto e o significado teológico de ${pv.reference}`)}
+                            className="text-xs font-semibold text-accent hover:underline flex items-center gap-1 cursor-pointer"
+                          >
+                            <Sparkles className="h-3 w-3" /> {isEn ? "AI" : "IA"}
+                          </button>
                         </div>
-                        <p className="font-serif text-xs italic leading-relaxed text-card-foreground">"{pv.text}"</p>
                       </div>
-
-                      <div className="pt-2 border-t border-border/20 flex flex-wrap items-center justify-between gap-2">
-                        <button
-                          onClick={() => handleSearch(pv.reference)}
-                          className="text-xs font-semibold text-accent hover:underline flex items-center gap-1 shrink-0 cursor-pointer"
-                        >
-                          <Search className="h-3 w-3" /> {isEn ? "Read / Search" : "Ler / Buscar"}
-                        </button>
-                        <button
-                          onClick={() => handleAskAI(isEn ? `Explain the context and theological meaning of ${pv.reference}` : `Me explique o contexto e o significado teológico de ${pv.reference}`)}
-                          className="text-[11px] font-medium text-muted-foreground hover:text-foreground flex items-center gap-1 shrink-0 cursor-pointer"
-                        >
-                          {isEn ? "Explain with AI" : "Explicar na IA"} <Sparkles className="h-3 w-3 text-accent" />
-                        </button>
-                      </div>
-                    </div>
+                      <p className="font-serif text-xs sm:text-sm leading-relaxed text-foreground">"{pv.text}"</p>
+                    </motion.div>
                   ))}
                 </div>
 
@@ -1615,12 +1881,14 @@ const SearchPage = () => {
                 )}
 
                 {activeTab === "passagens" && visibleVersesCount < filteredPopularVerses.length && (
-                  <div className="text-center pt-2">
+                  <div className="flex justify-center pt-3">
                     <button
+                      type="button"
                       onClick={() => setVisibleVersesCount(prev => prev + 16)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-5 py-2.5 text-xs font-bold text-foreground hover:border-accent hover:text-accent transition-all shadow-sm cursor-pointer"
+                      className="inline-flex items-center justify-center gap-2 rounded-full liquid-glass-pill px-6 py-2.5 text-xs font-semibold text-foreground hover:text-accent active:scale-95 transition-all cursor-pointer"
                     >
-                      <ChevronDown className="h-4 w-4" /> {isEn ? `Load More Passages (${filteredPopularVerses.length - visibleVersesCount} remaining)` : `Carregar Mais Passagens (${filteredPopularVerses.length - visibleVersesCount} restantes)`}
+                      <ChevronDown className="h-4 w-4 text-accent" />
+                      <span>{isEn ? "Load More Passages" : "Carregar mais passagens"}</span>
                     </button>
                   </div>
                 )}
@@ -1640,7 +1908,10 @@ const SearchPage = () => {
               initial={{ opacity: 0, scale: 0.95, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto glass-card rounded-2xl p-6 border border-border shadow-2xl bg-card text-card-foreground space-y-5"
+              style={{
+                background: "linear-gradient(135deg, rgba(11, 25, 44, 0.88) 0%, rgba(15, 34, 60, 0.8) 50%, rgba(11, 25, 44, 0.92) 100%)",
+              }}
+              className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto liquid-glass-card rounded-3xl p-6 border border-white/10 shadow-2xl space-y-5"
             >
               {/* Top Header */}
               <div className="flex items-start justify-between gap-3 border-b border-border/40 pb-4">

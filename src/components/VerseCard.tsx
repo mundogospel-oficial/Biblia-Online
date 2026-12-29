@@ -43,8 +43,8 @@ export const themes: CardTheme[] = [
 
 const formatClasses: Record<CardFormat, string> = {
   square: "aspect-square",
-  story: "aspect-[9/16]",
-  landscape: "aspect-video",
+  story: "aspect-[3/4]",
+  landscape: "aspect-[4/3]",
 };
 
 const VerseCard = forwardRef<HTMLDivElement, VerseCardProps>(
@@ -61,7 +61,7 @@ const VerseCard = forwardRef<HTMLDivElement, VerseCardProps>(
         ref={ref}
         {...(wrapperProps as any)}
         style={bgStyle}
-        className={`relative overflow-hidden rounded-2xl ${theme.bg} ${theme.text} shadow-verse ${formatClasses[format]} flex flex-col items-center justify-center p-8 sm:p-12 w-full`}
+        className={`relative overflow-hidden rounded-2xl ${theme.bg} ${theme.text} shadow-verse ${formatClasses[format]} flex flex-col items-center justify-center p-8 sm:p-12 w-full transition-all duration-300 ease-out`}
       >
         {/* Decorative circles */}
         <div className="absolute inset-0 pointer-events-none opacity-10">

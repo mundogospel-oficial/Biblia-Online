@@ -57,13 +57,16 @@ export const CookieConsent = () => {
 
   const saveConsent = (data: any) => {
     // Save to localStorage
-    localStorage.setItem(COOKIE_KEY, JSON.stringify(data));
+    const serialized = JSON.stringify(data);
+    localStorage.setItem(COOKIE_KEY, serialized);
     
-    // Also set a real cookie for 365 days
+    // Also set a real cookie for 365 days with Secure attribute over HTTPS
     const date = new Date();
     date.setTime(date.getTime() + (365 * 24 * 60 * 60 * 1000));
     const expires = "; expires=" + date.toUTCString();
-    document.cookie = COOKIE_KEY + "=" + (JSON.stringify(data) || "")  + expires + "; path=/; SameSite=Lax";
+    const isHttps = typeof window !== "undefined" && window.location.protocol === "https:";
+    const secureFlag = isHttps ? "; Secure" : "";
+    document.cookie = COOKIE_KEY + "=" + encodeURIComponent(serialized) + expires + "; path=/; SameSite=Lax" + secureFlag;
     
     setShow(false);
     setIsConfiguring(false);

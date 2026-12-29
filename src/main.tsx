@@ -63,14 +63,11 @@ window.addEventListener("error", (event) => {
   }
 });
 
-// PWA: Register SW and guarantee instant updates to version 2.7.2
-const CURRENT_VERSION = "2.7.2";
+// PWA: Register native Web Push & Offline SW cleanly (single /sw.js, no OneSignal conflict)
+const CURRENT_VERSION = "2.8.0";
 const isInIframe = (() => {
   try { return window.self !== window.top; } catch { return true; }
 })();
-const isPreviewHost =
-  window.location.hostname.includes("id-preview--") ||
-  window.location.hostname.includes("lovableproject.com");
 
 // Validação e limpeza de cache antigo entre versões e falso-positivo de bloqueio
 if (typeof window !== "undefined") {
@@ -96,29 +93,34 @@ if (typeof window !== "undefined") {
 }
 
 if (!isInIframe && "serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker
-      .register("/OneSignalSDKWorker.js", { scope: "/" })
-      .then((reg) => {
-        console.log(`[SW] Service Worker v${CURRENT_VERSION} ativo:`, reg);
-        // Força busca imediata por atualizações do Service Worker no servidor
-        reg.update().catch(() => {});
+  window.addEventListener("load", async () => {
+    try {
+      // Remove Service Workers legados do OneSignal para evitar conflito em segundo plano
+      const existingRegs = await navigator.serviceWorker.getRegistrations();
+      for (const reg of existingRegs) {
+        const scriptUrl = (reg.active || reg.installing || reg.waiting)?.scriptURL || "";
+        if (scriptUrl.toLowerCase().includes("onesignal")) {
+          await reg.unregister().catch(() => {});
+        }
+      }
 
-        // Se houver uma nova versão instalando, escuta quando terminar
-        reg.addEventListener("updatefound", () => {
-          const installingWorker = reg.installing;
-          if (installingWorker) {
-            installingWorker.addEventListener("statechange", () => {
-              if (installingWorker.state === "installed" && navigator.serviceWorker.controller) {
-                console.log("[SW] Nova versão instalada e pronta.");
-              }
-            });
-          }
-        });
-      })
-      .catch((err) => {
-        console.warn("Service Worker registration failed:", err);
+      const reg = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
+      console.log(`[SW] Service Worker nativo v${CURRENT_VERSION} ativo:`, reg);
+      reg.update().catch(() => {});
+
+      reg.addEventListener("updatefound", () => {
+        const installingWorker = reg.installing;
+        if (installingWorker) {
+          installingWorker.addEventListener("statechange", () => {
+            if (installingWorker.state === "installed" && navigator.serviceWorker.controller) {
+              console.log("[SW] Nova versão instalada e pronta.");
+            }
+          });
+        }
       });
+    } catch (err) {
+      console.warn("Service Worker registration failed:", err);
+    }
   });
 } else if (isInIframe && "serviceWorker" in navigator) {
   // Unregister stale SWs in preview safely

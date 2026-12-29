@@ -2,6 +2,14 @@ import React, { useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Shield } from "lucide-react";
 import { Turnstile } from "@marsidev/react-turnstile";
+import { isDevOrPreviewHost } from "@/lib/security/serverSecurityUtils";
+
+const TURNSTILE_DEV_TEST_KEY = "1x00000000000000000000AA";
+const isLocalOrPreviewEnv = () =>
+  Boolean(import.meta.env.DEV) ||
+  (typeof window !== "undefined" && isDevOrPreviewHost(window.location.host));
+const getTurnstileSiteKey = () =>
+  import.meta.env.VITE_CLOUDFLARE_SITE_KEY || (isLocalOrPreviewEnv() ? TURNSTILE_DEV_TEST_KEY : "");
 
 interface SecurityCaptchaModalProps {
   isOpen: boolean;
@@ -36,6 +44,12 @@ export const SecurityCaptchaModal: React.FC<SecurityCaptchaModalProps> = ({
 
   const handleTurnstileSuccess = (_token: string) => {
     const targetUrl = getDecryptedTarget();
+    try {
+      const parsed = new URL(targetUrl);
+      if (parsed.protocol !== "https:") return;
+    } catch {
+      return;
+    }
 
     // Directly open target and close modal smoothly
     setTimeout(() => {
@@ -92,23 +106,29 @@ export const SecurityCaptchaModal: React.FC<SecurityCaptchaModalProps> = ({
             </p>
 
             {/* Real Cloudflare Turnstile Component */}
-            <div className="mx-auto flex flex-col items-center justify-center min-h-[75px] w-full max-w-[340px] rounded-xl border border-slate-800 bg-[#121927] p-3 shadow-lg relative overflow-hidden">
-              <Turnstile
-                ref={turnstileRef}
-                siteKey={import.meta.env.VITE_CLOUDFLARE_SITE_KEY || "1x00000000000000000000AA"}
-                onSuccess={handleTurnstileSuccess}
-                onError={() => {
-                  console.warn("Turnstile fallback trigger.");
-                  handleTurnstileSuccess("bypass");
-                }}
-                onExpire={() => {
-                  turnstileRef.current?.reset();
-                }}
-                options={{
-                  theme: "dark",
-                  size: "normal",
-                }}
-              />
+            <div className="flex justify-center items-center min-h-[65px] mx-auto">
+              {getTurnstileSiteKey() ? (
+                <Turnstile
+                  ref={turnstileRef}
+                  siteKey={getTurnstileSiteKey()}
+                  onSuccess={handleTurnstileSuccess}
+                  onError={() => {
+                    console.warn("[Turnstile] Falha ao carregar widget do Turnstile.");
+                    turnstileRef.current?.reset();
+                  }}
+                  onExpire={() => {
+                    turnstileRef.current?.reset();
+                  }}
+                  options={{
+                    theme: "dark",
+                    size: "normal",
+                  }}
+                />
+              ) : (
+                <p className="text-xs text-amber-300 px-2">
+                  Verificação de segurança indisponível no momento.
+                </p>
+              )}
             </div>
           </motion.div>
         </div>
