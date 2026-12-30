@@ -1,5 +1,5 @@
 // Native Web Push (VAPID) + Offline-First Service Worker (sem SDK externo)
-const CACHE_NAME = 'biblia-online-v2.8.6';
+const CACHE_NAME = 'biblia-online-v2.8.8';
 const MAX_SCHEDULE_DELAY_MS = 7 * 24 * 60 * 60 * 1000;
 
 const sanitizeSameOriginUrl = (rawUrl) => {
@@ -23,9 +23,6 @@ const sanitizeSameOriginUrl = (rawUrl) => {
 const STATIC_ASSETS = [
   '/',
   '/index.html',
-  '/manifest.json',
-  '/manifest.v2.json',
-  '/manifest.webmanifest',
   '/data/biblia-livre.json',
   '/data/almeida-arc-1911.json',
   '/data/kjv.json',
@@ -38,38 +35,23 @@ const STATIC_ASSETS = [
   '/favicon-32x32.png',
   '/favicon-48x48.png',
   '/favicon.png',
+  '/pwa-icon-48.png',
+  '/pwa-icon-72.png',
+  '/pwa-icon-96.png',
+  '/pwa-icon-128.png',
+  '/pwa-icon-144.png',
+  '/pwa-icon-192.png',
+  '/pwa-icon-256.png',
+  '/pwa-icon-384.png',
+  '/pwa-icon-512.png',
+  '/pwa-maskable-192.png',
+  '/pwa-maskable-512.png',
   '/apple-touch-icon.png',
   '/apple-touch-icon-180x180.png',
   '/apple-touch-icon-167x167.png',
   '/apple-touch-icon-152x152.png',
   '/apple-touch-icon-120x120.png',
   '/apple-touch-icon-precomposed.png',
-  '/mstile-70x70.png',
-  '/mstile-144x144.png',
-  '/mstile-150x150.png',
-  '/mstile-310x150.png',
-  '/mstile-310x310.png',
-  '/icon-72.png',
-  '/icon-96.png',
-  '/icon-128.png',
-  '/icon-144.png',
-  '/icon-192.png',
-  '/icon-256.png',
-  '/icon-384.png',
-  '/icon-512.png',
-  '/icons/apple-touch-icon.png',
-  '/icons/icon-72.png',
-  '/icons/icon-96.png',
-  '/icons/icon-128.png',
-  '/icons/icon-144.png',
-  '/icons/icon-192.png',
-  '/icons/icon-256.png',
-  '/icons/icon-384.png',
-  '/icons/icon-512.png',
-  '/icons/icon-any-192.png',
-  '/icons/icon-any-512.png',
-  '/icons/icon-maskable-192.png',
-  '/icons/icon-maskable-512.png',
   '/icons/logo2.png',
   '/icons/logo3.png',
   '/icons/logo4.png',
@@ -409,7 +391,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Skip API endpoints and dev server requests
+  // Skip API endpoints and Vite dev server module requests
   if (
     url.pathname.startsWith('/api/') ||
     url.pathname.startsWith('/socket.io') ||
@@ -417,10 +399,28 @@ self.addEventListener('fetch', (event) => {
     url.pathname.startsWith('/src/') ||
     url.pathname.includes('node_modules') ||
     url.pathname.includes('vite') ||
-    url.host.includes('.run.app') ||
-    url.host.includes('localhost') ||
-    url.host.includes('127.0.0.1')
+    url.pathname === '/sw.js'
   ) {
+    return;
+  }
+
+  // Manifests: sempre Network-First para PC/Android nunca lerem manifest antigo em cache
+  if (
+    url.pathname === '/manifest.webmanifest' ||
+    url.pathname === '/manifest.json' ||
+    url.pathname === '/manifest.v2.json'
+  ) {
+    event.respondWith(
+      fetch(event.request, { cache: 'no-store' })
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200) {
+            const copy = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+          }
+          return networkResponse;
+        })
+        .catch(() => caches.match(event.request, { ignoreSearch: true }))
+    );
     return;
   }
 

@@ -2362,11 +2362,9 @@ const AIPage = () => {
   }, []);
 
   useEffect(() => {
-    // Lock body/html scroll while inside AIPage so that only the chat list scrolls
-    const originalBodyOverflow = document.body.style.overflow;
-    const originalHtmlOverflow = document.documentElement.style.overflow;
-    document.body.style.overflow = "hidden";
-    document.documentElement.style.overflow = "hidden";
+    // Keep body/html overflow intact so iOS standalone PWA keeps full viewport-fit=cover height
+    const originalBodyOverscroll = document.body.style.overscrollBehaviorY;
+    document.body.style.overscrollBehaviorY = "none";
     window.scrollTo(0, 0);
 
     const handleFocusIn = (e: FocusEvent) => {
@@ -2419,8 +2417,7 @@ const AIPage = () => {
     }
 
     return () => {
-      document.body.style.overflow = originalBodyOverflow;
-      document.documentElement.style.overflow = originalHtmlOverflow;
+      document.body.style.overscrollBehaviorY = originalBodyOverscroll;
       window.removeEventListener("focusin", handleFocusIn);
       window.removeEventListener("focusout", handleFocusOut);
       if (window.visualViewport) {
@@ -5265,7 +5262,7 @@ Mantenha fidelidade bíblica rigorosa, citando referências bíblicas exatas (ex
 
   return (
     <div 
-      className="flex flex-col bg-background fixed inset-0 w-full overflow-hidden"
+      className="ai-page-shell flex flex-col bg-background relative w-full overflow-hidden"
       style={
         isKeyboardOpen && viewportHeight
           ? { height: `${viewportHeight}px`, maxHeight: `${viewportHeight}px` }
@@ -5275,7 +5272,7 @@ Mantenha fidelidade bíblica rigorosa, citando referências bíblicas exatas (ex
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
     >
-      <Header />
+      <Header hideMobileBottomNav={isKeyboardOpen} />
 
       {/* Área Principal (Barra Lateral + Chat) */}
       <div className="flex flex-1 min-h-0 w-full overflow-hidden relative">
@@ -6787,7 +6784,7 @@ Mantenha fidelidade bíblica rigorosa, citando referências bíblicas exatas (ex
         </div>
 
         {/* Área Principal de Mensagens e Barra de Perguntas */}
-        <div className={`flex flex-col flex-1 min-h-0 transition-all duration-300 ease-out [scrollbar-width:none] [&::-webkit-scrollbar]:hidden py-3 sm:py-5 ${
+        <div className={`flex flex-col flex-1 min-h-0 transition-all duration-300 ease-out [scrollbar-width:none] [&::-webkit-scrollbar]:hidden pt-3 pb-0 sm:py-5 ${
           messages.length === 0 
             ? "justify-between sm:justify-center sm:my-auto overflow-y-auto sm:overflow-visible w-full max-w-2xl mx-auto px-4 sm:px-2 sm:pb-8" 
             : "justify-between overflow-y-auto container mx-auto max-w-4xl px-3"
@@ -7065,10 +7062,10 @@ Mantenha fidelidade bíblica rigorosa, citando referências bíblicas exatas (ex
 
         <div className={`w-full relative z-30 transition-all duration-300 ease-out ${
           isKeyboardOpen
-            ? "shrink-0 mb-0.5 pb-0.5"
+            ? "shrink-0 mb-1.5 pb-1"
             : messages.length === 0 
             ? "shrink-0 ai-chat-bottom-spacing pb-0" 
-            : "shrink-0 mb-[53px] md:mb-1 pt-0.5 sm:pt-1 pb-1 sm:pb-1.5 bg-transparent"
+            : "shrink-0 ai-chat-active-bottom-spacing pt-0.5 sm:pt-1 pb-1 sm:pb-1.5 bg-transparent"
         }`}>
           <form 
             onSubmit={(e) => { e.preventDefault(); if (isOnline) send(input); }} 

@@ -4,8 +4,13 @@ import { Sparkles, Home, Search, Heart, Bot, Calendar, User, Settings, LogOut, L
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { motion, AnimatePresence } from "framer-motion";
+import { PWAInstallButton } from "@/components/PWAInstallButton";
 
-const Header = () => {
+interface HeaderProps {
+  hideMobileBottomNav?: boolean;
+}
+
+const Header = ({ hideMobileBottomNav = false }: HeaderProps) => {
   const location = useLocation();
   const navigate = useNavigate();
   const { t, language } = useLanguage();
@@ -105,6 +110,8 @@ const Header = () => {
               );
             })}
 
+            <PWAInstallButton variant="header" />
+
             {/* Ajustes Item Desktop */}
             <div className="relative">
               <button
@@ -169,6 +176,7 @@ const Header = () => {
                             <Settings className="h-4 w-4 text-sky-400 shrink-0" />
                             <span>Configurações</span>
                           </button>
+                          <PWAInstallButton variant="menu" onAction={() => setShowAccountMenu(false)} />
                         </div>
 
                         <div className="pt-1 border-t border-white/10">
@@ -187,17 +195,20 @@ const Header = () => {
                         </div>
                       </>
                     ) : (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setShowAccountMenu(false);
-                          openLoginModal();
-                        }}
-                        className="flex w-full items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-foreground hover:bg-accent/15 hover:text-accent transition-all cursor-pointer"
-                      >
-                        <LogIn className="h-4 w-4 text-sky-400 shrink-0" />
-                        <span>Fazer login</span>
-                      </button>
+                      <div className="space-y-1">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setShowAccountMenu(false);
+                            openLoginModal();
+                          }}
+                          className="flex w-full items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-foreground hover:bg-accent/15 hover:text-accent transition-all cursor-pointer"
+                        >
+                          <LogIn className="h-4 w-4 text-sky-400 shrink-0" />
+                          <span>Fazer login</span>
+                        </button>
+                        <PWAInstallButton variant="menu" onAction={() => setShowAccountMenu(false)} />
+                      </div>
                     )}
                   </motion.div>
                 )}
@@ -212,7 +223,7 @@ const Header = () => {
         <header className={`sticky top-0 z-50 md:hidden flex min-h-[calc(44px+env(safe-area-inset-top,0px))] w-full items-center liquid-glass-reader-header !rounded-none backdrop-blur-2xl safe-area-top shrink-0 ios-fixed-bar ${
           isReaderPage ? "!shadow-none border-b border-white/[0.08]" : "border-b border-white/10"
         }`}>
-        <div className="flex h-11 items-center justify-center px-4 w-full">
+        <div className="relative flex h-11 items-center justify-center px-4 w-full">
           <Link to="/" className="flex items-center gap-2 select-none">
             <img
               src="/icons/logo2.png"
@@ -226,11 +237,15 @@ const Header = () => {
               Biblia Online
             </span>
           </Link>
+          <div className="absolute right-3 flex items-center">
+            <PWAInstallButton variant="header" />
+          </div>
         </div>
         </header>
       )}
 
       {/* Mobile Bottom Navigation - Glass Bar */}
+      {!hideMobileBottomNav && (
       <nav className={`fixed -bottom-px left-0 right-0 z-50 md:hidden liquid-glass-reader-header !border-b-0 !rounded-none backdrop-blur-2xl safe-area-bottom ios-fixed-bar ${
         isReaderPage ? "border-t border-white/[0.08]" : "border-t border-white/10"
       }`}>
@@ -322,6 +337,7 @@ const Header = () => {
                           <Settings className="h-4 w-4 text-sky-400 shrink-0" />
                           <span>Configurações</span>
                         </button>
+                        <PWAInstallButton variant="menu" onAction={() => setShowAccountMenu(false)} />
                       </div>
 
                       <div className="pt-1 border-t border-white/10">
@@ -340,17 +356,20 @@ const Header = () => {
                       </div>
                     </>
                   ) : (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShowAccountMenu(false);
-                        openLoginModal();
-                      }}
-                      className="flex w-full items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-foreground hover:bg-accent/15 hover:text-accent transition-all cursor-pointer"
-                    >
-                      <LogIn className="h-4 w-4 text-sky-400 shrink-0" />
-                      <span>Fazer login</span>
-                    </button>
+                    <div className="space-y-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowAccountMenu(false);
+                          openLoginModal();
+                        }}
+                        className="flex w-full items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-foreground hover:bg-accent/15 hover:text-accent transition-all cursor-pointer"
+                      >
+                        <LogIn className="h-4 w-4 text-sky-400 shrink-0" />
+                        <span>Fazer login</span>
+                      </button>
+                      <PWAInstallButton variant="menu" onAction={() => setShowAccountMenu(false)} />
+                    </div>
                   )}
                 </motion.div>
               )}
@@ -358,6 +377,7 @@ const Header = () => {
           </div>
         </div>
       </nav>
+      )}
     </>
   );
 };

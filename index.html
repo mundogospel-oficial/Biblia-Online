@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <link rel="manifest" href="/manifest.json?v=6" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="strix-verification" content="strix-verify-7fcee00fcad39055acbe8d7d72531d22">
     <meta name="env-http-allowed" content="true" data-dev-http="allowed" data-prod-https="mandatory" />
     
@@ -18,10 +18,10 @@
     <meta name="application-name" content="Biblia Online" />
     
     <!-- Ícone para PC e Navegadores (Favicon e PWA) -->
-    <link rel="shortcut icon" href="/favicon-32x32.png?v=5" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=5" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-any-192.png?v=5" />
-    <link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-any-512.png?v=5" />
+    <link rel="shortcut icon" href="/favicon-32x32.png?v=7" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=7" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/pwa-icon-192.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/pwa-icon-512.png" />
     
     <!-- Ícones Otimizados para Apple iOS e iPadOS (Apple Touch Icons) -->
     <link rel="apple-touch-icon" href="/logo3.png?v=4" />
@@ -167,9 +167,18 @@
     </script>
 
     <script>
-      // Service Worker & Cache Initializer
+      // Early PWA Install Prompt Capture (PC & Android) + Service Worker Update Check
       (function() {
         try {
+          window.addEventListener('beforeinstallprompt', function(e) {
+            e.preventDefault();
+            window.__deferredPwaPrompt = e;
+            window.dispatchEvent(new Event('pwa-install-available'));
+          });
+          window.addEventListener('appinstalled', function() {
+            window.__deferredPwaPrompt = null;
+            window.dispatchEvent(new Event('pwa-app-installed'));
+          });
           if ('serviceWorker' in navigator) {
             navigator.serviceWorker.getRegistrations().then(function(regs) {
               regs.forEach(function(reg) {
@@ -210,13 +219,19 @@
       body { 
         overscroll-behavior-y: none; 
         width: 100%; 
+        min-height: -webkit-fill-available;
         min-height: 100vh;
         min-height: 100dvh;
-        min-height: -webkit-fill-available;
         background-color: #0b121f;
         margin: 0;
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
         color: #f1f5f9;
+      }
+      @media (display-mode: standalone) {
+        html, body, #root {
+          min-height: 100vh;
+          min-height: 100lvh;
+        }
       }
       .static-pre-render {
         background-color: #0b121f;
@@ -533,7 +548,7 @@
               localStorage.removeItem("sentinel_bot_blocked");
             } catch(e) {}
           }
-        }, 5000);
+        }, 15000);
 
         window.addEventListener("load", function() {
           setTimeout(function() {

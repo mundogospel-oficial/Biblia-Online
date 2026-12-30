@@ -1185,6 +1185,12 @@ async function startServer() {
       res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
       res.setHeader("Pragma", "no-cache");
       res.setHeader("Expires", "0");
+      if (req.path.startsWith("/manifest")) {
+        res.setHeader("Content-Type", "application/manifest+json; charset=utf-8");
+      }
+      if (req.path === "/sw.js") {
+        res.setHeader("Service-Worker-Allowed", "/");
+      }
     }
     next();
   });

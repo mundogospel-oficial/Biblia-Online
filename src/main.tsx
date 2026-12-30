@@ -64,7 +64,7 @@ window.addEventListener("error", (event) => {
 });
 
 // PWA: Register native Web Push & Offline SW cleanly (single /sw.js, no OneSignal conflict)
-const CURRENT_VERSION = "2.8.0";
+const CURRENT_VERSION = "2.8.8";
 const isInIframe = (() => {
   try { return window.self !== window.top; } catch { return true; }
 })();
@@ -93,7 +93,7 @@ if (typeof window !== "undefined") {
 }
 
 if (!isInIframe && "serviceWorker" in navigator) {
-  window.addEventListener("load", async () => {
+  const registerServiceWorker = async () => {
     try {
       // Remove Service Workers legados do OneSignal para evitar conflito em segundo plano
       const existingRegs = await navigator.serviceWorker.getRegistrations();
@@ -121,7 +121,15 @@ if (!isInIframe && "serviceWorker" in navigator) {
     } catch (err) {
       console.warn("Service Worker registration failed:", err);
     }
-  });
+  };
+
+  if (document.readyState === "complete") {
+    void registerServiceWorker();
+  } else {
+    window.addEventListener("load", () => {
+      void registerServiceWorker();
+    }, { once: true });
+  }
 } else if (isInIframe && "serviceWorker" in navigator) {
   // Unregister stale SWs in preview safely
   try {
