@@ -7062,10 +7062,10 @@ Mantenha fidelidade bíblica rigorosa, citando referências bíblicas exatas (ex
 
         <div className={`w-full relative z-30 transition-all duration-300 ease-out ${
           isKeyboardOpen
-            ? "shrink-0 mb-1.5 pb-1"
+            ? "shrink-0 pb-2.5"
             : messages.length === 0 
-            ? "shrink-0 ai-chat-bottom-spacing pb-0" 
-            : "shrink-0 ai-chat-active-bottom-spacing pt-0.5 sm:pt-1 pb-1 sm:pb-1.5 bg-transparent"
+            ? "shrink-0 ai-chat-bottom-spacing" 
+            : "shrink-0 ai-chat-active-bottom-spacing pt-0.5 sm:pt-1 bg-transparent"
         }`}>
           <form 
             onSubmit={(e) => { e.preventDefault(); if (isOnline) send(input); }} 

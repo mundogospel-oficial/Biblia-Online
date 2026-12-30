@@ -916,13 +916,13 @@ img[src*="logo"],
 @media (display-mode: standalone) {
   html, body, #root {
     min-height: 100vh;
-    min-height: 100lvh;
+    min-height: 100dvh;
   }
   .ai-page-shell {
     height: 100vh;
-    height: 100lvh;
+    height: 100dvh;
     min-height: 100vh;
-    min-height: 100lvh;
+    min-height: 100dvh;
   }
 }
 
@@ -963,23 +963,23 @@ body::-webkit-scrollbar,
   touch-action: pan-x pan-y;
 }
 
-/* Espaçamento exato entre a caixa de perguntas da IA e a barra de navegação inferior mobile (45px + max(8px, safe-area-inset-bottom)) */
+/* Espaçamento mínimo e seguro entre a caixa de perguntas da IA e a barra inferior mobile (45px + max(8px, safe-area-inset-bottom)) */
 .ai-chat-bottom-spacing {
-  margin-bottom: 63px;
-  margin-bottom: calc(45px + max(8px, env(safe-area-inset-bottom, 0px)) + 10px);
+  padding-bottom: 67px;
+  padding-bottom: calc(45px + max(8px, env(safe-area-inset-bottom, 0px)) + 14px);
 }
 
 .ai-chat-active-bottom-spacing {
-  margin-bottom: 57px;
-  margin-bottom: calc(45px + max(8px, env(safe-area-inset-bottom, 0px)) + 4px);
+  padding-bottom: 63px;
+  padding-bottom: calc(45px + max(8px, env(safe-area-inset-bottom, 0px)) + 10px);
 }
 
 @media (min-width: 768px) {
   .ai-chat-bottom-spacing {
-    margin-bottom: 0px;
+    padding-bottom: 0px;
   }
   .ai-chat-active-bottom-spacing {
-    margin-bottom: 4px;
+    padding-bottom: 10px;
   }
 }
 
