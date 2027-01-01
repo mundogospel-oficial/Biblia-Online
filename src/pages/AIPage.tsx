@@ -2341,7 +2341,9 @@ const AIPage = () => {
     setIsLimitNoticeDismissed(false);
   }, [limitReached, activeMode, aiEngine]);
   const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
+  const [isNavSettling, setIsNavSettling] = useState(false);
   const [viewportHeight, setViewportHeight] = useState<number | null>(null);
+  const [viewportOffsetTop, setViewportOffsetTop] = useState<number>(0);
 
   useEffect(() => {
     if (!input) {
@@ -2365,61 +2367,167 @@ const AIPage = () => {
     // Keep body/html overflow intact so iOS standalone PWA keeps full viewport-fit=cover height
     const originalBodyOverscroll = document.body.style.overscrollBehaviorY;
     document.body.style.overscrollBehaviorY = "none";
-    window.scrollTo(0, 0);
+
+    const isMobileViewport = () =>
+      typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches;
+
+    const isEditableElement = (target: EventTarget | null): boolean => {
+      if (!(target instanceof HTMLElement)) return false;
+      if (target.isContentEditable) return true;
+      if (target.tagName === "TEXTAREA") return true;
+      if (target.tagName === "INPUT") {
+        const inputType = (target as HTMLInputElement).type?.toLowerCase() || "text";
+        return !["file", "checkbox", "radio", "button", "submit", "reset", "hidden", "range", "color"].includes(inputType);
+      }
+      return false;
+    };
+
+    const resetIosScroll = () => {
+      window.scrollTo(0, 0);
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    };
+
+    let baselineHeight = Math.max(
+      window.innerHeight,
+      window.visualViewport?.height || 0
+    );
+    let settleTimers: number[] = [];
+
+    const clearSettleTimers = () => {
+      settleTimers.forEach((id) => window.clearTimeout(id));
+      settleTimers = [];
+    };
+
+    const scheduleSettleTimer = (fn: () => void, ms: number) => {
+      const id = window.setTimeout(fn, ms);
+      settleTimers.push(id);
+    };
+
+    resetIosScroll();
 
     const handleFocusIn = (e: FocusEvent) => {
-      const target = e.target as HTMLElement | null;
-      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) {
-        if (window.visualViewport && window.visualViewport.height < window.innerHeight * 0.85) {
-          setIsKeyboardOpen(true);
-          setViewportHeight(window.visualViewport.height);
+      if (!isMobileViewport() || !isEditableElement(e.target)) return;
+      clearSettleTimers();
+      setIsNavSettling(false);
+      // Hide mobile bottom nav immediately before the iOS keyboard animation begins
+      setIsKeyboardOpen(true);
+
+      if (window.visualViewport) {
+        const vv = window.visualViewport;
+        if (baselineHeight - vv.height > 110) {
+          setViewportHeight(Math.round(vv.height));
+          setViewportOffsetTop(Math.max(0, Math.round(vv.offsetTop)));
         }
-        window.scrollTo(0, 0);
-        setTimeout(() => {
-          scrollToBottom(true);
-        }, 150);
       }
+
+      resetIosScroll();
+      scheduleSettleTimer(() => {
+        resetIosScroll();
+        scrollToBottom(true);
+      }, 150);
     };
 
     const handleFocusOut = () => {
-      setTimeout(() => {
-        if (window.visualViewport) {
-          const isKeyboard = window.visualViewport.height < window.innerHeight * 0.85;
-          setIsKeyboardOpen(isKeyboard);
-          setViewportHeight(isKeyboard ? window.visualViewport.height : null);
-        } else {
-          setIsKeyboardOpen(false);
-          setViewportHeight(null);
-        }
-      }, 100);
-      window.scrollTo(0, 0);
+      if (!isMobileViewport()) return;
+      clearSettleTimers();
+
+      // Delay slightly (80ms) so tapping Send/toolbar buttons registers before the layout shifts
+      scheduleSettleTimer(() => {
+        if (isEditableElement(document.activeElement)) return;
+
+        setIsKeyboardOpen(false);
+        setViewportHeight(null);
+        setViewportOffsetTop(0);
+        // Keep mobile bottom nav unmounted during the ~300ms iOS keyboard slide-down
+        // so WebKit never anchors fixed bottom nav to a mid-animation/shifted viewport
+        setIsNavSettling(true);
+        resetIosScroll();
+
+        scheduleSettleTimer(() => {
+          if (isEditableElement(document.activeElement)) return;
+          resetIosScroll();
+        }, 140);
+
+        scheduleSettleTimer(() => {
+          if (isEditableElement(document.activeElement)) return;
+          resetIosScroll();
+          baselineHeight = Math.max(window.innerHeight, window.visualViewport?.height || 0);
+          setIsNavSettling(false);
+        }, 300);
+
+        scheduleSettleTimer(() => {
+          if (isEditableElement(document.activeElement)) return;
+          resetIosScroll();
+        }, 480);
+      }, 80);
     };
 
     const handleViewportResize = () => {
-      if (window.visualViewport) {
-        const currentHeight = window.visualViewport.height;
-        const isKeyboard = currentHeight < window.innerHeight * 0.85;
-        setIsKeyboardOpen(isKeyboard);
-        if (isKeyboard) {
-          setViewportHeight(currentHeight);
-          window.scrollTo(0, 0);
-        } else {
-          setViewportHeight(null);
-        }
+      if (!isMobileViewport()) {
+        clearSettleTimers();
+        setIsKeyboardOpen(false);
+        setIsNavSettling(false);
+        setViewportHeight(null);
+        setViewportOffsetTop(0);
+        return;
       }
+
+      const vv = window.visualViewport;
+      if (!vv) return;
+
+      const hasEditableFocus = isEditableElement(document.activeElement);
+      if (!hasEditableFocus && vv.height > baselineHeight) {
+        baselineHeight = Math.max(window.innerHeight, vv.height);
+      }
+
+      const isShrunkByKeyboard = baselineHeight - vv.height > 110;
+
+      if (isShrunkByKeyboard || hasEditableFocus) {
+        clearSettleTimers();
+        setIsNavSettling(false);
+        setIsKeyboardOpen(true);
+        if (isShrunkByKeyboard) {
+          setViewportHeight(Math.round(vv.height));
+          setViewportOffsetTop(Math.max(0, Math.round(vv.offsetTop)));
+        }
+        resetIosScroll();
+      } else {
+        setIsKeyboardOpen(false);
+        setViewportHeight(null);
+        setViewportOffsetTop(0);
+        resetIosScroll();
+      }
+    };
+
+    const handleOrientationChange = () => {
+      clearSettleTimers();
+      scheduleSettleTimer(() => {
+        if (!isEditableElement(document.activeElement)) {
+          baselineHeight = Math.max(window.innerHeight, window.visualViewport?.height || 0);
+          setIsKeyboardOpen(false);
+          setIsNavSettling(false);
+          setViewportHeight(null);
+          setViewportOffsetTop(0);
+          resetIosScroll();
+        }
+      }, 300);
     };
 
     window.addEventListener("focusin", handleFocusIn);
     window.addEventListener("focusout", handleFocusOut);
+    window.addEventListener("orientationchange", handleOrientationChange);
     if (window.visualViewport) {
       window.visualViewport.addEventListener("resize", handleViewportResize);
       window.visualViewport.addEventListener("scroll", handleViewportResize);
     }
 
     return () => {
+      clearSettleTimers();
       document.body.style.overscrollBehaviorY = originalBodyOverscroll;
       window.removeEventListener("focusin", handleFocusIn);
       window.removeEventListener("focusout", handleFocusOut);
+      window.removeEventListener("orientationchange", handleOrientationChange);
       if (window.visualViewport) {
         window.visualViewport.removeEventListener("resize", handleViewportResize);
         window.visualViewport.removeEventListener("scroll", handleViewportResize);
@@ -5265,14 +5373,23 @@ Mantenha fidelidade bíblica rigorosa, citando referências bíblicas exatas (ex
       className="ai-page-shell flex flex-col bg-background relative w-full overflow-hidden"
       style={
         isKeyboardOpen && viewportHeight
-          ? { height: `${viewportHeight}px`, maxHeight: `${viewportHeight}px` }
+          ? {
+              position: "fixed",
+              top: `${viewportOffsetTop}px`,
+              left: 0,
+              right: 0,
+              height: `${viewportHeight}px`,
+              maxHeight: `${viewportHeight}px`,
+              minHeight: 0,
+              zIndex: 40,
+            }
           : undefined
       }
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
     >
-      <Header hideMobileBottomNav={isKeyboardOpen} />
+      <Header hideMobileBottomNav={isKeyboardOpen || isNavSettling} />
 
       {/* Área Principal (Barra Lateral + Chat) */}
       <div className="flex flex-1 min-h-0 w-full overflow-hidden relative">
@@ -7062,7 +7179,7 @@ Mantenha fidelidade bíblica rigorosa, citando referências bíblicas exatas (ex
 
         <div className={`w-full relative z-30 transition-all duration-300 ease-out ${
           isKeyboardOpen
-            ? "shrink-0 pb-2.5"
+            ? "shrink-0 pb-2"
             : messages.length === 0 
             ? "shrink-0 ai-chat-bottom-spacing" 
             : "shrink-0 ai-chat-active-bottom-spacing pt-0.5 sm:pt-1 bg-transparent"

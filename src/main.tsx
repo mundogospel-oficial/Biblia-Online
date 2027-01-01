@@ -64,7 +64,7 @@ window.addEventListener("error", (event) => {
 });
 
 // PWA: Register native Web Push & Offline SW cleanly (single /sw.js, no OneSignal conflict)
-const CURRENT_VERSION = "2.8.9";
+const CURRENT_VERSION = "2.8.10";
 const isInIframe = (() => {
   try { return window.self !== window.top; } catch { return true; }
 })();
